@@ -1,0 +1,24 @@
+/* almanac translator and dialect boxes: built on the almanac's own site.css (variables, details.group, .toc, .card, table.t, .st) */
+.tsu-tools{margin:40px 0 10px;border-top:1px solid var(--line);padding-top:6px}
+.tsu-tools .tsu-sub{color:var(--muted);font-size:15px;max-width:62ch;margin:0 0 16px}
+.tsu-tools .tsu-box>summary{cursor:pointer;padding:14px 18px;font-family:var(--display);font-size:20px;list-style:none}
+.tsu-tools .tsu-box>summary::-webkit-details-marker{display:none}
+.tsu-tools .tsu-box>summary::before{content:"▸";display:inline-block;width:1.1em;color:var(--accent);transition:transform .15s}
+.tsu-tools .tsu-box[open]>summary::before{transform:rotate(90deg)}
+.tsu-tools .tsu-box>summary small{font-family:var(--body);font-size:14px;color:var(--muted);margin-left:10px}
+.tsu-tools .tsu-body,.tsu-tools .tsu-inv,.tsu-tools .tsu-box>.tsu-hint{margin:0 18px 16px}
+.tsu-tools .tsu-hint{color:var(--muted);font-size:14px}
+.tsu-tools .tsu-lab{display:block;font-size:13px;color:var(--muted);margin:2px 0 4px}
+.tsu-tools input[type=search]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.tsu-tools input[type=search]:focus,.tsu-tools textarea:focus,.tsu-tools select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.tsu-tools td.tsu-diff{background:var(--accent-soft)}
+.tsu-tools .tw{margin-top:12px}
+/* the shared translator box, restyled to match the almanac */
+.tsu-tools .tsutr{margin:0 0 12px}
+.tsu-tools .tsutr details{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0 18px 6px}
+.tsu-tools .tsutr summary{font-family:var(--display);font-weight:400;font-size:20px;padding:14px 0}
+.tsu-tools .tsutr summary small{font-family:var(--body);font-size:14px;color:var(--muted)}
+.tsu-tools .tsutr select,.tsu-tools .tsutr textarea{border-width:1px}
+.tsu-tools .tsutr .trout .new{border-bottom-color:var(--accent)}
+.tsu-tools button.pick{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
+.tsu-tools button.pick:hover{border-color:var(--accent)}

@@ -1,7 +1,7 @@
 // ---- TSU translator box: shared by every Root Forge ----
 // Translates between English, Nọk, Urhmauuri, Selo, Vatraxu and Vatrahu by matching meanings in the inventories.
 // The home forge's language can fill gaps from the forge's current candidate list.
-// Word for word only: no grammar or word order yet.
+// Phrasebook first (whole approved lines, sentence by sentence), then word for word. No grammar rules yet.
 var TSUTR=(function(){
 var LANGS={en:"English",nok:"Nọk",urh:"Urhmauuri",selo:"Selo",vx:"Vatraxu",vh:"Vatrahu"};
 var FORGED={nok:1,urh:1,selo:1,vx:1,vh:1};
@@ -39,8 +39,9 @@ function prep(lex){
  add("vx",(lex.vx||[]).map(function(r){return {w:r[0],m:r[1],vh:r[2],sec:r[3],st:r[4]};}));
  add("vh",(lex.vx||[]).filter(function(r){return r[2];}).map(function(r){return {w:String(r[2]).replace(/^~/,""),m:r[1],vh:r[0],sec:r[3],st:r[4]};}));
  // any other language: rows [word, meaning, section]; its display name comes from lex._names
- Object.keys(lex).forEach(function(c){if(c==="_names"||D[c]||["nok","urh","selo","vx"].indexOf(c)>=0)return;if(lex._names&&lex._names[c])LANGS[c]=lex._names[c];
+ Object.keys(lex).forEach(function(c){if(c==="_names"||c==="_phrases"||D[c]||["nok","urh","selo","vx"].indexOf(c)>=0)return;if(lex._names&&lex._names[c])LANGS[c]=lex._names[c];
   add(c,(lex[c]||[]).map(function(r){return {w:r[0],m:r[1],sec:r[2]||""};}));});
+ prepPhrases(lex._phrases);phraseWords(lex._phrases);
  // Selo words borrowed from a Vatraxu word
  D.borrow=new Map();D.selo.list.forEach(function(e){if(e.layer!=="Vatraxu")return;var s=low(e.seed).replace(/^vatraxu\s+/,"").split(/[\s(,:;]/)[0].replace(/-$/,"");if(s){if(!D.borrow.has(s))D.borrow.set(s,[]);D.borrow.get(s).push(e);}});
 }
@@ -54,7 +55,7 @@ function lemmas(t){var o=[t];function p(x){if(x&&o.indexOf(x)<0)o.push(x);}
  if(t==="i"||t==="me")p("i");return o;}
 function enLook(code,phrase){var d=D[code];if(!d)return null;var c=d.byEn.get(phrase);return c&&c.length?c:null;}
 // tokens of English input → [{src, keys:[terms], skip}]
-function fromEnglish(txt){var w=low(txt).replace(/[‘’]/g,"'").replace(/[^a-z0-9'\s-]/g," ").split(/\s+/).filter(Boolean),out=[],i=0;
+function fromEnglish(txt){var w=expand(low(txt)).replace(/[‘’]/g,"'").replace(/[^a-z0-9'\s-]/g," ").split(/\s+/).filter(Boolean),out=[],i=0;
  while(i<w.length){var hit=null;
   for(var n=Math.min(5,w.length-i);n>=2&&!hit;n--){var ph=w.slice(i,i+n).join(" ");if(anyEn(ph))hit={src:w.slice(i,i+n).join(" "),keys:[ph],n:n};}
   if(!hit){var t=w[i];hit={src:t,keys:lemmas(t),n:1,skip:!!SKIP[t]};}
@@ -71,7 +72,45 @@ function fromLang(code,txt){var d=D[code],w=String(txt).trim().split(/\s+/).filt
   out.push(hit);i+=hit.n;}
  return out;}
 // ---- one translation ----
-function translate(from,to,txt,ctx){var toks=from==="en"?fromEnglish(txt):fromLang(from,txt),res=[];
+// ---- contractions: I'm → I am, don't → do not ----
+var CONTR={"won't":"will not","can't":"can not","cannot":"can not","ain't":"is not","let's":"let us","shan't":"shall not"};
+var SLANG={gonna:"going to",wanna:"want to",gotta:"got to",tryna:"trying to",imma:"i am going to",ima:"i am going to",ya:"you",u:"you",ur:"your",yall:"you all","y'all":"you all",ye:"yes",yea:"yeah",nah:"no",cuz:"because",dnd:"do not disturb",thx:"thanks",ty:"thank you",pls:"please",plz:"please"};
+var CASUAL_RE=/(^|[^\p{L}'])(gonna|wanna|gotta|tryna|imma|ima|ya|u|ur|yall|y'all|ye|yea|yeah|nah|cuz|dnd|thx|ty|pls|plz|ain't|lol|yo|kinda|sorta)(?=$|[^\p{L}'])/iu;
+function isCasual(s){return CASUAL_RE.test(String(s).replace(/[‘’]/g,"'"));}
+function expand(s){s=String(s).replace(/[‘’]/g,"'").replace(/(^|[^\p{L}'])(y'all|\p{L}+)(?=$|[^\p{L}'])/giu,function(m,a,w){var l=w.toLowerCase();return SLANG[l]?a+SLANG[l]:m;});s=String(s).replace(/[‘’]/g,"'");
+ return s.replace(/\b[a-z]+'[a-z]+\b/gi,function(m){var l=m.toLowerCase();if(CONTR[l])return CONTR[l];
+  return l.replace(/n't$/," not").replace(/'m$/," am").replace(/'re$/," are").replace(/'ve$/," have").replace(/'ll$/," will").replace(/'d$/," would").replace(/'s$/," is");});}
+// ---- phrasebook: whole approved lines (lex._phrases), matched before word for word ----
+var PB={en:new Map(),enSlot:[],w:{}};
+function enNorm(s){return (" "+expand(low(s)).replace(/[^a-z0-9\s*]/g," ")+" ").replace(/ (yo|lol|bro|hey yo|um|uh|oh) /g," ").replace(/\s+/g," ").trim();}
+function wNorm(s){return fold(sup(s)).replace(/[¹²³]/g,"").replace(/[.,!?;:"“”¡¿…()\-–—]/g," ").replace(/[‘’`]/g,"'").replace(/\s+/g," ").trim();}
+function slotRe(pat,norm){var pre=norm(pat.split("*")[0]);var re=new RegExp("^"+pat.split("*").map(function(x){return norm(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).join(" ?(.+?) ?")+"$");re.pre=pre?pre.split(" ").length:0;return re;}
+function prepPhrases(list){(list||[]).forEach(function(p){
+ p.en.forEach(function(e){var k=enNorm(e);if(k.indexOf("*")<0){if(!PB.en.has(k))PB.en.set(k,[]);PB.en.get(k).push(p);}else PB.enSlot.push({re:slotRe(e,enNorm),p:p});});
+ Object.keys(p.t).forEach(function(c){p.t[c].forEach(function(v){if(!PB.w[c])PB.w[c]={ex:new Map(),slot:[]};[v.w].concat(v.c?[v.c]:[]).forEach(function(vw){
+  if(vw.indexOf("*")<0){var k=wNorm(vw);if(!PB.w[c].ex.has(k))PB.w[c].ex.set(k,[]);PB.w[c].ex.get(k).push(p);}else PB.w[c].slot.push({re:slotRe(vw,wNorm),p:p});});});});});}
+function phraseWords(list){(list||[]).forEach(function(p){Object.keys(p.t).forEach(function(c){var d=D[c];if(!d)return;p.t[c].forEach(function(v){if(v.w.indexOf("*")>=0)return;
+ var e={w:v.w.replace(/[.!?]+$/,""),m:p.en[0],sec:"Phrasebook"+(v.n?" · "+v.n:""),i:d.list.length};d.list.push(e);
+ p.en.forEach(function(en){var k=enNorm(en);if(k.indexOf("*")>=0||k.indexOf(" ")>=0)return;if(!d.byEn.has(k))d.byEn.set(k,[]);d.byEn.get(k).unshift({e:e,sc:9});});
+ var kw=low(e.w);if(!d.byW.has(kw))d.byW.set(kw,[]);d.byW.get(kw).push(e);var kf=fold(e.w).replace(/[.,!?;:"“”~^]/g,"");if(kf!==kw){if(!d.byW.has(kf))d.byW.set(kf,[]);d.byW.get(kf).push(e);}});});});}
+function cut(s,re,m){var w=(re.src==="en"?expand(s):s).trim().split(/\s+/).map(function(x){return x.replace(/^[^\w\u00C0-\u024F\u1E00-\u1EFF'’]+|[.!?,;:]+$/g,"");}).filter(function(x){return x&&!(re.src==="en"&&/^(yo|lol|bro|um|uh|oh)$/i.test(x));});return w.slice(re.pre,re.pre+m.split(" ").length).join(" ");}
+function phraseHit(from,to,s){var p=null,slot=null,k,i;
+ function ok(q){return to==="en"||(q.t[to]&&q.t[to].length);}function first(a){return a?(a.filter(ok)[0]||null):null;}
+ if(from==="en"){k=enNorm(s);p=first(PB.en.get(k));if(!p)for(i=0;i<PB.enSlot.length&&!p;i++){var m=k.match(PB.enSlot[i].re);if(m&&ok(PB.enSlot[i].p)){p=PB.enSlot[i].p;PB.enSlot[i].re.src="en";slot=cut(s,PB.enSlot[i].re,m[1]);}}}
+ else{var b=PB.w[from];if(!b)return null;k=wNorm(s);p=first(b.ex.get(k));if(!p)for(i=0;i<b.slot.length&&!p;i++){var m2=k.match(b.slot[i].re);if(m2&&ok(b.slot[i].p)){p=b.slot[i].p;slot=cut(s,b.slot[i].re,m2[1]);}}}
+ if(!p)return null;
+ var sl=slot;if(slot!=null&&to!==from){try{sl=slot.split(" ").map(function(x){if(/^\p{Lu}/u.test(x))return x;return translateWords(from,to,x,{}).map(function(r){return r.kind==="skip"?"":(r.kind!=="gap"&&r.opts[0])?r.opts[0].w:r.src;}).filter(Boolean).join(" ");}).filter(Boolean).join(" ");}catch(e){sl=slot;}}
+ var fill=function(x){return slot!=null?x.replace("*",sl):x.replace("*","___");};
+ var opts=to==="en"?p.en.map(function(e){return {w:fill(e.charAt(0).toUpperCase()+e.slice(1)),why:"Phrasebook"};}):
+  (p.t[to]||[]).map(function(v){var c=CAS&&v.c;return {w:fill(c?v.c:v.w),why:"Phrasebook"+(c?" · casual (full: "+fill(v.w)+")":v.c?" · casual: "+fill(v.c):"")+(v.n?" · "+v.n:"")};});
+ if(!opts.length)return null;
+ return {src:s.trim(),from:null,gloss:s.trim(),opts:opts,kind:"phrase",note:""};}
+// ---- one translation: try the whole text as a phrase, then each sentence, then word for word ----
+var CAS=false;
+function translate(from,to,txt,ctx){CAS=!!(ctx&&(ctx.casual||(from==="en"&&isCasual(txt))));var whole=phraseHit(from,to,txt);if(whole)return [whole];var res=[];
+ String(txt).split(/(?<=[.!?])\s+|\n+/).forEach(function(s){if(!s.trim())return;var h=phraseHit(from,to,s);res=res.concat(h?[h]:translateWords(from,to,s,ctx));});
+ return res;}
+function translateWords(from,to,txt,ctx){var toks=from==="en"?fromEnglish(txt):fromLang(from,txt),res=[];
  toks.forEach(function(t){var r={src:t.src,from:t.from||null,gloss:t.from?t.from.m:t.src,opts:[],kind:"",note:""};
   if(to==="en"){if(t.from){r.opts=[{w:terms(t.from.m)[0]||t.from.m,why:t.from.m}];r.kind="found";}else{r.kind="gap";r.note="not in the "+LANGS[from]+" word list";}res.push(r);return;}
   // Vatraxu / Vatrahu → Selo: a Selo word borrowed from this word comes first
@@ -115,13 +154,13 @@ function mount(cfg){var home=cfg.home,lex=window.TRLEX||{};prep(lex);
  var ta=el("textarea");ta.id="trIn";ta.placeholder=cfg.placeholder||"for example: the child sees the sea";det.appendChild(ta);
  var out=el("div","trout");out.setAttribute("aria-live","polite");det.appendChild(out);
  var chips=el("div","trchips");det.appendChild(chips);
- var bar=el("div","trrow"),cp=el("button","pick","Copy"),clr=el("button","pick","Forget the new words");cp.type=clr.type="button";bar.appendChild(cp);if(!cfg.noForge)bar.appendChild(clr);det.appendChild(bar);
- var note=el("p","trnote",cfg.note||"Word for word: it matches meanings in the word lists and doesn't apply grammar or word order yet. A dashed word is new: it's a candidate from this forge's list, saved here so the same meaning gets the same word next time. Tap a word to switch to another match. Nothing goes into an inventory until you approve it.");det.appendChild(note);
+ var bar=el("div","trrow"),cp=el("button","pick","Copy"),clr=el("button","pick","Forget the new words");cp.type=clr.type="button";var cl=el("label","trcas"),cb=el("input");cb.type="checkbox";cb.id="trCas";cl.appendChild(cb);cl.appendChild(document.createTextNode(" Casual"));bar.appendChild(cl);cb.onchange=function(){run();};bar.appendChild(cp);if(!cfg.noForge)bar.appendChild(clr);det.appendChild(bar);
+ var note=el("p","trnote",cfg.note||"Approved phrases come from the phrasebook first (tick Casual, or type casually: gonna, ya, dnd, for the casual forms); anything else is word for word, matching meanings in the word lists, with no grammar or word order yet. A dashed word is new: it's a candidate from this forge's list, saved here so the same meaning gets the same word next time. Tap a word to switch to another match. Nothing goes into an inventory until you approve it.");det.appendChild(note);
  box.appendChild(det);
  var at=cfg.at?document.querySelector(cfg.at):document.querySelector("main");if(at)at.insertBefore(box,at.firstChild);
  var last=[],pickI={};
  function run(){var f=fromS.value,t=toS.value;if(f===t){out.textContent="";chips.innerHTML="";last=[];return;}
-  var ctx={home:home,noForge:!!cfg.noForge,fill:(t===home&&!cfg.noForge)?fill:null,adapt:(t==="selo"&&cfg.adapt)||null};last=translate(f,t,ta.value,ctx);out.innerHTML="";chips.innerHTML="";
+  var ctx={casual:cb.checked,home:home,noForge:!!cfg.noForge,fill:(t===home&&!cfg.noForge)?fill:null,adapt:(t==="selo"&&cfg.adapt)||null};last=translate(f,t,ta.value,ctx);out.innerHTML="";chips.innerHTML="";
   last.forEach(function(r,i){if(r.kind==="skip")return;var k=r.src+"|"+t,j=(pickI[k]||0)%Math.max(1,r.opts.length),o=r.opts[j];
    var s=el("span",r.kind==="gap"?"gap":(o&&o.fresh?"new":""),r.kind==="gap"?"⟨"+r.gloss+"⟩":o.w);out.appendChild(s);out.appendChild(document.createTextNode(" "));
    var c=el("div","chip"+(r.kind==="gap"?" gap":(o&&o.fresh?" new":"")));c.appendChild(el("b",null,r.kind==="gap"?"—":o.w));

@@ -81,12 +81,12 @@ function expand(s){s=String(s).replace(/[‘’]/g,"'").replace(/(^|[^\p{L}'])(y
  return s.replace(/\b[a-z]+'[a-z]+\b/gi,function(m){var l=m.toLowerCase();if(CONTR[l])return CONTR[l];
   return l.replace(/n't$/," not").replace(/'m$/," am").replace(/'re$/," are").replace(/'ve$/," have").replace(/'ll$/," will").replace(/'d$/," would").replace(/'s$/," is");});}
 // ---- phrasebook: whole approved lines (lex._phrases), matched before word for word ----
-var PB={en:new Map(),enSlot:[],w:{}};
+var PB={en:new Map(),enSlot:[],w:{},cas:{}};
 function enNorm(s){return (" "+expand(low(s)).replace(/[^a-z0-9\s*]/g," ")+" ").replace(/ (yo|lol|bro|hey yo|um|uh|oh) /g," ").replace(/\s+/g," ").trim();}
 function wNorm(s){return fold(sup(s)).replace(/[¹²³]/g,"").replace(/[.,!?;:"“”¡¿…()\-–—]/g," ").replace(/[‘’`]/g,"'").replace(/\s+/g," ").trim();}
 function slotRe(pat,norm){var pre=norm(pat.split("*")[0]);var re=new RegExp("^"+pat.split("*").map(function(x){return norm(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).join(" ?(.+?) ?")+"$");re.pre=pre?pre.split(" ").length:0;return re;}
 function prepPhrases(list){(list||[]).forEach(function(p){
- p.en.forEach(function(e){var k=enNorm(e);if(k.indexOf("*")<0){if(!PB.en.has(k))PB.en.set(k,[]);PB.en.get(k).push(p);}else PB.enSlot.push({re:slotRe(e,enNorm),p:p});});
+ p.en.forEach(function(e){var cz=e.charAt(0)==="~";if(cz)e=e.slice(1);var k=enNorm(e);if(cz)PB.cas[k]=1;if(k.indexOf("*")<0){if(!PB.en.has(k))PB.en.set(k,[]);PB.en.get(k).push(p);}else PB.enSlot.push({re:slotRe(e,enNorm),p:p});});
  Object.keys(p.t).forEach(function(c){p.t[c].forEach(function(v){if(!PB.w[c])PB.w[c]={ex:new Map(),slot:[]};[v.w].concat(v.c?[v.c]:[]).forEach(function(vw){
   if(vw.indexOf("*")<0){var k=wNorm(vw);if(!PB.w[c].ex.has(k))PB.w[c].ex.set(k,[]);PB.w[c].ex.get(k).push(p);}else PB.w[c].slot.push({re:slotRe(vw,wNorm),p:p});});});});});}
 function phraseWords(list){(list||[]).forEach(function(p){Object.keys(p.t).forEach(function(c){var d=D[c];if(!d)return;p.t[c].forEach(function(v){if(v.w.indexOf("*")>=0)return;
@@ -101,14 +101,20 @@ function phraseHit(from,to,s){var p=null,slot=null,k,i;
  if(!p)return null;
  var sl=slot;if(slot!=null&&to!==from){try{sl=slot.split(" ").map(function(x){if(/^\p{Lu}/u.test(x))return x;return translateWords(from,to,x,{}).map(function(r){return r.kind==="skip"?"":(r.kind!=="gap"&&r.opts[0])?r.opts[0].w:r.src;}).filter(Boolean).join(" ");}).filter(Boolean).join(" ");}catch(e){sl=slot;}}
  var fill=function(x){return slot!=null?x.replace("*",sl):x.replace("*","___");};
- var opts=to==="en"?p.en.map(function(e){return {w:fill(e.charAt(0).toUpperCase()+e.slice(1)),why:"Phrasebook"};}):
-  (p.t[to]||[]).map(function(v){var c=CAS&&v.c;return {w:fill(c?v.c:v.w),why:"Phrasebook"+(c?" · casual (full: "+fill(v.w)+")":v.c?" · casual: "+fill(v.c):"")+(v.n?" · "+v.n:"")};});
+ var opts=to==="en"?p.en.filter(function(e){return e.charAt(0)!=="~";}).map(function(e){return {w:fill(e.charAt(0).toUpperCase()+e.slice(1)),why:"Phrasebook"};}):
+  (p.t[to]||[]).map(function(v){var c=(CAS||(from==="en"&&PB.cas[enNorm(s)]))&&v.c;return {w:fill(c?v.c:v.w),why:"Phrasebook"+(c?" · casual (full: "+fill(v.w)+")":v.c?" · casual: "+fill(v.c):"")+(v.n?" · "+v.n:"")};});
  if(!opts.length)return null;
  return {src:s.trim(),from:null,gloss:s.trim(),opts:opts,kind:"phrase",note:""};}
 // ---- one translation: try the whole text as a phrase, then each sentence, then word for word ----
 var CAS=false;
 function translate(from,to,txt,ctx){CAS=!!(ctx&&(ctx.casual||(from==="en"&&isCasual(txt))));var whole=phraseHit(from,to,txt);if(whole)return [whole];var res=[];
- String(txt).split(/(?<=[.!?])\s+|\n+/).forEach(function(s){if(!s.trim())return;var h=phraseHit(from,to,s);res=res.concat(h?[h]:translateWords(from,to,s,ctx));});
+ String(txt).split(/(?<=[.!?])\s+|\n+/).forEach(function(s){if(!s.trim())return;var h=phraseHit(from,to,s);res=res.concat(h?[h]:askMark(from,to,s,translateWords(from,to,s,ctx)));});
+ return res;}
+// a question typed in English gets the target language's question marker (Nọk kè, casual: joined to the last word; Urhmauuri nei for yes/no questions)
+function askMark(from,to,s,res){if(from!=="en"||!/\?\s*$/.test(s))return res;var wh=/^\s*(who|what|when|where|why|how|which|whose|whom)\b/i.test(expand(s));
+ if(to==="nok"){if(CAS){for(var i=res.length-1;i>=0;i--){var r=res[i];if(r.kind!=="skip"&&r.kind!=="gap"&&r.opts.length){r.opts=r.opts.map(function(o){var c={};for(var k in o)c[k]=o[k];c.w=String(o.w).replace(/[?.!]+$/,"")+"kè?";c.why=o.why+" · kè? joined (casual question)";return c;});return res;}}}
+  return res.concat([{src:"?",from:null,gloss:"?",opts:[{w:"kè?",why:"question marker kè (casual speech joins it to the last word)"}],kind:"found",note:""}]);}
+ if(to==="urh"&&!wh)return res.concat([{src:"?",from:null,gloss:"?",opts:[{w:"nei?",why:"yes/no question marker nei, last in the sentence (question words like seila never take it)"}],kind:"found",note:""}]);
  return res;}
 function translateWords(from,to,txt,ctx){var toks=from==="en"?fromEnglish(txt):fromLang(from,txt),res=[];
  toks.forEach(function(t){var r={src:t.src,from:t.from||null,gloss:t.from?t.from.m:t.src,opts:[],kind:"",note:""};

@@ -89,7 +89,7 @@
 <text x="856" y="397" font-size="13" font-style="italic" fill="#7a4a2c">one lane per Seeker; 1 lap ≈ 1,040 ft</text>
 <circle cx="822" cy="418" r="13" fill="none" stroke="#6f8a4c" stroke-width="3"/><circle cx="822" cy="418" r="5" fill="#f6ead2" stroke="#2a1d14"/>
 <text x="856" y="424" font-size="16" fill="#2a1d14">Centre circle</text>
-<text x="856" y="443" font-size="13" font-style="italic" fill="#7a4a2c">ball + 5 staves set here each round</text>
+<text x="856" y="443" font-size="13" font-style="italic" fill="#7a4a2c">ball + 6 staves set here each round</text>
 <text x="800" y="476" font-size="21" fill="#2a1d14">Teams (6 each)</text>
 <line x1="800" y1="486" x2="1200" y2="486" stroke="#c9b79c"/>
 <circle cx="822" cy="514" r="14" fill="#2b2422" stroke="#e8b33a" stroke-width="3"/><circle cx="856" cy="514" r="14" fill="#fff" stroke="#9e2a2b" stroke-width="3"/>

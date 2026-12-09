@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 230" width="1210" height="230">
+<defs>
+<linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4c2a"/><stop offset="0.5" stop-color="#5a341b"/><stop offset="1" stop-color="#3d2312"/></linearGradient>
+<linearGradient id="wk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a423d"/><stop offset="0.5" stop-color="#26211e"/><stop offset="1" stop-color="#141110"/></linearGradient>
+<linearGradient id="pad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5550"/><stop offset="1" stop-color="#2b2724"/></linearGradient>
+</defs>
+<g>
+<rect x="70" y="40" width="1010" height="22" rx="11" fill="url(#wk)"/>
+<rect x="40" y="34" width="64" height="34" rx="14" fill="url(#pad)"/>
+<rect x="1046" y="34" width="64" height="34" rx="14" fill="url(#pad)"/>
+<rect x="505" y="38" width="140" height="26" rx="6" fill="#d9c7a7"/>
+<path d="M513 38 l12 26 M533 38 l12 26 M553 38 l12 26 M573 38 l12 26 M593 38 l12 26 M613 38 l12 26" stroke="#b9a37e" stroke-width="3"/>
+<circle cx="575" cy="51" r="0" fill="none"/>
+</g>
+<g transform="translate(0,80)">
+<rect x="70" y="40" width="1010" height="22" rx="11" fill="url(#wb)"/>
+<rect x="40" y="34" width="64" height="34" rx="14" fill="url(#pad)"/>
+<rect x="1046" y="34" width="64" height="34" rx="14" fill="url(#pad)"/>
+<rect x="505" y="38" width="140" height="26" rx="6" fill="#d9c7a7"/>
+<path d="M513 38 l12 26 M533 38 l12 26 M553 38 l12 26 M573 38 l12 26 M593 38 l12 26 M613 38 l12 26" stroke="#b9a37e" stroke-width="3"/>
+</g>
+<g stroke="#8a4a22" stroke-width="1.5" fill="none">
+<line x1="40" y1="200" x2="1110" y2="200"/><line x1="40" y1="192" x2="40" y2="208"/><line x1="1110" y1="192" x2="1110" y2="208"/>
+<line x1="40" y1="20" x2="104" y2="20"/><line x1="40" y1="14" x2="40" y2="26"/><line x1="104" y1="14" x2="104" y2="26"/>
+</g>
+<text x="575" y="222" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" fill="#8a4a22">6 ft (1.8 m) overall</text>
+<text x="112" y="16" font-family="Inter, Arial, sans-serif" font-size="13" fill="#8a4a22">padded cap, 2–3 in (5–8 cm)</text>
+<text x="575" y="28" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" fill="#8a4a22">grip wrap (proposed)</text>
+<text x="1120" y="56" font-family="Inter, Arial, sans-serif" font-size="13" fill="#5b4636">Black</text>
+<text x="1120" y="136" font-family="Inter, Arial, sans-serif" font-size="13" fill="#5b4636">Brown</text>
+</svg>

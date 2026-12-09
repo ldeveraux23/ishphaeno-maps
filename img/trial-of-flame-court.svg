@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1260" viewBox="0 0 1240 1260" font-family="Georgia, 'DejaVu Serif', serif">
+<defs>
+<pattern id="grass" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#6f8a4c"/><rect width="40" height="20" fill="#000" opacity="0.05"/></pattern>
+<radialGradient id="hill"><stop offset="0" stop-color="#d9a05b"/><stop offset="0.45" stop-color="#c0803f"/><stop offset="1" stop-color="#8c5a2c"/></radialGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.4"/></filter>
+<marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7a4a2c"/></marker>
+</defs>
+<rect width="1240" height="1260" fill="#f3ece0"/>
+<text x="400.0" y="58" text-anchor="middle" font-size="34" fill="#2a1d14">Trial of Flame Ball Court</text>
+<text x="400.0" y="88" text-anchor="middle" font-size="19" font-style="italic" fill="#7a4a2c">mọtènyáka · adult, college and high school field, drawn to scale</text>
+<rect x="142.5" y="162.5" width="515.0" height="1015.0" rx="80" fill="#3b2f2a" filter="url(#sh)"/>
+<rect x="167.5" y="187.5" width="465.0" height="965.0" rx="62" fill="none" stroke="#a8927c" stroke-width="2" stroke-dasharray="12 9"/>
+<rect x="192.5" y="212.5" width="415.0" height="915.0" rx="44" fill="#4a3c35" stroke="#a8927c" stroke-width="2"/>
+<rect x="200" y="220" width="400.0" height="900.0" fill="url(#grass)"/>
+<rect x="200" y="220" width="400.0" height="900.0" fill="none" stroke="#f6ead2" stroke-width="4"/>
+<line x1="200" y1="670.0" x2="600.0" y2="670.0" stroke="#f6ead2" stroke-width="4"/>
+<circle cx="400.0" cy="670.0" r="62.5" fill="none" stroke="#f6ead2" stroke-width="4"/>
+<line x1="400.0" y1="645.0" x2="400.0" y2="695.0" stroke="#f6ead2" stroke-width="5" stroke-linecap="round"/>
+<circle cx="400.0" cy="670.0" r="7" fill="#f6ead2" stroke="#2a1d14" stroke-width="1.5"/>
+<circle cx="400.0" cy="295.0" r="35.0" fill="url(#hill)" stroke="#6d4521" stroke-width="2"/>
+<circle cx="400.0" cy="295.0" r="25.0" fill="none" stroke="#6d4521" stroke-width="1" opacity="0.6"/>
+<circle cx="400.0" cy="295.0" r="15.0" fill="#e0b070" stroke="#6d4521" stroke-width="2"/>
+<polygon points="400.0,295.0 287.5,489.85571585149864 512.5,489.85571585149864" fill="#e0592a" fill-opacity="0.10" stroke="#e0592a" stroke-width="2" stroke-dasharray="7 6"/>
+<g transform="translate(400.0,355.0) rotate(0)" filter="url(#sh)"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#4f6b34" stroke="#22301a" stroke-width="2.5"/><circle r="5" fill="#2f4420"/></g>
+<g transform="translate(330.0,539.8557158514986) rotate(-35)" filter="url(#sh)"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#4f6b34" stroke="#22301a" stroke-width="2.5"/><circle r="5" fill="#2f4420"/></g>
+<g transform="translate(470.0,539.8557158514986) rotate(35)" filter="url(#sh)"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#4f6b34" stroke="#22301a" stroke-width="2.5"/><circle r="5" fill="#2f4420"/></g>
+<g filter="url(#sh)"><ellipse cx="287.5" cy="489.85571585149864" rx="13" ry="15" fill="none" stroke="#2a1d14" stroke-width="7"/><ellipse cx="287.5" cy="489.85571585149864" rx="13" ry="15" fill="none" stroke="#f08a2c" stroke-width="3"/></g>
+<g filter="url(#sh)"><ellipse cx="512.5" cy="489.85571585149864" rx="13" ry="15" fill="none" stroke="#2a1d14" stroke-width="7"/><ellipse cx="512.5" cy="489.85571585149864" rx="13" ry="15" fill="none" stroke="#f08a2c" stroke-width="3"/></g>
+<line x1="400.0" y1="295.0" x2="400.0" y2="255.0" stroke="#2a1d14" stroke-width="4" stroke-linecap="round"/>
+<path d="M 400.0 255.0 L 440.0 266.0 L 400.0 277.0 Z" fill="#e0592a" stroke="#8c2a12" stroke-width="2"/>
+<circle cx="400.0" cy="1045.0" r="35.0" fill="url(#hill)" stroke="#6d4521" stroke-width="2"/>
+<circle cx="400.0" cy="1045.0" r="25.0" fill="none" stroke="#6d4521" stroke-width="1" opacity="0.6"/>
+<circle cx="400.0" cy="1045.0" r="15.0" fill="#e0b070" stroke="#6d4521" stroke-width="2"/>
+<polygon points="400.0,1045.0 287.5,850.1442841485014 512.5,850.1442841485014" fill="#e0592a" fill-opacity="0.10" stroke="#e0592a" stroke-width="2" stroke-dasharray="7 6"/>
+<g transform="translate(400.0,985.0) rotate(0)" filter="url(#sh)"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#4f6b34" stroke="#22301a" stroke-width="2.5"/><circle r="5" fill="#2f4420"/></g>
+<g transform="translate(330.0,800.1442841485014) rotate(35)" filter="url(#sh)"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#4f6b34" stroke="#22301a" stroke-width="2.5"/><circle r="5" fill="#2f4420"/></g>
+<g transform="translate(470.0,800.1442841485014) rotate(-35)" filter="url(#sh)"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#4f6b34" stroke="#22301a" stroke-width="2.5"/><circle r="5" fill="#2f4420"/></g>
+<g filter="url(#sh)"><ellipse cx="287.5" cy="850.1442841485014" rx="13" ry="15" fill="none" stroke="#2a1d14" stroke-width="7"/><ellipse cx="287.5" cy="850.1442841485014" rx="13" ry="15" fill="none" stroke="#f08a2c" stroke-width="3"/></g>
+<g filter="url(#sh)"><ellipse cx="512.5" cy="850.1442841485014" rx="13" ry="15" fill="none" stroke="#2a1d14" stroke-width="7"/><ellipse cx="512.5" cy="850.1442841485014" rx="13" ry="15" fill="none" stroke="#f08a2c" stroke-width="3"/></g>
+<line x1="400.0" y1="1045.0" x2="400.0" y2="1085.0" stroke="#2a1d14" stroke-width="4" stroke-linecap="round"/>
+<path d="M 400.0 1085.0 L 440.0 1074.0 L 400.0 1063.0 Z" fill="#e0592a" stroke="#8c2a12" stroke-width="2"/>
+<text x="327.75" y="392.4278579257493" text-anchor="end" font-size="15" fill="#fff" font-style="italic" stroke="#3a2a1e" stroke-width="3" paint-order="stroke">90 ft</text>
+<g transform="translate(607.5,670.0) rotate(0)" filter="url(#sh)"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#4f6b34" stroke="#22301a" stroke-width="2.5"/><circle r="5" fill="#2f4420"/></g>
+<g transform="translate(192.5,670.0) rotate(0)" filter="url(#sh)"><rect x="-11" y="-11" width="22" height="22" rx="3" fill="#4f6b34" stroke="#22301a" stroke-width="2.5"/><circle r="5" fill="#2f4420"/></g>
+<circle cx="430.0" cy="315.0" r="16" fill="#2b2422" stroke="#e8b33a" stroke-width="3" filter="url(#sh)"/>
+<text x="430.0" y="320.0" text-anchor="middle" font-size="14" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2.2" paint-order="stroke">F</text>
+<circle cx="400.0" cy="504.85571585149864" r="16" fill="#2b2422" stroke="#e8b33a" stroke-width="3" filter="url(#sh)"/>
+<text x="400.0" y="509.85571585149864" text-anchor="middle" font-size="12" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2.2" paint-order="stroke">Sh</text>
+<circle cx="320.0" cy="605.7142857142857" r="16" fill="#2b2422" stroke="#e8b33a" stroke-width="3" filter="url(#sh)"/>
+<text x="320.0" y="610.7142857142857" text-anchor="middle" font-size="14" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2.2" paint-order="stroke">G</text>
+<circle cx="480.0" cy="605.7142857142857" r="16" fill="#2b2422" stroke="#e8b33a" stroke-width="3" filter="url(#sh)"/>
+<text x="480.0" y="610.7142857142857" text-anchor="middle" font-size="14" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2.2" paint-order="stroke">G</text>
+<circle cx="394.2857142857143" cy="760.0" r="16" fill="#2b2422" stroke="#e8b33a" stroke-width="3" filter="url(#sh)"/>
+<text x="394.2857142857143" y="765.0" text-anchor="middle" font-size="14" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2.2" paint-order="stroke">C</text>
+<circle cx="620.0" cy="490.0" r="16" fill="#2b2422" stroke="#e8b33a" stroke-width="3" filter="url(#sh)"/>
+<text x="620.0" y="495.0" text-anchor="middle" font-size="12" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2.2" paint-order="stroke">Sk</text>
+<circle cx="370.0" cy="1025.0" r="16" fill="#ffffff" stroke="#9e2a2b" stroke-width="3" filter="url(#sh)"/>
+<text x="370.0" y="1030.0" text-anchor="middle" font-size="14" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#9e2a2b" stroke-width="2.2" paint-order="stroke">F</text>
+<circle cx="400.0" cy="835.1442841485014" r="16" fill="#ffffff" stroke="#9e2a2b" stroke-width="3" filter="url(#sh)"/>
+<text x="400.0" y="840.1442841485014" text-anchor="middle" font-size="12" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#9e2a2b" stroke-width="2.2" paint-order="stroke">Sh</text>
+<circle cx="320.0" cy="734.2857142857142" r="16" fill="#ffffff" stroke="#9e2a2b" stroke-width="3" filter="url(#sh)"/>
+<text x="320.0" y="739.2857142857142" text-anchor="middle" font-size="14" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#9e2a2b" stroke-width="2.2" paint-order="stroke">G</text>
+<circle cx="480.0" cy="734.2857142857142" r="16" fill="#ffffff" stroke="#9e2a2b" stroke-width="3" filter="url(#sh)"/>
+<text x="480.0" y="739.2857142857142" text-anchor="middle" font-size="14" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#9e2a2b" stroke-width="2.2" paint-order="stroke">G</text>
+<circle cx="405.71428571428567" cy="580.0" r="16" fill="#ffffff" stroke="#9e2a2b" stroke-width="3" filter="url(#sh)"/>
+<text x="405.71428571428567" y="585.0" text-anchor="middle" font-size="14" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#9e2a2b" stroke-width="2.2" paint-order="stroke">C</text>
+<circle cx="155.0" cy="886.0" r="16" fill="#ffffff" stroke="#9e2a2b" stroke-width="3" filter="url(#sh)"/>
+<text x="155.0" y="891.0" text-anchor="middle" font-size="12" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#9e2a2b" stroke-width="2.2" paint-order="stroke">Sk</text>
+<line x1="116.5" y1="220" x2="116.5" y2="1120.0" stroke="#7a4a2c" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text transform="translate(106.5,670.0) rotate(-90)" text-anchor="middle" font-size="16" fill="#7a4a2c">360 ft (110 m)</text>
+<line x1="200" y1="1207.5" x2="600.0" y2="1207.5" stroke="#7a4a2c" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="400.0" y="1231.5" text-anchor="middle" font-size="16" fill="#7a4a2c">160 ft (49 m)</text>
+<text x="800" y="150" font-size="21" fill="#2a1d14">Field</text>
+<line x1="800" y1="160" x2="1200" y2="160" stroke="#c9b79c"/>
+<circle cx="822" cy="188" r="15" fill="url(#hill)" stroke="#6d4521" stroke-width="2"/><line x1="822" y1="188" x2="822" y2="170" stroke="#2a1d14" stroke-width="2.5"/><path d="M 822 170 L 836 174 L 822 178 Z" fill="#e0592a"/>
+<text x="856" y="194" font-size="16" fill="#2a1d14">Hill and flag</text>
+<text x="856" y="213" font-size="13" font-style="italic" fill="#7a4a2c">5 ft rise, 10 ft plateau, 3–4 ft flagpole</text>
+<ellipse cx="822" cy="234" rx="10" ry="12" fill="none" stroke="#2a1d14" stroke-width="5"/><ellipse cx="822" cy="234" rx="10" ry="12" fill="none" stroke="#f08a2c" stroke-width="2"/>
+<text x="856" y="240" font-size="16" fill="#2a1d14">Flame Ring (2 per side)</text>
+<text x="856" y="259" font-size="13" font-style="italic" fill="#7a4a2c">4.5 × 4 ft oval, 5 ft off the ground</text>
+<polygon points="822,267 808,291 836,291" fill="#e0592a" fill-opacity="0.12" stroke="#e0592a" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="856" y="286" font-size="16" fill="#2a1d14">Flame Triangle</text>
+<text x="856" y="305" font-size="13" font-style="italic" fill="#7a4a2c">hill and rings 90 ft apart</text>
+<rect x="812" y="316" width="20" height="20" rx="3" fill="#4f6b34" stroke="#22301a" stroke-width="2"/>
+<text x="856" y="332" font-size="16" fill="#2a1d14">Tree or tower</text>
+<text x="856" y="351" font-size="13" font-style="italic" fill="#7a4a2c">8 ft tall, 2 × 2 ft top</text>
+<rect x="804" y="361" width="36" height="22" rx="8" fill="#3b2f2a"/><line x1="804" y1="372" x2="840" y2="372" stroke="#a8927c" stroke-dasharray="4 3"/>
+<text x="856" y="378" font-size="16" fill="#2a1d14">Track, 2 lanes</text>
+<text x="856" y="397" font-size="13" font-style="italic" fill="#7a4a2c">one lane per Seeker; 1 lap ≈ 1,040 ft</text>
+<circle cx="822" cy="418" r="13" fill="none" stroke="#6f8a4c" stroke-width="3"/><circle cx="822" cy="418" r="5" fill="#f6ead2" stroke="#2a1d14"/>
+<text x="856" y="424" font-size="16" fill="#2a1d14">Centre circle</text>
+<text x="856" y="443" font-size="13" font-style="italic" fill="#7a4a2c">ball + 5 staves set here each round</text>
+<text x="800" y="476" font-size="21" fill="#2a1d14">Teams (6 each)</text>
+<line x1="800" y1="486" x2="1200" y2="486" stroke="#c9b79c"/>
+<circle cx="822" cy="514" r="14" fill="#2b2422" stroke="#e8b33a" stroke-width="3"/><circle cx="856" cy="514" r="14" fill="#fff" stroke="#9e2a2b" stroke-width="3"/>
+<text x="886" y="520" font-size="16" fill="#2a1d14">Fang (home) · Feather (away)</text>
+<text x="822" y="560" text-anchor="middle" font-size="15" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2" paint-order="stroke">C</text>
+<text x="856" y="560" font-size="16" fill="#2a1d14">Challenger</text><text x="856" y="578" font-size="13" font-style="italic" fill="#7a4a2c">only role that scores through a ring</text>
+<text x="822" y="602" text-anchor="middle" font-size="15" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2" paint-order="stroke">G</text>
+<text x="856" y="602" font-size="16" fill="#2a1d14">Guardian ×2</text><text x="856" y="620" font-size="13" font-style="italic" fill="#7a4a2c">staff users, feed the Challenger</text>
+<text x="822" y="644" text-anchor="middle" font-size="15" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2" paint-order="stroke">Sh</text>
+<text x="856" y="644" font-size="16" fill="#2a1d14">Shadow</text><text x="856" y="662" font-size="13" font-style="italic" fill="#7a4a2c">staff defender between the rings</text>
+<text x="822" y="686" text-anchor="middle" font-size="15" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2" paint-order="stroke">F</text>
+<text x="856" y="686" font-size="16" fill="#2a1d14">Flamekeeper</text><text x="856" y="704" font-size="13" font-style="italic" fill="#7a4a2c">guards hill and flag</text>
+<text x="822" y="728" text-anchor="middle" font-size="15" font-weight="bold" font-family="DejaVu Sans, sans-serif" fill="#e8b33a" stroke="#000" stroke-width="2" paint-order="stroke">Sk</text>
+<text x="856" y="728" font-size="16" fill="#2a1d14">Seeker</text><text x="856" y="746" font-size="13" font-style="italic" fill="#7a4a2c">runs the track lanes, captures</text>
+<text x="800" y="776" font-size="21" fill="#2a1d14">Scoring</text>
+<line x1="800" y1="786" x2="1200" y2="786" stroke="#c9b79c"/>
+<text x="800" y="820" font-size="16" fill="#2a1d14">Flame Ring goal: 4 pts</text>
+<text x="800" y="846" font-size="16" fill="#2a1d14">Flag capture: 8 pts first score, else 6</text>
+<text x="800" y="872" font-size="16" fill="#2a1d14">First to 24 pts</text>
+<text x="800" y="908" font-size="13.5" font-style="italic" fill="#7a4a2c">No-capture zones: hill, rings, track boundary.</text>
+<text x="800" y="929" font-size="13.5" font-style="italic" fill="#7a4a2c">Player spots show stations, not a set play.</text>
+</svg>

@@ -126,3 +126,15 @@ nav.side li li li a{font-size:13.5px}
 #res .none{padding:10px 12px;font-size:14px;color:var(--muted)}
 @media (min-width:861px){#res{position:absolute;left:0;right:-40px;z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.18)}}
 @media (max-width:860px){nav.side .by{margin-bottom:10px}.sbox{margin-bottom:10px}}
+
+/* Sign and team emblems: black SVGs, flipped to white in dark mode */
+img.emblem{display:block;height:auto;object-fit:contain}
+.t img.emblem{width:56px;max-height:56px;margin:0 auto}
+figure.emblemfig{margin:8px 0 20px;text-align:center}
+figure.emblemfig img.emblem{width:150px;margin:0 auto}
+figure.emblemfig figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.emblems{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin:12px 0 20px}
+.emblems figure{margin:0;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 8px}
+.emblems img.emblem{width:72px;height:72px;margin:0 auto 6px}
+.emblems figcaption{font-size:13px;line-height:1.3}
+@media (prefers-color-scheme:dark){img.emblem{filter:invert(1)}}

@@ -56,6 +56,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--kra);outline-of
 #log li{margin:2px 0}#log li.big{color:var(--ink)}
 .cell.tgt{cursor:pointer}
 @keyframes heat{0%,100%{opacity:.45}50%{opacity:.75}}.heat{animation:heat 1.8s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.heat{animation:none}}
+.vols{display:grid;gap:6px;margin-top:12px;font-size:14px;color:var(--sub)}.vols label{display:flex;align-items:center;justify-content:space-between;gap:10px}.vols input{flex:1;max-width:220px;accent-color:var(--kra)}
+.almL{display:block;text-align:center;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--kru);text-decoration:none}.almL[hidden]{display:none}.almL:hover{border-color:var(--kru)}
 .rbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:6px;padding:8px;border:1px solid var(--kra);border-radius:12px;background:#0008}
 .rbar[hidden]{display:none}.rbar button{min-height:40px;padding:4px 10px}
 select{font:inherit;color:var(--ink);background:#262c5a;border:1px solid #4a5294;border-radius:9px;padding:8px;min-height:40px}
@@ -145,6 +147,8 @@ select{font:inherit;color:var(--ink);background:#262c5a;border:1px solid #4a5294
  <div class="opts" id="optSkin"><button data-v="night" class="sel">Night sky (silver)</button><button data-v="wood">Wood, ocean and lava beads</button><button data-v="obsidian">Obsidian, pearl and jade</button></div>
  <button class="big-play" id="playB">Play</button>
  <div class="row" style="margin-top:8px"><button id="resumeB" hidden>Resume game</button><button id="replaysB">Watch a replay</button><button id="fsB2">Full screen</button></div>
+ <div class="vols"><label>Sound effects <input type="range" min="0" max="100" data-vol="sfx"></label><label>Music <input type="range" min="0" max="100" data-vol="mus"></label></div>
+ <a class="almL" href="kanna-rejfe.html" hidden>Back to the almanac</a>
 </div></div>
 
 <div class="ov" id="tut" hidden><div class="card tut"><div id="tutBody"></div>
@@ -161,6 +165,8 @@ select{font:inherit;color:var(--ink);background:#262c5a;border:1px solid #4a5294
  <div class="row" style="margin-top:8px"><button id="pSave">Save game</button><button id="pCopy">Copy transcript</button></div>
  <div class="row" style="margin-top:8px"><button id="pTut">How to play</button><button id="pRestart">Restart</button></div>
  <button id="pQuit" style="width:100%;margin-top:8px">Quit to main menu</button>
+ <div class="vols"><label>Sound effects <input type="range" min="0" max="100" data-vol="sfx"></label><label>Music <input type="range" min="0" max="100" data-vol="mus"></label></div>
+ <a class="almL" href="kanna-rejfe.html" hidden>Back to the almanac</a>
  <p class="small" id="pMsg"></p><textarea id="pText" hidden readonly rows="8" style="width:100%;font:13px/1.4 monospace;background:#0b0e22;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea></div></div>
 
 <div class="ov" id="replays" hidden><div class="card"><h2>Replays</h2><p class="small" style="margin-top:0">Saved games live in this browser. Paste a transcript below to watch a game saved somewhere else.</p>
@@ -312,16 +318,19 @@ document.getElementById('tClose').onclick=()=>show('tut',false);
 
 // ---------- sound (placeholder effects, synthesised; swap for recorded ones later) ----------
 let AC=null,sound=true;try{sound=localStorage.getItem('tuvSound')!=='0'}catch(e){}
+const VOL={sfx:1,mus:1},BUS={};try{const v=JSON.parse(localStorage.getItem('tuvVol')||'{}');if(v.sfx>=0)VOL.sfx=v.sfx;if(v.mus>=0)VOL.mus=v.mus}catch(e){}
+function bus(k){if(!BUS[k]){BUS[k]=AC.createGain();BUS[k].gain.value=VOL[k];BUS[k].connect(AC.destination)}return BUS[k]}
+function setVol(k,v){VOL[k]=v;if(BUS[k])BUS[k].gain.setTargetAtTime(v,AC.currentTime,.05);try{localStorage.setItem('tuvVol',JSON.stringify(VOL))}catch(e){}document.querySelectorAll('input[data-vol='+k+']').forEach(r=>{if(+r.value!==Math.round(v*100))r.value=Math.round(v*100)})}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC)setTimeout(()=>{loadAudio()},0)}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function noise(a,dur){const b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;return s}
 function clack(pitch=1,vol=.5){const a=sound&&ac();if(!a)return;const t=a.currentTime;
- const n=noise(a,.06),f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2400*pitch;f.Q.value=3;const g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);n.connect(f).connect(g).connect(a.destination);n.start(t);
- const o=a.createOscillator();o.frequency.setValueAtTime(820*pitch,t);o.frequency.exponentialRampToValueAtTime(420*pitch,t+.05);const g2=a.createGain();g2.gain.setValueAtTime(vol*.6,t);g2.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g2).connect(a.destination);o.start(t);o.stop(t+.08)}
+ const n=noise(a,.06),f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2400*pitch;f.Q.value=3;const g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);n.connect(f).connect(g).connect(bus('sfx'));n.start(t);
+ const o=a.createOscillator();o.frequency.setValueAtTime(820*pitch,t);o.frequency.exponentialRampToValueAtTime(420*pitch,t+.05);const g2=a.createGain();g2.gain.setValueAtTime(vol*.6,t);g2.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g2).connect(bus('sfx'));o.start(t);o.stop(t+.08)}
 function whoosh(delay=0,hi=1){const a=sound&&ac();if(!a)return;const t=a.currentTime+delay;const n=noise(a,.8),f=a.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;
  f.frequency.setValueAtTime(300*hi,t);f.frequency.exponentialRampToValueAtTime(1600*hi,t+.35);f.frequency.exponentialRampToValueAtTime(350*hi,t+.75);
- const g=a.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.35,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+.78);n.connect(f).connect(g).connect(a.destination);n.start(t)}
-function boom(){const a=sound&&ac();if(!a)return;const t=a.currentTime;const o=a.createOscillator();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(30,t+1.5);const g=a.createGain();g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.9);
- const n=noise(a,2),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g2=a.createGain();g2.gain.setValueAtTime(.6,t);g2.gain.exponentialRampToValueAtTime(.001,t+2);n.connect(f).connect(g2).connect(a.destination);n.start(t)}
+ const g=a.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.35,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+.78);n.connect(f).connect(g).connect(bus('sfx'));n.start(t)}
+function boom(){const a=sound&&ac();if(!a)return;const t=a.currentTime;const o=a.createOscillator();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(30,t+1.5);const g=a.createGain();g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g).connect(bus('sfx'));o.start(t);o.stop(t+1.9);
+ const n=noise(a,2),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g2=a.createGain();g2.gain.setValueAtTime(.6,t);g2.gain.exponentialRampToValueAtTime(.001,t+2);n.connect(f).connect(g2).connect(bus('sfx'));n.start(t)}
 const sndB=document.getElementById('sndB');
 function sndLabel(){sndB.textContent=sound?'Sound on':'Sound off';sndB.setAttribute('aria-pressed',sound)}
 sndB.onclick=()=>{sound=!sound;try{localStorage.setItem('tuvSound',sound?'1':'0')}catch(e){}sndLabel();if(sound)clack()};sndLabel();
@@ -340,15 +349,15 @@ function musicTo(mode){const a=AC;if(mode===MUS.mode)return;const old=MUS.mode;M
   g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+fade);try{s.stop(t+fade+.05)}catch(e){}MUS.src=null}
  if(mode==='none'||!MUS.buf||!a)return;
  const s=a.createBufferSource(),g=a.createGain();s.buffer=MUS.buf;s.loop=true;const t=a.currentTime;
- if(mode==='calm'){s.loopStart=MUS.CALM[0];s.loopEnd=MUS.CALM[1];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+2);s.connect(g).connect(a.destination);s.start(t,0)}
- else{s.loopStart=MUS.TENSE_AT;s.loopEnd=MUS.buf.duration;g.gain.setValueAtTime(.4,t);s.connect(g).connect(a.destination);s.start(t,MUS.TENSE_IN)}
+ if(mode==='calm'){s.loopStart=MUS.CALM[0];s.loopEnd=MUS.CALM[1];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+2);s.connect(g).connect(bus('mus'));s.start(t,0)}
+ else{s.loopStart=MUS.TENSE_AT;s.loopEnd=MUS.buf.duration;g.gain.setValueAtTime(.4,t);s.connect(g).connect(bus('mus'));s.start(t,MUS.TENSE_IN)}
  MUS.src=s;MUS.g=g}
 function updateMusic(){if(!AC||!MUS.on)return;if(!MUS.buf){loadAudio();return}
  const menuUp=!document.getElementById('menu').hidden;
  musicTo(!G||G.over?(menuUp?'calm':'none'):G.drift>=THR?'tense':'calm')}
 // Éné's clock tick: every turn once the Threshold is crossed, a little faster as the impact nears
 function tick(st){const a=sound&&AC;if(!a||!MUS.clk||!st||st.over||st.drift<THR)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=MUS.clk;
- s.playbackRate.value=1+.35*Math.min(1,(st.drift-THR)/(MAX-THR));g.gain.value=.7;s.connect(g).connect(a.destination);s.start(a.currentTime+.05)}
+ s.playbackRate.value=1+.35*Math.min(1,(st.drift-THR)/(MAX-THR));g.gain.value=.7;s.connect(g).connect(bus('sfx'));s.start(a.currentTime+.05)}
 
 // ---------- board view: a small hand-rolled 3D projection ----------
 // The board lies flat (z = 0). The moons ride above it: Kiruvyn on a level circle, Kiravin on a tilted,
@@ -762,7 +771,8 @@ document.getElementById('lobbyCopy').onclick=()=>{navigator.clipboard&&navigator
 document.getElementById('lobbyCancel').onclick=()=>{leaveOnline();cfg.mode='on';show('lobby',false);openMenu()};
 document.getElementById('optSkin').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSkin(b.dataset.v)});
 document.getElementById('skinSel').addEventListener('change',e=>setSkin(e.target.value));
-if(location.protocol==='https:'&&!/claude/.test(location.hostname))document.getElementById('homeL').hidden=false;
+if(location.protocol==='https:'&&!/claude/.test(location.hostname)){document.getElementById('homeL').hidden=false;document.querySelectorAll('.almL').forEach(a=>a.hidden=false)}
+document.querySelectorAll('input[data-vol]').forEach(r=>{r.value=Math.round(VOL[r.dataset.vol]*100);r.addEventListener('input',()=>{ac();setVol(r.dataset.vol,r.value/100);if(r.dataset.vol==='sfx'&&sound)clack()})});
 window.__tuvReady=1;setSkin(SKIN);
 G=newState();draw();
 document.addEventListener("pointerdown",()=>ac(),{capture:true});

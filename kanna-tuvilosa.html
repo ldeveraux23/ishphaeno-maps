@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta name="ice-url" content="https://almanac-relay.leonmopecha.workers.dev/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tuvilosa: the two-moons game (prototype)</title>
 <meta name="claude:search" content="A playable prototype of an original two-player strategy board game on a round, translucent silver sky-dial with two moons that move like clockwork. White and black players place and move stones to hold the twelve month-sectors, and each landing secretly winds their own moon until the two moons collide. Includes a step-by-step tutorial, hints, a tilting 3D view, sound effects, and play against the computer or pass and play. An area-control abstract game with an orrery-style board.">
@@ -726,10 +727,12 @@ const decMv=s=>!s?[]:String(s).split(',').map(x=>x[0]==='s'?{t:'set',to:parseInt
 const myState=()=>({g:'tuv1',side:ON.side,mv:encMv(moves),sk:SKIN});
 function lobby(msg,code){document.getElementById('lobbyMsg').textContent=msg;const c=document.getElementById('lobbyCode');c.textContent=code||'';c.hidden=!code;document.getElementById('lobbyCopy').hidden=!code;show('menu',false);show('lobby',true)}
 // PeerJS transport (almanac)
-function peerNet(code,host,onOpp,onFail){if(!window.Peer)return null;const id='tuvilosa-'+code;let conn=null,peer;
+// Relay (TURN) servers from the almanac-relay Worker let two browsers connect when their networks block a direct link.
+let ICE=null;function tuvIce(){const m=document.querySelector('meta[name="ice-url"]'),u=m&&m.content;if(!ICE)ICE=u?fetch(u).then(r=>r.json()).then(a=>Array.isArray(a)?a:(a.iceServers||[])).catch(()=>[]):Promise.resolve([]);return ICE}
+function peerNet(code,host,onOpp,onFail,ice){if(!window.Peer)return null;const id='tuvilosa-'+code;let conn=null,peer;const opt=ice&&ice.length?{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},...ice]}}:{};
  const hook=c=>{conn=c;c.on('open',()=>c.send(myState()));c.on('data',d=>{if(d&&d.g==='tuv1')onOpp(d)});c.on('close',()=>{if(conn===c){conn=null;onOpp(null)}})};
- if(host){peer=new Peer(id);peer.on('connection',c=>{if(conn&&conn.open)conn.close();hook(c)})}
- else{peer=new Peer();peer.on('open',()=>hook(peer.connect(id,{reliable:true})))}
+ if(host){peer=new Peer(id,opt);peer.on('connection',c=>{if(conn&&conn.open)conn.close();hook(c)})}
+ else{peer=new Peer(opt);peer.on('open',()=>hook(peer.connect(id,{reliable:true})))}
  peer.on('error',e=>onFail(e&&e.type||'error'));
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
  return{send:s=>{if(conn&&conn.open)conn.send(s)},leave:()=>{try{peer.destroy()}catch(e){}}}}
@@ -744,7 +747,7 @@ async function goOnline(code,host){lobby('Connecting…');
  const fail=t=>{if(t==='unavailable-id'&&host){leaveOnline();goOnline(newCode(),true);return}
   if(t==='peer-unavailable'){lobby(`Nobody is hosting game ${code}. Check the code with your friend, or ask them to create a new one.`);return}
   if(!ON.started)lobby('Could not connect ('+t+'). Check your internet and try again.');else log('Connection trouble ('+t+'). Trying to keep going.',true)};
- ON.net=peerNet(code,host,oppState,fail)||await roomNet(code,host,oppState,fail);
+ ON.net=peerNet(code,host,oppState,fail,window.Peer?await tuvIce():[])||await roomNet(code,host,oppState,fail);
  if(!ON.net){lobby('Online play needs the published game page. It is not available in this copy.');return}
  if(host){ON.net.send(myState());lobby('Send this invite code to your friend. The game starts when they join.',code)}
  else lobby('Looking for game '+code+'…')}

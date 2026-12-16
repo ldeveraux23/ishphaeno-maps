@@ -92,6 +92,7 @@ a{color:var(--gold)}
 .foot{font-size:13px;color:#b8a688;margin-top:22px}
 .stats{margin:4px auto 14px;border-collapse:collapse;font-size:14px;min-width:min(92vw,380px)}.stats td{padding:2px 10px;border-bottom:1px solid #ffffff14}.stats td:first-child,.stats td:last-child{font-weight:bold;width:3.5em}.stats td:first-child{text-align:right}.stats td:last-child{text-align:left}.stats td:nth-child(2){text-align:center;opacity:.75;font-size:13px}
 #cap{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:8;max-width:min(90vw,640px);padding:6px 14px;border-radius:10px;background:#000b;color:#fff8e6;font-size:18px;line-height:1.3;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s}#cap.on{opacity:1}#cap small{display:block;font-size:12px;opacity:.7}
+.vols{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:12px 0;font-size:15px}.vols label{display:flex;align-items:center;gap:8px}.vols input{width:130px;accent-color:#e7b23a}
 .vs{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin:10px 0}
 /* touch */
 .touch{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}
@@ -137,6 +138,7 @@ a{color:var(--gold)}
   <div class="sub" style="margin:10px 0 0;font-style:normal">Computer: <span id="lv"></span></div>
   <div class="sub" style="margin:8px 0 0;font-style:normal">Rules: <span id="rules"></span></div>
   <div><button class="btn alt" id="goHelp">How to play</button><button class="btn alt" id="tipsBtn"></button><button class="btn alt" id="autoBtn"></button><button class="btn alt" id="powBtn"></button><button class="btn alt" id="sndBtn"></button><button class="btn alt" id="capBtn"></button></div>
+  <div class="vols"><label>Music <input type="range" min="0" max="100" step="5" class="volM" aria-label="Music volume"></label><label>Voice and sounds <input type="range" min="0" max="100" step="5" class="volS" aria-label="Voice and sound volume"></label></div>
   <div class="foot">Prototype: movement, passing, ring goals, flags, captures, sign powerups and sound.<br><a href="earth-trial-of-flame.html">Back to Trial of Flame ball</a></div>
 </div>
 
@@ -204,7 +206,10 @@ a{color:var(--gold)}
 <div class="screen" id="pause">
   <h2>Paused</h2>
   <p id="pauseNote" class="sub" style="display:none">Online matches keep running while this menu is open.</p>
-  <button class="btn" id="resume">Resume</button><button class="btn alt" id="pHelp">How to play</button><button class="btn alt" id="quit">Quit to menu</button>
+  <div><button class="btn" id="resume">Resume</button><button class="btn alt" id="pHelp">How to play</button></div>
+  <div><button class="btn alt" id="pSnd"></button><button class="btn alt" id="pCap"></button><button class="btn alt" id="pAuto"></button><button class="btn alt" id="pTips"></button></div>
+  <div class="vols"><label>Music <input type="range" min="0" max="100" step="5" class="volM" aria-label="Music volume"></label><label>Voice and sounds <input type="range" min="0" max="100" step="5" class="volS" aria-label="Voice and sound volume"></label></div>
+  <div><button class="btn alt" id="quit">Quit to menu</button><a class="btn alt" id="pAlm" href="earth-trial-of-flame.html" style="display:inline-block;text-decoration:none">Back to the almanac</a></div>
 </div>
 
 <div class="modal" id="report" role="dialog" aria-modal="true" aria-labelledby="repH"><div class="mbox">
@@ -1126,7 +1131,7 @@ function narr(t,nolog){if(!G)return;if(!nolog)logLine(t);if(MODE==="watch"){G.na
 function tips(){const el=$("hint");if(G&&MODE==="watch"){el.classList.add("tip");el.style.display="block";G.narrT=(G.narrT||0)-1/60;const t=G.narrT>0?G.narr:"Watching: Esc or ❚❚ to pause";if(el.textContent!==t)el.textContent=t;return}
   if(!G||G.prac||MODE==="2p"||NET.role==="guest"||!TIPS||G.phase==="over"){el.classList.remove("tip");if(el._base!==undefined&&el.textContent!==el._base)el.textContent=el._base;return}
   const t=tipFor(G.humans[0]);el.classList.add("tip");if(el.textContent!==t)el.textContent=t;el.style.display=t?"block":"none"}
-function drawTips(){$("tipsBtn").textContent="Tips: "+(TIPS?"on":"off");$("autoBtn").textContent="Auto-switch: "+(AUTOSW?"on":"off");$("powBtn").textContent="Powerups: "+(POWERS?"on":"off");$("sndBtn").textContent="Sound: "+(SOUND?"on":"off");$("capBtn").textContent="Subtitles: "+{off:"off",en:"English",nok:"Nọk"}[CAPS]}
+function drawTips(){$("tipsBtn").textContent="Tips: "+(TIPS?"on":"off");$("autoBtn").textContent="Auto-switch: "+(AUTOSW?"on":"off");$("powBtn").textContent="Powerups: "+(POWERS?"on":"off");$("sndBtn").textContent=$("pSnd").textContent="Sound: "+(SOUND?"on":"off");$("pAuto").textContent=$("autoBtn").textContent;$("pTips").textContent=$("tipsBtn").textContent;$("capBtn").textContent=$("pCap").textContent="Subtitles: "+{off:"off",en:"English",nok:"Nọk"}[CAPS]}
 // ---------- HUD ----------
 function setupHud(){
   for(let s=0;s<2;s++){const t=G.teams[s];$("b"+s).style.background=t.p;$("b"+s).style.borderColor=t.s;$("e"+s).src=emblemURL(t.slug,t.s);$("n"+s).textContent=t.nok}
@@ -1201,8 +1206,8 @@ function trialCard(big,small){G.introSeq=[[1.8,big,small]];G.introT=G.introTot=1
 function annCard(base,big,small){const d=say2(base,5);if(!d)return;G.introSeq=[[d-.3,big,small]];G.introT=G.introTot=d-.3}
 function auInit(){if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return}
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AU.ctx=new C();
-  AU.mg=AU.ctx.createGain();AU.mg.gain.value=SOUND?.4:0;AU.mg.connect(AU.ctx.destination);
-  AU.sg=AU.ctx.createGain();AU.sg.gain.value=SOUND?.8:0;AU.sg.connect(AU.ctx.destination);
+  AU.mg=AU.ctx.createGain();AU.mg.gain.value=SOUND?.4*VOL.m:0;AU.mg.connect(AU.ctx.destination);
+  AU.sg=AU.ctx.createGain();AU.sg.gain.value=SOUND?.8*VOL.s:0;AU.sg.connect(AU.ctx.destination);
   for(const k in AU_FILES)fetch(AU_FILES[k]).then(r=>r.arrayBuffer()).then(b=>AU.ctx.decodeAudioData(b)).then(d=>{AU.buf[k]=d;if(AU.want&&!AU.musName)auMusic(AU.want,true)}).catch(()=>{})}
 function sfx(k,v){if(netAudio(k,v,0,"s"))return;if(!SOUND||!AU.ctx||!AU.buf[k])return;const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain();g.gain.value=v==null?1:v;s.buffer=AU.buf[k];s.connect(g);g.connect(AU.sg);s.start()}
 function auMusic(k,force){AU.want=k;if(!AU.ctx||(!force&&AU.musName===k))return;const t=AU.ctx.currentTime;
@@ -1216,7 +1221,13 @@ function auTick(){if(!AU.ctx)return;let k="loop";auBed(!!(G&&!paused&&!G.prac&&G
   if(G&&!paused&&!G.prac&&G.phase==="play"&&(G.sudden||G.clock<=30*(G.cs||1)))k="final";
   if(G&&G.phase==="count"&&G.musFinal)k="final";
   auMusic(k)}
-function setSound(on){SOUND=on;try{localStorage.setItem("tofSound",on?"on":"off")}catch(e){}if(AU.ctx){const t=AU.ctx.currentTime;AU.mg.gain.setTargetAtTime(on?.4:0,t,.05);AU.sg.gain.setTargetAtTime(on?.8:0,t,.05)}}
+function setSound(on){SOUND=on;try{localStorage.setItem("tofSound",on?"on":"off")}catch(e){}auVol()}
+// volume sliders (0-1), saved; Sound off still mutes everything
+const VOL={m:1,s:1};try{VOL.m=+(localStorage.getItem("tofVolM")??1);VOL.s=+(localStorage.getItem("tofVolS")??1)}catch(e){}
+function auVol(){if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.mg.gain.setTargetAtTime(SOUND?.4*VOL.m:0,t,.05);AU.sg.gain.setTargetAtTime(SOUND?.8*VOL.s:0,t,.05)}
+function drawVols(){document.querySelectorAll(".volM").forEach(e=>e.value=Math.round(VOL.m*100));document.querySelectorAll(".volS").forEach(e=>e.value=Math.round(VOL.s*100))}
+document.querySelectorAll(".volM,.volS").forEach(el=>el.addEventListener("input",()=>{const k=el.classList.contains("volM")?"m":"s";VOL[k]=el.value/100;try{localStorage.setItem(k==="m"?"tofVolM":"tofVolS",VOL[k])}catch(e){}auInit();auVol();drawVols();if(k==="s")sfx("click",.7)}));
+drawVols();
 addEventListener("pointerdown",e=>{auInit();if(e.target.closest&&e.target.closest("button,.team,.tab,[data-lv]"))sfx("click",.7)},true);
 addEventListener("keydown",()=>auInit(),true);
 function frame(now){
@@ -1256,6 +1267,7 @@ function openHelp(){$("help").classList.add("on");buildCtl()}
 $("pickBack").onclick=()=>{if(PICKS.length){PICKS.pop();openPick()}else show("title")};
 $("pHelp").onclick=()=>openHelp();
 $("resume").onclick=()=>togglePause();
+$("pSnd").onclick=()=>$("sndBtn").onclick();$("pCap").onclick=()=>$("capBtn").onclick();$("pAuto").onclick=()=>$("autoBtn").onclick();$("pTips").onclick=()=>$("tipsBtn").onclick();
 $("quit").onclick=()=>{if(MODE==="online")netLeave();paused=false;G=null;$("coach").style.display="none";$("hint").classList.remove("tip");$("hud").style.display="none";$("pauseBtn").style.display="none";$("hint").textContent="";$("banner").style.opacity=0;show("title")};
 $("pauseBtn").onclick=()=>togglePause();
 function repText(){return G.log.map(l=>`[${l.r} ${l.c}] ${l.t}`).join("\n")}

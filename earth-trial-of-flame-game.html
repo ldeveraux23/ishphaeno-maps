@@ -378,7 +378,7 @@ function giveBall(p){
   const b=G.ball,from=b.from;
   if(G.prac&&G.prac.step===2&&b.from&&b.from.side===0&&p.side===0&&p.role==="G")pracNext();
   if(b.from&&b.from.side===p.side&&b.from.role==="G"&&p.role==="C"){if(!G.charged[p.side]){G.charged[p.side]=true;say2("ann_charged",1,.6);narr(tname(p.side)+": Guardian passes to the Challenger. Charged, so a ring shot will count.")}}
-  if(from&&from.side===p.side&&from!==p)gain(p.side,.018);
+  if(from&&from.side===p.side&&from!==p){gain(p.side,.018);p.safe=G.t+(p.role==="C"&&dist(p,bestRing(p.side))<75?0:.7)}
   if(G.poss!==p.side){if(G.poss>=0){G.charged[G.poss]=false;G.st[p.side].steals++;say2("ann_steal",0,.35);gain(p.side,.03);if(!G.narrT||G.narrT<1)narr(tname(p.side)+" win the ball. The other side loses any charge it had.",1)}G.poss=p.side}
   b.owner=p;b.from=null;b.shot=null;b.h=0;
   for(const h of G.humans)if(h.side===p.side&&!(p.role==="Sk"&&p.onLap)&&(AUTOSW||!h.p||b.passH===h))h.p=p;
@@ -426,6 +426,7 @@ function staffTap(p){
   for(const q of G.players)if(q.side!==p.side&&q.state==="play"&&!(q.unseen>0&&!p.human)&&dist(p,q)<bd){if(b.owner===q||q.flag){tgt=q;break}if(!tgt||dist(p,q)<dist(p,tgt))tgt=q}
   if(!tgt){if(!b.owner&&!b.shot&&dist(p,b)<9){const a=Math.atan2(p.fy,p.fx);b.vx=Math.cos(a)*55;b.vy=Math.sin(a)*55;b.from=null;}return}
   if(immune(tgt))return;
+  if(b.owner===tgt&&tgt.safe>G.t)return;
   if(G.trial&&!(b.owner===tgt||tgt.flag||tgt.retFlag)){if(p.human)foul(p,"Staff misuse","only tap the ball carrier or a flag runner");return}
   if(tgt.flag){looseFlag(1-tgt.side,tgt.x,tgt.y,p)}
   else if(tgt.retFlag){looseFlag(tgt.side,tgt.x,tgt.y,p)}
@@ -439,7 +440,7 @@ function foul(p,what,why){if(G.ball.owner===p)knock(p,p,10);if(p.flag)looseFlag(
   say("Penalty: "+what,tname(p.side)+" "+fullRole(p.role)+" sits out 1 minute ("+why+")",2.2);logLine("Minor penalty, "+what.toLowerCase()+": "+tname(p.side)+" "+fullRole(p.role)+" sits out one minute.","round")}
 function snatch(p){
   if(p.cd>0)return;p.cd=.9;const c=G.ball.owner;
-  if(c&&c.side!==p.side&&dist(p,c)<5&&!c.unseen&&!immune(c)){if(Math.random()<(cpuSide(p.side)?D(p.side).snatch:.4)){giveBall(p);c.stun=.3;c.pick=.6}else{p.stun=.25}}
+  if(c&&c.side!==p.side&&dist(p,c)<5&&!c.unseen&&!immune(c)&&!(c.safe>G.t)){if(Math.random()<(cpuSide(p.side)?D(p.side).snatch:.4)){giveBall(p);c.stun=.3;c.pick=.6}else{p.stun=.25}}
   else if(!c&&!G.ball.shot&&dist(p,G.ball)<6){p.pick=0}
 }
 function sendHome(t){ // caught flag thief walks the sideline home
@@ -541,14 +542,14 @@ function ai(p,dt){
         else{let oy=own.y+(p.i===1?-22:22);if(oy<14||oy>FH-14)oy=own.y-(p.i===1?-22:22);openUp(p,own.x-d*12,oy)}
       }else if(theirs){
         const presser=dist(p,own)<=dist(partner,own)||partner.state!=="play";
-        if(presser){moveTo(p,own.x+own.vx*.2,own.y+own.vy*.2,true);if(dist(p,own)<8.5&&Math.random()<dt*(cpuSide(s)?D(s).tap:5))staffTap(p)}
+        if(presser&&own.safe>G.t){moveTo(p,own.x-d*10,own.y)}else if(presser){moveTo(p,own.x+own.vx*.2,own.y+own.vy*.2,true);if(dist(p,own)<8.5&&Math.random()<dt*(cpuSide(s)?D(s).tap:5))staffTap(p)}
         else if(ec&&ec.state==="play"){moveTo(p,ec.x-d*7,ec.y);if(dist(p,ec)<8&&Math.random()<dt*2)staffTap(p)}
       }else moveTo(p,ballPt.x-d*14,p.i===1?55:105);
       break}
     case"C":{
       if(mine){const r=bestRing(s);openUp(p,clamp(r.x-d*28,10,FW-10),clamp(r.y+(80-r.y)*.35,10,FH-10),dist(p,r)>60)}
       else if(theirs){if(dist(p,own)<26&&!teamOf(s).some(q=>q!==p&&q.state==="play"&&dist(q,own)<8)){moveTo(p,own.x,own.y,true);if(dist(p,own)<5)snatch(p)}else moveTo(p,clamp(ballPt.x+d*18,15,FW-15),ballPt.y)}
-      else moveTo(p,ballPt.x,ballPt.y);
+      else moveTo(p,clamp(ballPt.x+d*12,15,FW-15),clamp(80+(ballPt.y-80)*.4,15,FH-15));
       break}
   }
 }
@@ -558,7 +559,7 @@ function isChaser(p){
   if(p.role==="F"&&dist(p,HILL[p.side])<40&&dist(b,HILL[p.side])>30)return false;
   const mates=teamOf(p.side).filter(q=>active(q)&&!q.flag&&!(q.human)&&q.task==null&&!((q.role==="F"||q.role==="Sh")&&(SIDE_DIR[q.side]>0?b.x>MID-4:b.x<MID+4)));
   mates.sort((a,c)=>dist(a,b)-dist(c,b));
-  return mates.indexOf(p)>-1&&mates.indexOf(p)<2;
+  const i=mates.indexOf(p);return i===0||(i===1&&dist(p,b)<18);
 }
 function bestRing(s){const rs=RINGS[1-s],sh=find(1-s,"Sh");if(!sh||sh.state!=="play")return rs[0];return dist(sh,rs[0])>dist(sh,rs[1])?rs[0]:rs[1]}
 function carrierAI(p,dt){
@@ -897,6 +898,7 @@ function drawPlayer(p){
   ctx.fillStyle="#0005";ctx.beginPath();ctx.arc(p.x+.5,p.y+.6,3.6,0,7);ctx.fill();
   ctx.fillStyle=fill;ctx.strokeStyle=edge;ctx.lineWidth=.9;ctx.beginPath();ctx.arc(p.x,p.y,3.6,0,7);ctx.fill();ctx.stroke();
   if(p.stun>0){ctx.strokeStyle="#fff";ctx.lineWidth=.4;ctx.beginPath();ctx.arc(p.x,p.y,4.2,G.t*9,G.t*9+2);ctx.stroke()}
+  if(p.safe>G.t&&G.ball.owner===p){ctx.strokeStyle="rgba(255,255,255,"+(.3+.5*(p.safe-G.t))+")";ctx.lineWidth=.8;ctx.beginPath();ctx.arc(p.x,p.y,6,0,6.283);ctx.stroke()}
   if(p.role==="Sk"&&p.onLap){const L=LG[p.side].len;ctx.strokeStyle="#ffd36a";ctx.lineWidth=.7;ctx.beginPath();ctx.arc(p.x,p.y,4.6,-1.57,-1.57+6.283*(1-p.lapLeft/L));ctx.stroke()}
   if(p.flag)drawFlag(p.x+1,p.y-1,G.teams[1-p.side],.7);
   if(p.retFlag)drawFlag(p.x+1,p.y-1,G.teams[p.side],.7);

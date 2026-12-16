@@ -289,6 +289,22 @@ let LEVEL="normal";try{LEVEL=localStorage.getItem("tofLevel")||"normal"}catch(e)
 let AUTOSW=false;try{AUTOSW=localStorage.getItem("tofAuto")==="on"}catch(e){}
 let POWERS=true;try{POWERS=localStorage.getItem("tofPow")!=="off"}catch(e){}
 let TIPS=true;try{TIPS=localStorage.getItem("tofTips")!=="off"}catch(e){}
+const PLAYS={
+ pathkeeper:{n:"Open Road",d:"spreads wide and moves the ball with quick passes",wide:1.5,passQ:.6},
+ fireshed:{n:"Wildfire Rush",d:"pushes everyone forward and hounds the ball carrier",push:25,press:1.6,dbl:1},
+ rootbearer:{n:"Deep Roots",d:"sits back, guards its rings and waits for mistakes",push:-15,wall:1},
+ stormscribe:{n:"Lightning Strike",d:"one-touch passing to the Challenger",passQ:.55,push:5},
+ skyshaper:{n:"High Wind",d:"Guardians fly wide and high up the field",wide:1.6,push:20},
+ solheart:{n:"Pride Hunt",d:"both Guardians hunt the ball carrier together",dbl:1,press:1.3},
+ ghostroot:{n:"Haunting",d:"constant flag raids while the Seeker stalks",flag:.5,hunt:1.5},
+ veilborn:{n:"Veil Shift",d:"attacks down the far side of the field, then raids the flag",flip:1,flag:.7,passQ:.8,push:10},
+ eclipseguard:{n:"Total Eclipse",d:"walls its rings and doubles up on the carrier",wall:1,dbl:1},
+ stoneweaver:{n:"Stone Wall",d:"a deep, patient wall in front of the rings",wall:1.5,push:-20},
+ nightglow:{n:"Night Raid",d:"the Seeker roams far for captures and flag steals",hunt:1.8,flag:.6},
+ heartforged:{n:"Forge Hammer",d:"hammers the ball carrier with staff taps",press:1.8},
+ dreamwalker:{n:"Dream Drift",d:"drifting, patient passing that opens up gaps",passQ:.7,wide:1.3,flag:.8}};
+const PL0={push:0,wide:1,passQ:1,press:1,dbl:0,wall:0,flag:1,hunt:1,flip:0};
+const PL=s=>(cpuSide(s)&&D(s)===LEVELS.hard&&!G.prac&&!G.trial)?Object.assign({},PL0,PLAYS[G.teams[s].slug]):PL0;
 const cpuSide=s=>!G.humans.some(h=>h.side===s);
 const D=s=>cpuSide(s)?LEVELS[(MODE==="demo"||MODE==="watch")?"hard":LEVEL]:LEVELS.hard;
 const SIDE_DIR=[1,-1];
@@ -309,6 +325,7 @@ function newMatch(){
   G.home=G.prac?0:(Math.random()<.5?0:1);
   G.introT=G.prac?0:annIntro();G.introTot=G.introT;
   if(!G.prac){logLine("Coin toss: "+G.teams[G.home].nok+" win it and take the home hill.","round");if(!G.introT)say(G.teams[G.home].nok+" win the toss","Home hill and home colours",2)}
+  for(const t of [0,1])if(PL(t)!==PL0){const q=PLAYS[G.teams[t].slug];narr(G.teams[t].nok+" play "+q.n+": "+q.d+".")}
   setupHud();
 }
 function teamOf(s){return G.players.filter(p=>p.side===s)}
@@ -378,7 +395,7 @@ function giveBall(p){
   const b=G.ball,from=b.from;
   if(G.prac&&G.prac.step===2&&b.from&&b.from.side===0&&p.side===0&&p.role==="G")pracNext();
   if(b.from&&b.from.side===p.side&&b.from.role==="G"&&p.role==="C"){if(!G.charged[p.side]){G.charged[p.side]=true;say2("ann_charged",1,.6);narr(tname(p.side)+": Guardian passes to the Challenger. Charged, so a ring shot will count.")}}
-  if(from&&from.side===p.side&&from!==p)gain(p.side,.018);
+  if(from&&from.side===p.side&&from!==p){gain(p.side,.018);p.safe=G.t+(p.role==="C"&&dist(p,bestRing(p.side))<75?0:.7)}
   if(G.poss!==p.side){if(G.poss>=0){G.charged[G.poss]=false;G.st[p.side].steals++;say2("ann_steal",0,.35);gain(p.side,.03);if(!G.narrT||G.narrT<1)narr(tname(p.side)+" win the ball. The other side loses any charge it had.",1)}G.poss=p.side}
   b.owner=p;b.from=null;b.shot=null;b.h=0;
   for(const h of G.humans)if(h.side===p.side&&!(p.role==="Sk"&&p.onLap)&&(AUTOSW||!h.p||b.passH===h))h.p=p;
@@ -426,6 +443,7 @@ function staffTap(p){
   for(const q of G.players)if(q.side!==p.side&&q.state==="play"&&!(q.unseen>0&&!p.human)&&dist(p,q)<bd){if(b.owner===q||q.flag){tgt=q;break}if(!tgt||dist(p,q)<dist(p,tgt))tgt=q}
   if(!tgt){if(!b.owner&&!b.shot&&dist(p,b)<9){const a=Math.atan2(p.fy,p.fx);b.vx=Math.cos(a)*55;b.vy=Math.sin(a)*55;b.from=null;}return}
   if(immune(tgt))return;
+  if(b.owner===tgt&&tgt.safe>G.t)return;
   if(G.trial&&!(b.owner===tgt||tgt.flag||tgt.retFlag)){if(p.human)foul(p,"Staff misuse","only tap the ball carrier or a flag runner");return}
   if(tgt.flag){looseFlag(1-tgt.side,tgt.x,tgt.y,p)}
   else if(tgt.retFlag){looseFlag(tgt.side,tgt.x,tgt.y,p)}
@@ -439,7 +457,7 @@ function foul(p,what,why){if(G.ball.owner===p)knock(p,p,10);if(p.flag)looseFlag(
   say("Penalty: "+what,tname(p.side)+" "+fullRole(p.role)+" sits out 1 minute ("+why+")",2.2);logLine("Minor penalty, "+what.toLowerCase()+": "+tname(p.side)+" "+fullRole(p.role)+" sits out one minute.","round")}
 function snatch(p){
   if(p.cd>0)return;p.cd=.9;const c=G.ball.owner;
-  if(c&&c.side!==p.side&&dist(p,c)<5&&!c.unseen&&!immune(c)){if(Math.random()<(cpuSide(p.side)?D(p.side).snatch:.4)){giveBall(p);c.stun=.3;c.pick=.6}else{p.stun=.25}}
+  if(c&&c.side!==p.side&&dist(p,c)<5&&!c.unseen&&!immune(c)&&!(c.safe>G.t)){if(Math.random()<(cpuSide(p.side)?D(p.side).snatch:.4)){giveBall(p);c.stun=.3;c.pick=.6}else{p.stun=.25}}
   else if(!c&&!G.ball.shot&&dist(p,G.ball)<6){p.pick=0}
 }
 function sendHome(t){ // caught flag thief walks the sideline home
@@ -456,7 +474,7 @@ function looseFlag(fs,x,y,by){const f=G.flags[fs];if(f.carrier){f.carrier.flag=f
 function grabLoose(p){const f=G.flags[1-p.side];if(!f.loose||p.flag||!["C","G","Sk"].includes(p.role)||p.state!=="play"||(p.role==="Sk"&&p.onLap)||G.t-f.loose.t<.6)return false;
   if(Math.hypot(p.x-f.loose.x,p.y-f.loose.y)>5)return false;
   f.loose=null;f.carrier=p;p.flag=true;p.task=null;if(G.ball.owner===p)knock(p,p,12);say("Flag snatched back!",tname(p.side)+" runs for home",1.2);narr(tname(p.side)+" "+fullRole(p.role)+" scoops up the loose flag.");return true}
-function startLap(s){s.onLap=true;s.lapS=laneProj(s.side,s.x,s.y);s.lapLeft=LG[s.side].len;s.task=null}
+function startLap(s){if(G.ball.owner===s){const t=teamOf(s.side).filter(q=>q!==s&&active(q)).sort((a,c)=>dist(s,a)-dist(s,c))[0];if(t)pass(s,t);else pass(s,null,SIDE_DIR[s.side],(80-s.y)/80)}s.onLap=true;s.lapS=laneProj(s.side,s.x,s.y);s.lapLeft=LG[s.side].len;s.task=null}
 function capture(p){
   if(p.cd>0||p.onLap)return;p.cd=.6;
   let tgt=null,bd=6;
@@ -513,9 +531,10 @@ function ai(p,dt){
   const thief=G.flags[s].carrier; // enemy carrying OUR flag
   if(p.role==="Sk"){
     if(p.onLap)return;
-    if(thief&&dist(p,thief)<120){moveTo(p,thief.x+thief.vx*.2,thief.y+thief.vy*.2,true);if(dist(p,thief)<4.5)capture(p);return}
+    if(own===p){carrierAI(p,dt);return}
+    if(thief&&dist(p,thief)<120*PL(s).hunt){moveTo(p,thief.x+thief.vx*.2,thief.y+thief.vy*.2,true);if(dist(p,thief)<4.5)capture(p);return}
     if(p.task==="flag"){if((G.flags[1-s].carrier||G.flags[1-s].loose||G.flags[1-s].ret)){p.task=null}else{moveTo(p,enemyHill.x,enemyHill.y,true);tryGrabFlag(p);return}}
-    if(theirs&&dist(p,own)<50&&!safeZone(own)){moveTo(p,own.x+own.vx*.25,own.y+own.vy*.25,true);if(dist(p,own)<5)capture(p);return}
+    if(theirs&&dist(p,own)<50*PL(s).hunt&&!safeZone(own)){moveTo(p,own.x+own.vx*.25,own.y+own.vy*.25,true);if(dist(p,own)<5)capture(p);return}
     if(!own&&!b.shot&&isChaser(p)){moveTo(p,b.x,b.y,true);return}
     // patrol the lane near the ball
     const ts=laneProj(0,b.x,b.y),q=lanePt(0,ts);moveTo(p,q.x,q.y,false);return;
@@ -532,22 +551,22 @@ function ai(p,dt){
       else moveTo(p,myHill.x+d*6,myHill.y+(ballPt.y-80)*.12);
       if(theirs&&dist(p,own)<5)snatch(p);break}
     case"Sh":{const rc={x:RINGS[s][0].x,y:80};
-      if(theirs&&dist(own,rc)<55){moveTo(p,own.x,own.y,true);if(dist(p,own)<8.5)staffTap(p)}
+      if(theirs&&dist(own,rc)<55+PL(s).wall*20){moveTo(p,own.x,own.y,true);if(dist(p,own)<8.5)staffTap(p)}
       else moveTo(p,rc.x-d*6,rc.y+(ballPt.y-80)*.45);break}
     case"G":{const partner=teamOf(s).find(q=>q.role==="G"&&q!==p),ec=find(1-s,"C");
       if(mine){
-        if(own.role==="G"){openUp(p,clamp(own.x+d*40,20,FW-20),own.y<80?own.y+40:own.y-40)}
+        if(own.role==="G"){const pl=PL(s);openUp(p,clamp(own.x+d*(40+pl.push),20,FW-20),clamp(own.y<80?own.y+40*pl.wide:own.y-40*pl.wide,12,FH-12))}
         else{let oy=own.y+(p.i===1?-22:22);if(oy<14||oy>FH-14)oy=own.y-(p.i===1?-22:22);openUp(p,own.x-d*12,oy)}
       }else if(theirs){
-        const presser=dist(p,own)<=dist(partner,own)||partner.state!=="play";
-        if(presser){moveTo(p,own.x+own.vx*.2,own.y+own.vy*.2,true);if(dist(p,own)<8.5&&Math.random()<dt*(cpuSide(s)?D(s).tap:5))staffTap(p)}
+        const presser=PL(s).dbl||dist(p,own)<=dist(partner,own)||partner.state!=="play";
+        if(presser&&own.safe>G.t){moveTo(p,own.x-d*10,own.y)}else if(presser){moveTo(p,own.x+own.vx*.2,own.y+own.vy*.2,true);if(dist(p,own)<8.5&&Math.random()<dt*(cpuSide(s)?D(s).tap:5)*PL(s).press)staffTap(p)}
         else if(ec&&ec.state==="play"){moveTo(p,ec.x-d*7,ec.y);if(dist(p,ec)<8&&Math.random()<dt*2)staffTap(p)}
-      }else moveTo(p,ballPt.x-d*14,p.i===1?55:105);
+      }else{const pl=PL(s);let gy=80+(p.i===1?-25:25)*pl.wide;if(pl.flip)gy=ballPt.y<80?Math.max(gy,110):Math.min(gy,50);moveTo(p,clamp(ballPt.x-d*14+d*pl.push,15,FW-15),clamp(gy,12,FH-12))}
       break}
     case"C":{
       if(mine){const r=bestRing(s);openUp(p,clamp(r.x-d*28,10,FW-10),clamp(r.y+(80-r.y)*.35,10,FH-10),dist(p,r)>60)}
       else if(theirs){if(dist(p,own)<26&&!teamOf(s).some(q=>q!==p&&q.state==="play"&&dist(q,own)<8)){moveTo(p,own.x,own.y,true);if(dist(p,own)<5)snatch(p)}else moveTo(p,clamp(ballPt.x+d*18,15,FW-15),ballPt.y)}
-      else moveTo(p,ballPt.x,ballPt.y);
+      else moveTo(p,clamp(ballPt.x+d*(12+PL(s).push*.5),15,FW-15),clamp(80+(ballPt.y-80)*.4,15,FH-15));
       break}
   }
 }
@@ -557,7 +576,7 @@ function isChaser(p){
   if(p.role==="F"&&dist(p,HILL[p.side])<40&&dist(b,HILL[p.side])>30)return false;
   const mates=teamOf(p.side).filter(q=>active(q)&&!q.flag&&!(q.human)&&q.task==null&&!((q.role==="F"||q.role==="Sh")&&(SIDE_DIR[q.side]>0?b.x>MID-4:b.x<MID+4)));
   mates.sort((a,c)=>dist(a,b)-dist(c,b));
-  return mates.indexOf(p)>-1&&mates.indexOf(p)<2;
+  const i=mates.indexOf(p);return i===0||(i===1&&dist(p,b)<18);
 }
 function bestRing(s){const rs=RINGS[1-s],sh=find(1-s,"Sh");if(!sh||sh.state!=="play")return rs[0];return dist(sh,rs[0])>dist(sh,rs[1])?rs[0]:rs[1]}
 function carrierAI(p,dt){
@@ -565,7 +584,7 @@ function carrierAI(p,dt){
   let pressed=false;for(const q of G.players)if(q.side!==s&&q.state==="play"&&dist(p,q)<8)pressed=true;
   const guards=teamOf(s).filter(q=>q.role==="G"&&q!==p&&active(q)&&!q.flag);
   const openG=guards.filter(g=>laneClear(p,g,s)&&dist(p,g)<110).sort((a,b)=>openness(b)-openness(a))[0];
-  const ready=p.think<=0;if(ready)p.think=rnd(.25,.5)+(cpuSide(s)?D(s).think:0);
+  const ready=p.think<=0;if(ready)p.think=rnd(.25,.5)*PL(s).passQ+(cpuSide(s)?D(s).think:0);
   if(p.role==="C"){
     if(G.charged[s]){const r=bestRing(s),dr=dist(p,r);
       if(ready&&(dr<40||(dr<65&&!pressed)||(dr<72&&pressed)))return shoot(p,r);
@@ -584,7 +603,7 @@ function carrierAI(p,dt){
   }
   // Shadow, Flamekeeper, Seeker with the ball: feed a Guardian
   if(ready){const t=openG||guards[0]||find(s,"C");if(t&&active(t))return pass(p,t)}
-  moveTo(p,p.x+d*10,p.y);
+  moveTo(p,clamp(p.x+d*10,20,FW-20),clamp(p.y,20,FH-20),p.role==="Sk");
 }
 function teamThink(s,dt){
   if(G.prac&&s===1)return;
@@ -596,7 +615,7 @@ function teamThink(s,dt){
   }
   if(G.prac)return;
   G["ft"+s]=(G["ft"+s]||0)-dt;
-  if(G["ft"+s]<=0){G["ft"+s]=rnd(3,6)*(cpuSide(s)?D(s).flag:1);
+  if(G["ft"+s]<=0){G["ft"+s]=rnd(3,6)*(cpuSide(s)?D(s).flag:1)*PL(s).flag;
     if(!(G.flags[1-s].carrier||G.flags[1-s].loose||G.flags[1-s].ret)&&!team.some(q=>q.task==="flag")){
       const eh=HILL[1-s],guards=G.players.filter(q=>q.side!==s&&q.state==="play"&&dist(q,eh)<22).length;
       const cands=team.filter(q=>active(q)&&!q.human&&G.ball.owner!==q&&["G","Sk"].includes(q.role)).sort((a,b)=>dist(a,eh)-dist(b,eh));
@@ -896,6 +915,7 @@ function drawPlayer(p){
   ctx.fillStyle="#0005";ctx.beginPath();ctx.arc(p.x+.5,p.y+.6,3.6,0,7);ctx.fill();
   ctx.fillStyle=fill;ctx.strokeStyle=edge;ctx.lineWidth=.9;ctx.beginPath();ctx.arc(p.x,p.y,3.6,0,7);ctx.fill();ctx.stroke();
   if(p.stun>0){ctx.strokeStyle="#fff";ctx.lineWidth=.4;ctx.beginPath();ctx.arc(p.x,p.y,4.2,G.t*9,G.t*9+2);ctx.stroke()}
+  if(p.safe>G.t&&G.ball.owner===p){ctx.strokeStyle="rgba(255,255,255,"+(.3+.5*(p.safe-G.t))+")";ctx.lineWidth=.8;ctx.beginPath();ctx.arc(p.x,p.y,6,0,6.283);ctx.stroke()}
   if(p.role==="Sk"&&p.onLap){const L=LG[p.side].len;ctx.strokeStyle="#ffd36a";ctx.lineWidth=.7;ctx.beginPath();ctx.arc(p.x,p.y,4.6,-1.57,-1.57+6.283*(1-p.lapLeft/L));ctx.stroke()}
   if(p.flag)drawFlag(p.x+1,p.y-1,G.teams[1-p.side],.7);
   if(p.retFlag)drawFlag(p.x+1,p.y-1,G.teams[p.side],.7);
@@ -1299,7 +1319,7 @@ function lighten(h,k){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255
 function selectTeam(i){SEL=i;const t=TEAMS[i],pw=POWERS_BY[t.slug];auInit();annTeam(t.slug);
   document.querySelectorAll(".team").forEach(el=>el.classList.toggle("sel",+el.dataset.i===i));
   $("pvname").innerHTML="";const nm=document.createElement("div");nm.textContent=pw.n;const sm=document.createElement("small");sm.textContent=t.nok+" ("+t.en+")";$("pvname").append(sm,nm);
-  $("pvdesc").textContent=PV_TEXT[t.slug];
+  $("pvdesc").textContent=PV_TEXT[t.slug]+" On Hard, the computer plays "+PLAYS[t.slug].n+": "+PLAYS[t.slug].d+".";
   const key=MODE==="2p"?(PICKS.length?"/":"Q"):TOUCH.used?"the Power button":"Q";
   $("pvhow").textContent=POWERS?`How to use it: your gold meter fills as you pass, steal, capture and free teammates. When it glows, press ${key}.`:"Powerups are off right now. Turn them on from the title screen to use this.";
   $("pvgo").textContent="Play as "+t.nok;$("pvhold").textContent="Press and hold the card to lock it in, or use the button.";$("pv").classList.add("on");pvT0=performance.now();pvAlt++;

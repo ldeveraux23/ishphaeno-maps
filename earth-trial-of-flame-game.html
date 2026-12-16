@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta name="ice-url" content="https://almanac-relay.leonmopecha.workers.dev/">
 <meta name="tof-audio" content="audio/tof/">
 <script src="vendor/peerjs.min.js" onerror="this.remove()"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
@@ -1351,7 +1352,14 @@ function netOpen(host,code){NET.role=host?"host":"guest";NET.side=host?0:1;NET.c
     bc.onmessage=e=>{if(e.data.from===NET.role)return;if(e.data.m==="hello"&&host){c.send("hello");netReady()}else if(e.data.m==="hello"&&!host)netReady();else c.onmsg&&c.onmsg(e.data.m)};
     hook(c);if(!host)c.send("hello");return}
   const wrap=dc=>{const c={send:m=>{if(dc.open)dc.send(m)},close:()=>{try{dc.close()}catch(e){}}};dc.on("data",d=>c.onmsg&&c.onmsg(d));dc.on("close",()=>c.onclose&&c.onclose());dc.on("open",()=>{hook(c);netReady()});return c};
-  const peer=NET.peer=host?new Peer("motenyaka-"+code):new Peer();
+  netIce().then(ice=>{if(NET.code!==code||NET.role!==(host?"host":"guest"))return;netPeer(host,code,wrap,ice)})}
+// Relay (TURN) servers let two browsers talk when their networks block a direct link.
+// Set <meta name="ice-url"> to a URL that returns a JSON list of ICE servers (e.g. Metered's credentials URL).
+let ICE=null;function netIce(){if(ICE)return ICE;const m=document.querySelector('meta[name="ice-url"]'),u=m&&m.content;
+  ICE=u?fetch(u).then(r=>r.json()).then(a=>Array.isArray(a)?a:(a.iceServers||[])).catch(()=>[]):Promise.resolve([]);return ICE}
+function netPeer(host,code,wrap,ice){
+  const opt=ice.length?{config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},...ice]}}:{};
+  const peer=NET.peer=host?new Peer("motenyaka-"+code,opt):new Peer(opt);
   peer.on("error",e=>{const t=e&&e.type;if(t==="peer-unavailable")netStatus("Nobody is hosting game "+code+". Check the code with your friend.");else if(t==="unavailable-id")netStatus("That code is taken. Press Create a game again.");else netStatus("Couldn't connect ("+(t||"error")+"). Try again.");});
   NET.brokerOK=false;clearTimeout(NET.to);
   peer.on("open",()=>{NET.brokerOK=true;if(host)netStatus("Your code is "+code+". Send it to your friend, then wait here.")});

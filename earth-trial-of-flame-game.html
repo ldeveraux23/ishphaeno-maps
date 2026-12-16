@@ -456,7 +456,7 @@ function looseFlag(fs,x,y,by){const f=G.flags[fs];if(f.carrier){f.carrier.flag=f
 function grabLoose(p){const f=G.flags[1-p.side];if(!f.loose||p.flag||!["C","G","Sk"].includes(p.role)||p.state!=="play"||(p.role==="Sk"&&p.onLap)||G.t-f.loose.t<.6)return false;
   if(Math.hypot(p.x-f.loose.x,p.y-f.loose.y)>5)return false;
   f.loose=null;f.carrier=p;p.flag=true;p.task=null;if(G.ball.owner===p)knock(p,p,12);say("Flag snatched back!",tname(p.side)+" runs for home",1.2);narr(tname(p.side)+" "+fullRole(p.role)+" scoops up the loose flag.");return true}
-function startLap(s){s.onLap=true;s.lapS=laneProj(s.side,s.x,s.y);s.lapLeft=LG[s.side].len;s.task=null}
+function startLap(s){if(G.ball.owner===s){const t=teamOf(s.side).filter(q=>q!==s&&active(q)).sort((a,c)=>dist(s,a)-dist(s,c))[0];if(t)pass(s,t);else pass(s,null,SIDE_DIR[s.side],(80-s.y)/80)}s.onLap=true;s.lapS=laneProj(s.side,s.x,s.y);s.lapLeft=LG[s.side].len;s.task=null}
 function capture(p){
   if(p.cd>0||p.onLap)return;p.cd=.6;
   let tgt=null,bd=6;
@@ -513,6 +513,7 @@ function ai(p,dt){
   const thief=G.flags[s].carrier; // enemy carrying OUR flag
   if(p.role==="Sk"){
     if(p.onLap)return;
+    if(own===p){carrierAI(p,dt);return}
     if(thief&&dist(p,thief)<120){moveTo(p,thief.x+thief.vx*.2,thief.y+thief.vy*.2,true);if(dist(p,thief)<4.5)capture(p);return}
     if(p.task==="flag"){if((G.flags[1-s].carrier||G.flags[1-s].loose||G.flags[1-s].ret)){p.task=null}else{moveTo(p,enemyHill.x,enemyHill.y,true);tryGrabFlag(p);return}}
     if(theirs&&dist(p,own)<50&&!safeZone(own)){moveTo(p,own.x+own.vx*.25,own.y+own.vy*.25,true);if(dist(p,own)<5)capture(p);return}
@@ -584,7 +585,7 @@ function carrierAI(p,dt){
   }
   // Shadow, Flamekeeper, Seeker with the ball: feed a Guardian
   if(ready){const t=openG||guards[0]||find(s,"C");if(t&&active(t))return pass(p,t)}
-  moveTo(p,p.x+d*10,p.y);
+  moveTo(p,clamp(p.x+d*10,20,FW-20),clamp(p.y,20,FH-20),p.role==="Sk");
 }
 function teamThink(s,dt){
   if(G.prac&&s===1)return;

@@ -1353,8 +1353,13 @@ function netOpen(host,code){NET.role=host?"host":"guest";NET.side=host?0:1;NET.c
   const wrap=dc=>{const c={send:m=>{if(dc.open)dc.send(m)},close:()=>{try{dc.close()}catch(e){}}};dc.on("data",d=>c.onmsg&&c.onmsg(d));dc.on("close",()=>c.onclose&&c.onclose());dc.on("open",()=>{hook(c);netReady()});return c};
   const peer=NET.peer=host?new Peer("motenyaka-"+code):new Peer();
   peer.on("error",e=>{const t=e&&e.type;if(t==="peer-unavailable")netStatus("Nobody is hosting game "+code+". Check the code with your friend.");else if(t==="unavailable-id")netStatus("That code is taken. Press Create a game again.");else netStatus("Couldn't connect ("+(t||"error")+"). Try again.");});
+  NET.brokerOK=false;clearTimeout(NET.to);
+  peer.on("open",()=>{NET.brokerOK=true;if(host)netStatus("Your code is "+code+". Send it to your friend, then wait here.")});
   if(host)peer.on("connection",dc=>{if(NET.conn)return;wrap(dc)});
   else peer.on("open",()=>wrap(peer.connect("motenyaka-"+code,{reliable:true})));
+  NET.to=setTimeout(()=>{if(NET.conn||NET.peer!==peer)return;
+    if(!NET.brokerOK)netStatus("Couldn't reach the matchmaking server. Check your internet connection, or try again in a minute.");
+    else if(!host)netStatus("Found game "+code+", but your two networks wouldn't link up (a school or work network or a strict router can block this). Try again, or try from another network.")},host?10000:15000);
   peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}})}
 function netReady(){netStatus("Connected!");MODE="online";PICKS=[];setTimeout(()=>openPick(),400)}
 function netMsg(raw){const m=typeof raw==="string"?JSON.parse(raw):raw;
@@ -1391,7 +1396,7 @@ function netGuestFrame(dt){const h={keys:"both",local:true},i=readInput(h);netSe
 function netPlayEvents(ev){if(!ev||!ev.length)return;NET.playing=true;for(const [kind,k,v,d] of ev){if(kind==="s")sfx(k,v);else if(AU.ctx)ann(k,v,AU.ctx.currentTime+d+.02)}NET.playing=false}
 $("goO").onclick=()=>{auInit();show("online");netStatus("")};
 $("onBack").onclick=()=>{netLeave();show("title")};
-$("onHost").onclick=()=>{netLeave();const c=netCode();netOpen(true,c);netStatus("Your code is "+c+". Send it to your friend, then wait here.")};
+$("onHost").onclick=()=>{netLeave();const c=netCode();netOpen(true,c);netStatus("Getting a code…")};
 $("onJoin").onclick=()=>{const c=$("onCode").value.trim().toUpperCase();if(c.length<4){netStatus("Type the code your friend gave you.");return}netLeave();netOpen(false,c);netStatus("Connecting to "+c+"…")};
 if(window.Peer||new URLSearchParams(location.search).get("net")==="bc")$("goO").style.display="";
 // ---------- touch ----------

@@ -65,6 +65,7 @@ html,body{margin:0;height:100%;background:#211a16;color:var(--paper);font-family
 .lbhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:16px}.lbhead span{opacity:.8;font-size:14px}
 .lbslot{display:flex;justify-content:space-between;width:100%;margin:3px 0;padding:6px 10px;border-radius:8px;border:1px solid #fff2;background:#0003;color:var(--paper);font:15px Georgia,serif;cursor:pointer;text-align:left}
 .lbslot span{opacity:.75}.lbslot b{font-weight:normal;opacity:.6}.lbslot.taken b{opacity:1;color:#bff3ff}.lbslot.me{border-color:var(--gold)}.lbslot.me b{color:var(--gold)}
+.lbletters{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px}.lbl{width:34px;height:34px;border-radius:8px;border:1px solid #fff3;background:#0004;color:var(--paper);font:bold 16px system-ui;cursor:pointer}.lbl.my{background:var(--gold);color:#1a1411}.lbl:disabled{opacity:.3;cursor:default}
 .lbvote{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}.lbvote .sub{width:100%}
 .lbsign{position:relative;width:38px;height:38px;padding:4px;border-radius:8px;border:1px solid #fff2;background:#fff1;cursor:pointer}.lbsign:disabled{cursor:default;opacity:.55}.lbsign.has{opacity:1}
 .lbsign img{width:100%;height:100%;filter:invert(1)}.lbsign.my{border-color:var(--gold);background:#e8b33a44}.lbsign i{position:absolute;right:-4px;top:-6px;font:bold 11px system-ui;color:#1a1411;background:var(--gold);border-radius:9px;padding:0 4px;font-style:normal}.lbsign i:empty{display:none}
@@ -228,7 +229,7 @@ a{color:var(--gold)}
 <div class="screen" id="lobby">
   <h2>Lobby · <span id="lbCode"></span></h2>
   <p class="sub" id="lbNote" style="margin:0 0 8px"></p>
-  <div class="sub" style="margin:0 0 8px;font-style:normal">Your name <input id="lbName" maxlength="16" autocomplete="off" style="font:inherit;width:10em;padding:4px 8px;border-radius:8px;border:1px solid #fff4;background:#0006;color:#fff"></div>
+  <div class="sub" style="margin:0 0 8px;font-style:normal">You are Player <span id="lbMe"></span>. Tap a letter to change it:<div id="lbName" class="lbletters"></div></div>
   <div class="lbteams"><div class="lbteam" id="lbT0"></div><div class="lbteam" id="lbT1"></div></div>
   <div id="lbSet"></div>
   <div><button class="btn" id="lbStart">Start match</button><button class="btn alt" id="lbLeave">Leave</button></div>
@@ -344,7 +345,7 @@ function newMatch(){
      ball:{x:MID,y:80,vx:0,vy:0,owner:null,shot:null,from:null,h:0},flags:[{carrier:null},{carrier:null}],humans:[],msgT:0,t:0,switchT:0};
   for(let s=0;s<2;s++)ROLES.forEach((r,i)=>G.players.push(newPlayer(s,r,i)));
   G.st=[0,1].map(()=>({rings:0,flags:0,shots:0,passes:0,steals:0,taps:0,caps:0,frees:0,pows:0,grabs:0,poss:0}));
-  if(MODE==="online")G.humans=NET.hs.map(x=>({side:x.side,id:x.id,name:x.name,local:x.id===NET.myId,keys:x.id===NET.myId?"both":"net:"+x.id,lock:NET.queue==="role"?x.slot:null,p:null}));
+  if(MODE==="online")G.humans=NET.hs.map(x=>({side:x.side,id:x.id,name:x.name,local:x.id===NET.myId,keys:x.id===NET.myId?"both":"net:"+x.id,lock:NET.queue==="role"?x.slot:null,start:x.slot,name:x.name,p:null}));
   else if(!(MODE==="demo"||MODE==="watch"))G.humans.push({side:0,keys:MODE==="2p"?"p1":"both",p:null,ring:"#ffd23a"});
   G.prac=MODE==="practice"?{step:0,moved:0}:null;
   G.trial=RULES==="trial"&&!G.prac;G.cs=G.trial?TRIAL.speed:1;
@@ -671,6 +672,7 @@ function humanUpdate(h,dt){
   const ok=p=>p&&active(p)&&!p.path&&(!p.human||p.human===h);
   if(h.lock!=null){h.p=team.find(q=>q.i===h.lock)||null;if(h.p)h.p.human=h;if(!h.p||!active(h.p)||h.p.path)return}
   else{
+  if(!h.p&&h.start!=null){const st=team.find(q=>q.i===h.start);if(ok(st))h.p=st}
   if(!ok(h.p)){h.p=nearestTo(team.filter(ok),b)}
   if(AUTOSW&&b.owner&&b.owner.side!==h.side&&h.lastOwner!==b.owner){h.p=nearestTo(team.filter(q=>ok(q)&&!q.flag),b)||h.p}
   h.lastOwner=b.owner;
@@ -942,7 +944,7 @@ function draw(){
   for(const p of G.players){const [sx,sy]=toScr(p.x,p.y);const t=G.teams[p.side];
     ctx.lineWidth=2;ctx.strokeStyle=p.side===0?"#000":t.p;ctx.fillStyle="#e8b33a";if(p.state!=="play"){ctx.globalAlpha=.6}
     ctx.strokeText(p.role,sx,sy+.5);ctx.fillText(p.role,sx,sy+.5);ctx.globalAlpha=1
-    if(MODE==="online"&&p.human&&!p.human.local&&p.human.name){const f2=Math.round(fs*.8);ctx.font=`bold ${f2}px system-ui,sans-serif`;ctx.lineWidth=3;ctx.strokeStyle="#000a";ctx.fillStyle=meH()&&p.human.side===meH().side?"#bff3ff":"#ffd0c8";const ny=sy-fs*1.5;ctx.strokeText(p.human.name,sx,ny);ctx.fillText(p.human.name,sx,ny);ctx.font=`bold ${fs}px system-ui,sans-serif`}}
+    if(MODE==="online"&&p.human&&!p.human.local&&p.human.name){const f2=Math.round(fs*.8);ctx.font=`bold ${f2}px system-ui,sans-serif`;ctx.lineWidth=3;ctx.strokeStyle="#000a";ctx.fillStyle=meH()&&p.human.side===meH().side?"#bff3ff":"#ffd0c8";const ny=sy-fs*1.5,nm=pname(p.human.name);ctx.strokeText(nm,sx,ny);ctx.fillText(nm,sx,ny);ctx.font=`bold ${fs}px system-ui,sans-serif`}}
 }
 function drawFlag(x,y,t,k){ctx.strokeStyle="#2a1d14";ctx.lineWidth=.8*k;ctx.beginPath();ctx.moveTo(x,y);const up=portrait?[x+9*k,y]:[x,y-9*k];ctx.lineTo(up[0],up[1]);ctx.stroke();
   ctx.fillStyle=t.p;ctx.strokeStyle=t.s;ctx.lineWidth=.6*k;ctx.beginPath();ctx.moveTo(up[0],up[1]);
@@ -1401,7 +1403,9 @@ buildGrid();
 // and the host sends the state back. Browsers connect through PeerJS, with the almanac-relay Worker's relay servers as a fallback.
 const NET={seen:{},role:null,myId:null,inps:{},tick:0,conns:{},conn:null,peer:null,snap:null,playing:false,L:null,hs:null,queue:"role",slowT:0,inT:0};
 const ROLE_SLOTS=["Challenger","Guardian","Guardian","Shadow","Flamekeeper","Seeker"];
-const MAX_GUESTS=11;
+const MAX_GUESTS=11,LETTERS="ABCDEFGHIJKL".split("");
+function freeLetter(){return LETTERS.find(l=>!NET.L.players.some(p=>p.name===l))}
+const pname=n=>"Player "+n;
 function netAudio(k,v,at,kind){if(!NET.role||!G||G.phase==="over")return 0;
   if(NET.role==="host"){(G.netEv=G.netEv||[]).push([kind,k,v==null?1:v,at&&AU.ctx?Math.max(0,at-AU.ctx.currentTime):0]);return 0}
   return NET.playing?0:-1}
@@ -1438,7 +1442,7 @@ function netPeer(host,code,ice){
 
 // ----- lobby (the host keeps the real copy and sends it to everyone) -----
 function lobbyInit(code){NET.myId="host";MODE="online";
-  NET.L={code,players:[{id:"host",name:myName()||"Host",side:0,slot:0}],votes:[{},{}],set:{queue:"role",conn:"auto",rules:RULES,pow:POWERS,level:LEVEL},live:false};
+  NET.L={code,players:[{id:"host",name:"A",side:0,slot:0}],votes:[{},{}],set:{queue:"role",conn:"auto",rules:RULES,pow:POWERS,level:LEVEL},live:false};
   lobbyChanged();show("lobby")}
 function teamCount(s){return NET.L.players.filter(p=>p.side===s).length}
 function freeSlot(s,skip){const used=NET.L.players.filter(p=>p.side===s&&p!==skip).map(p=>p.slot);for(const i of [0,1,2,5,3,4])if(!used.includes(i))return i;return null}
@@ -1446,40 +1450,37 @@ function autoSeat(p){const s=teamCount(0)<=teamCount(1)?0:1;if(teamCount(s)>=6)r
 function lobbyChanged(){if(NET.role!=="host"||!NET.L)return;NET.L.live=!!(G&&G.phase!=="over");netSend({t:"lobby",L:NET.L});renderLobby()}
 function netHostMsg(id,raw){const m=typeof raw==="string"?JSON.parse(raw):raw,L=NET.L;NET.seen[id]=performance.now();if(!L||m.t==="ping")return;const me=L.players.find(p=>p.id===id);
   if(m.t==="in"){const n=NET.inps[id]||(NET.inps[id]={x:0,y:0});Object.assign(n,{x:+m.x||0,y:+m.y||0,spr:!!m.spr});for(const k of ["pass","act","flag","pow","sw"])if(m[k])n[k]=true;return}
-  if(m.t==="hello"){if(me)return;const p={id,name:String(m.name||"").slice(0,16)||"Player "+(L.players.length+1),side:null,slot:null};
-    if(!autoSeat(p)){netSendTo(NET.conns[id],{t:"full"});return}L.players.push(p);if(G)say(p.name+" joined","",1.2);lobbyChanged();return}
+  if(m.t==="hello"){if(me)return;const p={id,name:freeLetter(),side:null,slot:null};
+    if(!autoSeat(p)){netSendTo(NET.conns[id],{t:"full"});return}L.players.push(p);if(G)say(pname(p.name)+" joined","",1.2);lobbyChanged();return}
   if(!me)return;
-  if(m.t==="name"){me.name=String(m.name||"").slice(0,16)||me.name;lobbyChanged()}
+  if(m.t==="letter"){if(LETTERS.includes(m.l)&&!L.players.some(p=>p!==me&&p.name===m.l)){me.name=m.l;lobbyChanged()}}
   else if(m.t==="claim"){const s=m.side===1?1:0;
-    if(L.set.queue==="role"){const sl=+m.slot;if(!(sl>=0&&sl<6))return;if(L.players.some(p=>p!==me&&p.side===s&&p.slot===sl))return;me.side=s;me.slot=sl}
-    else{if(me.side!==s&&teamCount(s)>=6)return;if(me.side!==s){me.side=s;me.slot=freeSlot(s,me)}}
+    const sl=+m.slot;if(!(sl>=0&&sl<6))return;if(L.players.some(p=>p!==me&&p.side===s&&p.slot===sl))return;me.side=s;me.slot=sl;
     for(const t of [0,1])if(t!==me.side)delete L.votes[t][id];lobbyChanged()}
   else if(m.t==="vote"){if(me.side==null)return;const i=+m.i;if(!(i>=0&&i<TEAMS.length))return;if(L.votes[me.side][id]===i)delete L.votes[me.side][id];else L.votes[me.side][id]=i;lobbyChanged()}
   else if(m.t==="set"&&id==="host"){const S=L.set,k=m.k,v=m.v,ok={queue:["role","open"],conn:["auto","smooth","light"],rules:["arcade","trial"],level:Object.keys(LEVELS)};
     if(k==="pow")S.pow=!!v;else if(ok[k]&&ok[k].includes(v))S[k]=v;
-    if(k==="queue"&&v==="role")for(const s of [0,1])for(const p of L.players.filter(q=>q.side===s)){if(L.players.some(q=>q!==p&&q.side===s&&q.slot===p.slot)||p.slot==null)p.slot=freeSlot(s,p)}
+    if(k==="queue")for(const s of [0,1])for(const p of L.players.filter(q=>q.side===s)){if(L.players.some(q=>q!==p&&q.side===s&&q.slot===p.slot)||p.slot==null)p.slot=freeSlot(s,p)}
     lobbyChanged()}}
 function lobbyAct(o){if(NET.role==="host")netHostMsg("host",o);else netSend(o)}
 function voteTally(v){const c={};for(const k in v)c[v[k]]=(c[v[k]]||0)+1;const best=Math.max(0,...Object.values(c));if(!best)return null;const top=Object.keys(c).filter(k=>c[k]===best).map(Number);return{top,best,c}}
 function renderLobby(){const L=NET.L;if(!L)return;const host=NET.role==="host",me=L.players.find(p=>p.id===NET.myId),role=L.set.queue==="role";
   $("lbCode").textContent=L.code;
   $("lbNote").textContent=host?"Send this code to your friends. Up to 12 people can play; the computer fills any empty spot.":L.live?"A match is on. You'll play in the next one.":"Waiting for the host to start the match.";
-  if(document.activeElement!==$("lbName"))$("lbName").value=me?me.name:"";
+  $("lbMe").textContent=me?me.name:"";$("lbName").innerHTML=LETTERS.map(l=>{const o=L.players.find(p=>p.name===l);return`<button class="lbl${o===me?" my":o?" taken":""}" data-l="${l}" ${o&&o!==me?"disabled":""}>${l}</button>`}).join("");
   for(const s of [0,1]){const mem=L.players.filter(p=>p.side===s),t=voteTally(L.votes[s]),lead=t?TEAMS[t.top[0]]:null,mine=me&&me.side===s;
     let h=`<div class="lbhead"><b>Team ${s+1}</b> <span>${lead?esc(lead.nok)+" ("+esc(lead.en)+")"+(t.top.length>1?" · tied":""):"Sign: random"}</span></div>`;
-    if(role)h+=ROLE_SLOTS.map((r,i)=>{const p=mem.find(q=>q.slot===i);return`<button class="lbslot${p?" taken":""}${p&&p===me?" me":""}" data-s="${s}" data-i="${i}"><span>${r}</span><b>${p?esc(p.name):"Computer"}</b></button>`}).join("");
-    else{h+=mem.map(p=>`<div class="lbslot taken${p===me?" me":""}"><span>Player</span><b>${esc(p.name)}</b></div>`).join("")+(6-mem.length?`<div class="lbslot"><span>Computer</span><b>× ${6-mem.length}</b></div>`:"");
-      if(!mine&&mem.length<6)h+=`<button class="btn alt lbjoin" data-s="${s}">Join Team ${s+1}</button>`}
+    h+=ROLE_SLOTS.map((r,i)=>{const p=mem.find(q=>q.slot===i);return`<button class="lbslot${p?" taken":""}${p&&p===me?" me":""}" data-s="${s}" data-i="${i}"><span>${r}</span><b>${p?pname(p.name)+(p===me?" (you)":""):"Computer"}</b></button>`}).join("");
     h+=`<div class="lbvote"><div class="sub" style="margin:6px 0 4px">${mine?"Vote for your team's sign":"Team "+(s+1)+"'s sign votes"}</div>`+TEAMS.map((tm,i)=>{const n=t&&t.c[i]||0,my=mine&&L.votes[s][NET.myId]===i;
       return`<button class="lbsign${my?" my":""}${n?" has":""}" data-s="${s}" data-v="${i}" title="${esc(tm.en)}" ${mine?"":"disabled"}><img src="img/emblems/${tm.slug}.svg" alt="${esc(tm.en)}" onerror="this.style.display='none'"><i>${n||""}</i></button>`}).join("")+"</div>";
     $("lbT"+s).innerHTML=h}
   const S=L.set,opt=(k,label,vals,names)=>`<div class="lbopt"><span>${label}</span>`+(host?vals.map((v,i)=>`<button class="btn ${S[k]===v?"":"alt"} lbset" data-k="${k}" data-v="${v}">${names[i]}</button>`).join(""):`<b>${names[vals.indexOf(S[k])]}</b>`)+"</div>";
   $("lbSet").innerHTML=opt("queue","Queue",["role","open"],["Role queue","Open queue"])+opt("conn","Connection",["auto","smooth","light"],["Auto","Smooth","Light"])
     +opt("rules","Rules",["arcade","trial"],["Arcade","Trial"])+opt("pow","Powerups",[true,false],["On","Off"])+opt("level","Computer",Object.keys(LEVELS),Object.values(LEVELS).map(l=>l.name))
-    +`<p class="sub" style="margin:4px 0 0;font-size:13px">${S.queue==="role"?"Role queue: claim a spot and play that one role all match. Switch is off.":"Open queue: join a team and switch between teammates freely (but not onto a friend's player)."}</p>`;
+    +`<p class="sub" style="margin:4px 0 0;font-size:13px">${S.queue==="role"?"Role queue: claim a spot and play that one role all match. Switch is off.":"Open queue: your spot is where you start each round, then you can switch between teammates freely (but not onto a friend's player)."}</p>`;
   $("lbStart").style.display=host?"":"none";$("lbStart").disabled=host&&L.live;
   for(const b of document.querySelectorAll("#lobby .lbslot[data-s]"))b.onclick=()=>lobbyAct({t:"claim",side:+b.dataset.s,slot:+b.dataset.i});
-  for(const b of document.querySelectorAll("#lobby .lbjoin"))b.onclick=()=>lobbyAct({t:"claim",side:+b.dataset.s});
+  for(const b of document.querySelectorAll("#lobby .lbl"))b.onclick=()=>lobbyAct({t:"letter",l:b.dataset.l});
   for(const b of document.querySelectorAll("#lobby .lbsign"))b.onclick=()=>lobbyAct({t:"vote",i:+b.dataset.v});
   for(const b of document.querySelectorAll("#lobby .lbset"))b.onclick=()=>{const k=b.dataset.k;lobbyAct({t:"set",k,v:k==="pow"?b.dataset.v==="true":b.dataset.v})}}
 function netStart(){const L=NET.L;if(!L)return;
@@ -1502,7 +1503,7 @@ function netAgain(){if(NET.role==="host")netStart()}
 function netLeave(){for(const id in NET.conns)try{NET.conns[id].close()}catch(e){}const c=NET.conn;NET.conns={};NET.conn=null;NET.role=null;NET.L=null;try{c&&c.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}NET.peer=null}
 function netGuestLeft(id){const L=NET.L;if(!NET.conns[id]&&!(L&&L.players.some(q=>q.id===id)))return;delete NET.conns[id];delete NET.seen[id];delete NET.inps[id];if(!L)return;const p=L.players.find(q=>q.id===id);
   L.players=L.players.filter(q=>q.id!==id);for(const v of L.votes)delete v[id];
-  if(G){const h=G.humans.find(x=>x.id===id);if(h){h.gone=true;if(G.phase!=="over")say((p?p.name:"A player")+" left","the computer takes over",1.6)}}
+  if(G){const h=G.humans.find(x=>x.id===id);if(h){h.gone=true;if(G.phase!=="over")say((p?pname(p.name):"A player")+" left","the computer takes over",1.6)}}
   lobbyChanged()}
 function netHostGone(){if(!NET.role)return;netLeave();MODE="cpu";if(G){G=null;$("hud").style.display="none";$("pauseBtn").style.display="none"}paused=false;show("online");netStatus("The host left the game.")}
 // host: send the state to everyone; Connection setting picks how often (Auto: 30/s up to 4 players, 20/s up to 8, 15/s beyond, one step slower while anyone lags)
@@ -1532,7 +1533,6 @@ $("onHost").onclick=()=>{netLeave();const c=netCode();netOpen(true,c);netStatus(
 $("onJoin").onclick=()=>{const c=$("onCode").value.trim().toUpperCase();if(c.length<4){netStatus("Type the code your friend gave you.");return}netLeave();netOpen(false,c);netStatus("Connecting to "+c+"…")};
 $("lbStart").onclick=()=>{if(NET.role==="host")netStart()};
 $("lbLeave").onclick=()=>{netLeave();MODE="cpu";show("online");netStatus("")};
-$("lbName").addEventListener("change",()=>{const n=$("lbName").value.trim().slice(0,16);try{localStorage.setItem("tofName",n)}catch(e){}if(n)lobbyAct({t:"name",name:n})});
 if(window.Peer)$("goO").style.display="";
 // heartbeat: guests ping every 2 s; the host drops anyone silent for 10 s (a closed tab can take much longer to report itself)
 setInterval(()=>{if(NET.role==="guest"&&NET.conn)netSend({t:"ping"});

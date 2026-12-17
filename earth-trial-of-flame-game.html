@@ -59,6 +59,16 @@ html,body{margin:0;height:100%;background:#211a16;color:var(--paper);font-family
 .ball-hero{width:110px;height:110px;margin:10px auto 4px;display:block}
 .btn{display:inline-block;margin:6px;padding:12px 20px;font:17px Georgia,serif;color:#1a1411;background:var(--gold);border:0;border-radius:10px;cursor:pointer;box-shadow:0 3px 0 #9a6f16}
 .btn.alt{background:#efe4d0;box-shadow:0 3px 0 #a89880}
+#lobby{overflow:auto}
+.lbteams{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:0 auto 8px;max-width:900px}
+.lbteam{flex:1 1 300px;max-width:420px;background:#0004;border:1px solid #fff2;border-radius:12px;padding:10px}
+.lbhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:16px}.lbhead span{opacity:.8;font-size:14px}
+.lbslot{display:flex;justify-content:space-between;width:100%;margin:3px 0;padding:6px 10px;border-radius:8px;border:1px solid #fff2;background:#0003;color:var(--paper);font:15px Georgia,serif;cursor:pointer;text-align:left}
+.lbslot span{opacity:.75}.lbslot b{font-weight:normal;opacity:.6}.lbslot.taken b{opacity:1;color:#bff3ff}.lbslot.me{border-color:var(--gold)}.lbslot.me b{color:var(--gold)}
+.lbvote{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}.lbvote .sub{width:100%}
+.lbsign{position:relative;width:38px;height:38px;padding:4px;border-radius:8px;border:1px solid #fff2;background:#fff1;cursor:pointer}.lbsign:disabled{cursor:default;opacity:.55}.lbsign.has{opacity:1}
+.lbsign img{width:100%;height:100%;filter:invert(1)}.lbsign.my{border-color:var(--gold);background:#e8b33a44}.lbsign i{position:absolute;right:-4px;top:-6px;font:bold 11px system-ui;color:#1a1411;background:var(--gold);border-radius:9px;padding:0 4px;font-style:normal}.lbsign i:empty{display:none}
+.lbopt{display:inline-flex;align-items:center;gap:2px;margin:2px 8px}.lbopt span{opacity:.8;margin-right:4px}.lbopt .btn{margin:3px;padding:5px 10px;font-size:14px}
 .keywrap{max-height:56vh;overflow:auto;margin:0 auto 6px;max-width:520px}
 #keyTable{border-collapse:collapse;margin:0 auto;font-size:15px}#keyTable th,#keyTable td{padding:4px 10px;text-align:left}#keyTable th{font-weight:normal;opacity:.8}
 .kbtn{min-width:7.5em;padding:6px 10px;font:15px Georgia,serif;border-radius:8px;border:1px solid #fff4;background:#0005;color:var(--paper);cursor:pointer}
@@ -199,9 +209,9 @@ a{color:var(--gold)}
   <button class="btn" id="pdPlay">Play the computer</button><button class="btn alt" id="pdMenu">Menu</button>
 </div>
 <div class="screen" id="online">
-  <h2>Play a friend online</h2>
+  <h2>Play friends online</h2>
   <div class="keys" style="text-align:center;max-width:520px;margin:0 auto">
-    <p>One of you creates a game and reads out the code. The other types it in. You connect straight to each other, so there's no account and nothing to install.</p>
+    <p>One person creates a game and shares the code. Up to 11 friends type it in to join the lobby, pick a team and a role, and vote on their team's sign. No account, nothing to install.</p>
     <p><button class="btn" id="onHost">Create a game</button></p>
     <p style="margin-top:18px"><input id="onCode" maxlength="6" placeholder="Code" autocomplete="off" style="font:inherit;font-size:20px;width:7em;text-align:center;letter-spacing:.15em;text-transform:uppercase;padding:8px;border-radius:10px;border:1px solid #fff4;background:#0006;color:#fff"> <button class="btn alt" id="onJoin">Join</button></p>
     <p id="onStatus" style="min-height:3em;color:#ffd98a" aria-live="polite"></p>
@@ -214,6 +224,14 @@ a{color:var(--gold)}
   <div class="keywrap"><table id="keyTable"></table></div>
   <div><button class="btn alt" id="keysReset">Reset to default</button><button class="btn" id="keysBack">Done</button></div>
   <p class="sub" id="keyMsg" style="min-height:1.3em;margin:6px 0 0"></p>
+</div>
+<div class="screen" id="lobby">
+  <h2>Lobby · <span id="lbCode"></span></h2>
+  <p class="sub" id="lbNote" style="margin:0 0 8px"></p>
+  <div class="sub" style="margin:0 0 8px;font-style:normal">Your name <input id="lbName" maxlength="16" autocomplete="off" style="font:inherit;width:10em;padding:4px 8px;border-radius:8px;border:1px solid #fff4;background:#0006;color:#fff"></div>
+  <div class="lbteams"><div class="lbteam" id="lbT0"></div><div class="lbteam" id="lbT1"></div></div>
+  <div id="lbSet"></div>
+  <div><button class="btn" id="lbStart">Start match</button><button class="btn alt" id="lbLeave">Leave</button></div>
 </div>
 <div class="screen" id="pause">
   <h2>Paused</h2>
@@ -326,12 +344,12 @@ function newMatch(){
      ball:{x:MID,y:80,vx:0,vy:0,owner:null,shot:null,from:null,h:0},flags:[{carrier:null},{carrier:null}],humans:[],msgT:0,t:0,switchT:0};
   for(let s=0;s<2;s++)ROLES.forEach((r,i)=>G.players.push(newPlayer(s,r,i)));
   G.st=[0,1].map(()=>({rings:0,flags:0,shots:0,passes:0,steals:0,taps:0,caps:0,frees:0,pows:0,grabs:0,poss:0}));
-  if(!(MODE==="demo"||MODE==="watch"))G.humans.push({side:0,keys:MODE==="2p"?"p1":"both",p:null,ring:"#ffd23a"});
+  if(MODE==="online")G.humans=NET.hs.map(x=>({side:x.side,id:x.id,name:x.name,local:x.id===NET.myId,keys:x.id===NET.myId?"both":"net:"+x.id,lock:NET.queue==="role"?x.slot:null,p:null}));
+  else if(!(MODE==="demo"||MODE==="watch"))G.humans.push({side:0,keys:MODE==="2p"?"p1":"both",p:null,ring:"#ffd23a"});
   G.prac=MODE==="practice"?{step:0,moved:0}:null;
   G.trial=RULES==="trial"&&!G.prac;G.cs=G.trial?TRIAL.speed:1;
   G.powOn=POWERS&&!G.prac&&!G.trial;G.pow=[0,0];G.fx=[{},{}];G.decoy=null;G.cpuFull=[0,0];
   if(MODE==="2p")G.humans.push({side:1,keys:"p2",p:null,ring:"#7fe3ff"});
-  if(MODE==="online")G.humans.push({side:1,keys:"net",p:null,ring:"#7fe3ff"});
   resetRound(true);
   // coin toss: the winner takes the home hill and wears home colours; the other side wears its away kit
   G.home=G.prac?0:(Math.random()<.5?0:1);
@@ -381,13 +399,14 @@ function scrToWorld(sx,sy){return portrait?{x:FW+M-(sy-OY)/SC,y:(sx-OX)/SC-M}:{x
 const TOUCH={x:0,y:0,pass:false,act:false,flag:false,spr:false,sw:false,pow:false,used:false};
 function readInput(h){
   if(h.keys==="none")return{x:0,y:0};
-  if(h.keys==="net"){const n=NET.inp,o={x:n.x,y:n.y,pass:n.pass,act:n.act,flag:n.flag,pow:n.pow,spr:n.spr,sw:n.sw};n.pass=n.act=n.flag=n.pow=n.sw=false;return o}
+  if(h.gone)return{x:0,y:0};
+  if(h.keys.startsWith("net:")){const n=NET.inps[h.id]||(NET.inps[h.id]={x:0,y:0}),o={x:n.x,y:n.y,pass:n.pass,act:n.act,flag:n.flag,pow:n.pow,spr:n.spr,sw:n.sw};n.pass=n.act=n.flag=n.pow=n.sw=false;return o}
   const sets=h.keys==="both"?[KEYS.p1,KEYS.p2]:[KEYS[h.keys]];
   let sx=0,sy=0,pass=false,act=false,flag=false,pow=false,spr=false,sw=false;
   const any=(a,s)=>a.some(k=>s.has(k));
   for(const k of sets){if(any(k.u,down))sy-=1;if(any(k.d,down))sy+=1;if(any(k.l,down))sx-=1;if(any(k.r,down))sx+=1;
     pass=pass||any(k.pass,hit);act=act||any(k.act,hit);flag=flag||any(k.flag,hit);pow=pow||any(k.pow,hit);spr=spr||any(k.spr,down);sw=sw||any(k.sw,hit)}
-  if((h===G.humans[0]||h.local)&&TOUCH.used){sx+=TOUCH.x;sy+=TOUCH.y;pass=pass||TOUCH.pass;act=act||TOUCH.act;flag=flag||TOUCH.flag;spr=spr||TOUCH.spr;sw=sw||TOUCH.sw;pow=pow||TOUCH.pow}
+  if((h.local||(MODE!=="online"&&h===G.humans[0]))&&TOUCH.used){sx+=TOUCH.x;sy+=TOUCH.y;pass=pass||TOUCH.pass;act=act||TOUCH.act;flag=flag||TOUCH.flag;spr=spr||TOUCH.spr;sw=sw||TOUCH.sw;pow=pow||TOUCH.pow}
   const m=Math.hypot(sx,sy);if(m>1){sx/=m;sy/=m}
   // screen -> world
   let wx=sx,wy=sy;if(portrait){wx=-sy;wy=sx}
@@ -419,7 +438,7 @@ function giveBall(p){
   if(from&&from.side===p.side&&from!==p){gain(p.side,.018);p.safe=G.t+(p.role==="C"&&dist(p,bestRing(p.side))<75?0:.7)}
   if(G.poss!==p.side){if(G.poss>=0){G.charged[G.poss]=false;G.st[p.side].steals++;say2("ann_steal",0,.35);gain(p.side,.03);if(!G.narrT||G.narrT<1)narr(tname(p.side)+" win the ball. The other side loses any charge it had.",1)}G.poss=p.side}
   b.owner=p;b.from=null;b.shot=null;b.h=0;
-  for(const h of G.humans)if(h.side===p.side&&!(p.role==="Sk"&&p.onLap)&&(AUTOSW||!h.p||b.passH===h))h.p=p;
+  {const hs=G.humans.filter(h=>h.side===p.side&&h.lock==null&&!h.gone&&!(p.role==="Sk"&&p.onLap)&&(!p.human||p.human===h)&&(AUTOSW||!h.p||b.passH===h));const h=hs.find(x=>x===b.passH)||hs[0];if(h){if(h.p&&h.p.human===h)h.p.human=null;h.p=p;p.human=h}}
   b.passH=null;
   if(G.humans.length&&G.humans.every(h=>h.side!==p.side)){}// turnover handled in human update
 }
@@ -648,26 +667,30 @@ function teamThink(s,dt){
 // ---------- human ----------
 function humanUpdate(h,dt){
   const team=teamOf(h.side),b=G.ball;
-  const ok=p=>p&&active(p)&&!p.path;
+  if(h.gone){if(h.p&&h.p.human===h)h.p.human=null;h.p=null;return}
+  const ok=p=>p&&active(p)&&!p.path&&(!p.human||p.human===h);
+  if(h.lock!=null){h.p=team.find(q=>q.i===h.lock)||null;if(h.p)h.p.human=h;if(!h.p||!active(h.p)||h.p.path)return}
+  else{
   if(!ok(h.p)){h.p=nearestTo(team.filter(ok),b)}
   if(AUTOSW&&b.owner&&b.owner.side!==h.side&&h.lastOwner!==b.owner){h.p=nearestTo(team.filter(q=>ok(q)&&!q.flag),b)||h.p}
   h.lastOwner=b.owner;
-  if(AUTOSW&&!b.owner&&!b.shot&&h.p&&G.t-(h.sw||0)>.9&&!h.p.flag){const n=nearestTo(team.filter(ok),b);if(n&&n!==h.p&&dist(h.p,b)-dist(n,b)>22){h.p=n;h.sw=G.t}}
-  for(const p of team)p.human=null;
+  if(AUTOSW&&!b.owner&&!b.shot&&h.p&&G.t-(h.sw||0)>.9&&!h.p.flag){const n=nearestTo(team.filter(ok),b);if(n&&n!==h.p&&dist(h.p,b)-dist(n,b)>22){h.p=n;h.sw=G.t}}}
+  for(const q of team)if(q.human===h&&q!==h.p)q.human=null;
   const p=h.p;if(!p)return;p.human=h;
   const inp=readInput(h);
   p.tx=p.x+inp.x*20;p.ty=p.y+inp.y*20;p.spr=inp.spr;p.manual=Math.hypot(inp.x,inp.y)>.15;
   if(p.manual){p.fx=inp.x;p.fy=inp.y;if(G.prac&&G.prac.step===0&&(G.prac.moved+=dt)>1.2)pracNext()}
-  if(h===G.humans[0]&&mouseOK()){const mx=MOUSE.x-p.x,my=MOUSE.y-p.y,mm=Math.hypot(mx,my);if(mm>2){p.fx=mx/mm;p.fy=my/mm}
+  if(h===meH()&&mouseOK()){const mx=MOUSE.x-p.x,my=MOUSE.y-p.y,mm=Math.hypot(mx,my);if(mm>2){p.fx=mx/mm;p.fy=my/mm}
     if(MOUSE.l){inp.act=true;MOUSE.l=false}
     if(MOUSE.r){MOUSE.r=false;const near=team.filter(q=>ok(q)&&q!==p).sort((a,c)=>Math.hypot(a.x-MOUSE.x,a.y-MOUSE.y)-Math.hypot(c.x-MOUSE.x,c.y-MOUSE.y))[0];
       if(b.owner===p){const t=near&&Math.hypot(near.x-MOUSE.x,near.y-MOUSE.y)<30?near:pickPassTarget(p,p.fx,p.fy);pass(p,t,p.fx,p.fy);b.passH=h}
-      else if(near){h.p=near;h.sw=G.t}}}
+      else if(near&&h.lock==null&&!near.human){h.p=near;h.sw=G.t}}}
   else{MOUSE.l=MOUSE.r=false}
   if(inp.pass){
     if(b.owner===p){const t=pickPassTarget(p,p.fx,p.fy);pass(p,t,p.fx,p.fy);b.passH=h}
-    else{const cands=team.filter(q=>ok(q)&&q!==p).sort((a,c)=>dist(a,b)-dist(c,b));if(cands[0]){h.p=cands[0];h.sw=G.t}}
+    else if(h.lock==null){const cands=team.filter(q=>ok(q)&&q!==p).sort((a,c)=>dist(a,b)-dist(c,b));if(cands[0]){h.p=cands[0];h.sw=G.t}}
   }
+  if(inp.sw&&h.lock!=null){say("Role queue","you play one role all match",1);return}
   if(inp.sw){const eh=HILL[1-h.side],el=q=>["C","G","Sk"].includes(q.role)?0:1000;
     if(G.t-(h.cycT||-9)>1.5||!h.cycL){h.cyc=0;h.cycL=team.filter(q=>ok(q)).sort((a,c)=>el(a)+dist(a,eh)-el(c)-dist(c,eh))}else h.cyc=(h.cyc||0)+1;h.cycT=G.t;
     const list=h.cycL.filter(q=>ok(q));if(!list.length)return;
@@ -834,8 +857,8 @@ function gameOver(){
     const ws=["ann_wins_1","ann_wins_2"].filter(k=>AU.buf[k]);if(ws.length)at+=ann(ws[Math.floor(Math.random()*ws.length)],1,at)+.1;
     if(Math.abs(a-c)<=4&&AU.buf.ann_close)ann("ann_close",1,at)},700);
   if(MODE==="online"&&NET.role==="host")netSend({t:"over",sc:G.score,st:G.st});
-  let title;if(MODE==="online")title=w===NET.side?"You win!":"Your friend wins";else if(MODE==="watch")title=G.teams[w].nok+" wins";else if(MODE==="cpu")title=w===0?"You win!":"The computer wins";else title="Player "+(w+1)+" wins!";
-  $("overTitle").textContent=title;
+  let title;if(MODE==="online"){const me=meH(),solo=me&&G.humans.filter(h=>h.side===me.side).length===1;title=me&&w===me.side?(solo?"You win!":"Your team wins!"):G.teams[w].nok+" win"}else if(MODE==="watch")title=G.teams[w].nok+" wins";else if(MODE==="cpu")title=w===0?"You win!":"The computer wins";else title="Player "+(w+1)+" wins!";
+  $("overTitle").textContent=title;{const on=MODE==="online",g=on&&NET.role!=="host";$("again").textContent=g?"Waiting for the host…":"Rematch";$("again").disabled=g;$("newTeams").textContent=on?(g?"Lobby":"Back to lobby"):"New teams"}
   $("overVs").innerHTML=[0,1].map(s=>`<div><div class="badge" style="width:80px;height:80px;margin:0 auto;background:${G.teams[s].p}"><img style="width:52px;height:52px" src="${emblemURL(G.teams[s].slug,G.teams[s].s)}" alt=""></div><div class="tname" style="margin-top:6px">${G.teams[s].nok}</div><div class="score">${G.score[s]}</div></div>`).join('<div class="score">·</div>');
   const S=G.st,tp=S[0].poss+S[1].poss||1,rows=[["Ring goals",S[0].rings,S[1].rings],["Flag captures",S[0].flags,S[1].flags],["Shots",S[0].shots,S[1].shots],
     ["Shots that scored",S[0].shots?Math.round(100*S[0].rings/S[0].shots)+"%":"–",S[1].shots?Math.round(100*S[1].rings/S[1].shots)+"%":"–"],["Time with the ball",Math.round(100*S[0].poss/tp)+"%",Math.round(100*S[1].poss/tp)+"%"],
@@ -905,7 +928,7 @@ function draw(){
   for(const h of G.humans){const p=h.p;if(!p||G.ball.owner!==p||p.role!=="C"||!G.charged[p.side])continue;
     const r=enemyRingFor(p,p.fx,p.fy),d=dist(p,r),ang=Math.acos(clamp(((r.x-p.x)*p.fx+(r.y-p.y)*p.fy)/(d*Math.hypot(p.fx,p.fy)||1),-1,1));
     if((ang<1.95||d<30)&&d<SHOT_MAX){ctx.setLineDash([2,2]);ctx.strokeStyle=d<45?"#ffd36acc":"#ffd36a77";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(r.x,r.y);ctx.stroke();ctx.setLineDash([])}}
-  if(G&&mouseOK()&&G.humans[0]&&G.humans[0].p){ctx.strokeStyle="#ffffffaa";ctx.lineWidth=.6;ctx.beginPath();ctx.arc(MOUSE.x,MOUSE.y,2.6,0,7);ctx.moveTo(MOUSE.x-4.2,MOUSE.y);ctx.lineTo(MOUSE.x-1.4,MOUSE.y);ctx.moveTo(MOUSE.x+1.4,MOUSE.y);ctx.lineTo(MOUSE.x+4.2,MOUSE.y);ctx.moveTo(MOUSE.x,MOUSE.y-4.2);ctx.lineTo(MOUSE.x,MOUSE.y-1.4);ctx.moveTo(MOUSE.x,MOUSE.y+1.4);ctx.lineTo(MOUSE.x,MOUSE.y+4.2);ctx.stroke()}
+  if(G&&mouseOK()&&meH()&&meH().p){ctx.strokeStyle="#ffffffaa";ctx.lineWidth=.6;ctx.beginPath();ctx.arc(MOUSE.x,MOUSE.y,2.6,0,7);ctx.moveTo(MOUSE.x-4.2,MOUSE.y);ctx.lineTo(MOUSE.x-1.4,MOUSE.y);ctx.moveTo(MOUSE.x+1.4,MOUSE.y);ctx.lineTo(MOUSE.x+4.2,MOUSE.y);ctx.moveTo(MOUSE.x,MOUSE.y-4.2);ctx.lineTo(MOUSE.x,MOUSE.y-1.4);ctx.moveTo(MOUSE.x,MOUSE.y+1.4);ctx.lineTo(MOUSE.x,MOUSE.y+4.2);ctx.stroke()}
   // players
   const order=[...G.players].sort((a,c)=>(a.state==="play")-(c.state==="play"));
   for(const p of order)drawPlayer(p);
@@ -918,7 +941,8 @@ function draw(){
   const fs=Math.max(9,Math.min(14,SC*3.8));ctx.font=`bold ${fs}px system-ui,sans-serif`;
   for(const p of G.players){const [sx,sy]=toScr(p.x,p.y);const t=G.teams[p.side];
     ctx.lineWidth=2;ctx.strokeStyle=p.side===0?"#000":t.p;ctx.fillStyle="#e8b33a";if(p.state!=="play"){ctx.globalAlpha=.6}
-    ctx.strokeText(p.role,sx,sy+.5);ctx.fillText(p.role,sx,sy+.5);ctx.globalAlpha=1}
+    ctx.strokeText(p.role,sx,sy+.5);ctx.fillText(p.role,sx,sy+.5);ctx.globalAlpha=1
+    if(MODE==="online"&&p.human&&!p.human.local&&p.human.name){const f2=Math.round(fs*.8);ctx.font=`bold ${f2}px system-ui,sans-serif`;ctx.lineWidth=3;ctx.strokeStyle="#000a";ctx.fillStyle=meH()&&p.human.side===meH().side?"#bff3ff":"#ffd0c8";const ny=sy-fs*1.5;ctx.strokeText(p.human.name,sx,ny);ctx.fillText(p.human.name,sx,ny);ctx.font=`bold ${fs}px system-ui,sans-serif`}}
 }
 function drawFlag(x,y,t,k){ctx.strokeStyle="#2a1d14";ctx.lineWidth=.8*k;ctx.beginPath();ctx.moveTo(x,y);const up=portrait?[x+9*k,y]:[x,y-9*k];ctx.lineTo(up[0],up[1]);ctx.stroke();
   ctx.fillStyle=t.p;ctx.strokeStyle=t.s;ctx.lineWidth=.6*k;ctx.beginPath();ctx.moveTo(up[0],up[1]);
@@ -928,8 +952,8 @@ function drawPlayer(p){
   let fill=home?t.p:t.s,edge=home?t.s:t.p;
   ctx.save();if(p.state!=="play")ctx.globalAlpha=p.state==="captive"?.55:.5;if(p.unseen>0)ctx.globalAlpha=.35;
   if(G.powOn){const f=G.fx[p.side];if(f.mane>0||f.laugh>0||(f.shell>0&&G.ball.owner===p)||p.moon>0){ctx.fillStyle=f.laugh>0?"#ff4a4a55":f.shell>0?"#c9a22766":"#ffcf5a55";ctx.beginPath();ctx.arc(p.x,p.y,5.4,0,7);ctx.fill()}}
-  if(p.human){ctx.strokeStyle=p.human.ring;ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,5.2+Math.sin(G.t*6)*.4,0,7);ctx.stroke();
-    ctx.fillStyle=p.human.ring;ctx.beginPath();ctx.moveTo(p.x+p.fx*7.5,p.y+p.fy*7.5);ctx.lineTo(p.x+p.fx*5.6-p.fy*1.6,p.y+p.fy*5.6+p.fx*1.6);ctx.lineTo(p.x+p.fx*5.6+p.fy*1.6,p.y+p.fy*5.6-p.fx*1.6);ctx.fill()}
+  if(p.human){const hc=MODE==="online"?(p.human.local?"#ffd23a":(meH()&&p.human.side===meH().side?"#7fe3ff":"#ff9a8a")):p.human.ring;ctx.strokeStyle=hc;ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,5.2+Math.sin(G.t*6)*.4,0,7);ctx.stroke();
+    ctx.fillStyle=hc;ctx.beginPath();ctx.moveTo(p.x+p.fx*7.5,p.y+p.fy*7.5);ctx.lineTo(p.x+p.fx*5.6-p.fy*1.6,p.y+p.fy*5.6+p.fx*1.6);ctx.lineTo(p.x+p.fx*5.6+p.fy*1.6,p.y+p.fy*5.6-p.fx*1.6);ctx.fill()}
   // staff
   if(p.role==="G"||p.role==="Sh"){const a=Math.atan2(p.fy,p.fx)+(p.swing>0?(p.swing/.25-.5)*2.2:.9);
     ctx.strokeStyle=p.i%2?"#2b2422":"#6b4a2e";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(p.x-Math.cos(a)*3,p.y-Math.sin(a)*3);ctx.lineTo(p.x+Math.cos(a)*7,p.y+Math.sin(a)*7);ctx.stroke()}
@@ -1171,7 +1195,7 @@ function logLine(t,kind){if(!G)return;G.log=G.log||[];const c=Math.ceil(G.clock)
 function narr(t,nolog){if(!G)return;if(!nolog)logLine(t);if(MODE==="watch"){G.narr=t;G.narrT=3}}
 function tips(){const el=$("hint");if(G&&MODE==="watch"){el.classList.add("tip");el.style.display="block";G.narrT=(G.narrT||0)-1/60;const t=G.narrT>0?G.narr:"Watching: Esc or ❚❚ to pause";if(el.textContent!==t)el.textContent=t;return}
   if(!G||G.prac||MODE==="2p"||NET.role==="guest"||!TIPS||G.phase==="over"){el.classList.remove("tip");if(el._base!==undefined&&el.textContent!==el._base)el.textContent=el._base;return}
-  const t=tipFor(G.humans[0]);el.classList.add("tip");if(el.textContent!==t)el.textContent=t;el.style.display=t?"block":"none"}
+  const t=tipFor(meH());el.classList.add("tip");if(el.textContent!==t)el.textContent=t;el.style.display=t?"block":"none"}
 function drawTips(){$("tipsBtn").textContent="Tips: "+(TIPS?"on":"off");$("autoBtn").textContent="Auto-switch: "+(AUTOSW?"on":"off");$("powBtn").textContent="Powerups: "+(POWERS?"on":"off");$("sndBtn").textContent=$("pSnd").textContent="Sound: "+(SOUND?"on":"off");$("pAuto").textContent=$("autoBtn").textContent;$("pTips").textContent=$("tipsBtn").textContent;$("capBtn").textContent=$("pCap").textContent="Subtitles: "+{off:"off",en:"English",nok:"Nọk"}[CAPS]}
 // ---------- HUD ----------
 function setupHud(){
@@ -1186,7 +1210,7 @@ function hud(){
   const c=Math.ceil(G.clock);$("clock").textContent=Math.floor(c/60)+":"+String(c%60).padStart(2,"0");
   $("round").textContent=G.prac?"Practice round":G.sudden?"Sudden death":G.trial?["1st half","2nd half","Tiebreaker"][G.round-1]+" · Trial rules · to "+CAP:"Round "+G.round+" of "+MAX_ROUNDS+" · to "+CAP;
   $("banner").style.opacity=G.msgT>0?1:0;
-  if(TOUCH.used&&G.humans[0]){const p=G.humans[0].p;let a="Action";if(p){if(G.ball.owner===p)a=p.role==="C"?"Shoot":"Kick";else a={G:"Staff",Sh:"Staff",Sk:"Catch",C:"Snatch",F:"Snatch"}[p.role]}
+  if(TOUCH.used&&meH()){const p=meH().p;let a="Action";if(p){if(G.ball.owner===p)a=p.role==="C"?"Shoot":"Kick";else a={G:"Staff",Sh:"Staff",Sk:"Catch",C:"Snatch",F:"Snatch"}[p.role]}
     $("tAct").textContent=a;$("tPass").textContent=p&&G.ball.owner===p?"Pass":"To ball";
     $("tPow").classList.toggle("dim",!(G.powOn&&G.pow[0]>=1));$("tFlag").classList.toggle("dim",!(p&&["C","G","Sk"].includes(p.role)&&dist(p,HILL[1-p.side])<12))}
 }
@@ -1334,8 +1358,8 @@ $("reportBtn").onclick=()=>{if(!G||!G.log)return;$("repSum").textContent=G.teams
   $("report").classList.add("on")};
 $("repX").onclick=()=>$("report").classList.remove("on");$("report").onclick=e=>{if(e.target.id==="report")$("report").classList.remove("on")};
 $("repCopy").onclick=async()=>{try{await navigator.clipboard.writeText(repText());$("repCopy").textContent="Copied"}catch(e){$("repCopy").textContent="Copy blocked: select the text instead"}setTimeout(()=>$("repCopy").textContent="Copy transcript",1800)};
-$("again").onclick=()=>{if(MODE==="online"){netAgain();return}hideAll();newMatch()};
-$("newTeams").onclick=()=>{if(MODE==="online"){netSend({t:"repick"});netRepick();return}PICKS=[];G=null;$("hud").style.display="none";$("pauseBtn").style.display="none";openPick()};
+$("again").onclick=()=>{if(MODE==="online"){if(NET.role==="host")netAgain();return}hideAll();newMatch()};
+$("newTeams").onclick=()=>{if(MODE==="online"){if(NET.role==="host"){netSend({t:"tolobby"});netToLobby();lobbyChanged()}else netToLobby();return}PICKS=[];G=null;$("hud").style.display="none";$("pauseBtn").style.display="none";openPick()};
 function togglePause(){if(!G)return;paused=!paused;$("pauseNote").style.display=MODE==="online"?"block":"none";if(paused)show("pause");else hideAll()}
 function openPick(){
   clearSel();
@@ -1363,7 +1387,7 @@ function selectTeam(i){SEL=i;const t=TEAMS[i],pw=POWERS_BY[t.slug];auInit();annT
   $("pvgo").textContent="Play as "+t.nok;$("pvhold").textContent="Press and hold the card to lock it in, or use the button.";$("pv").classList.add("on");pvT0=performance.now();pvAlt++;
   requestAnimationFrame(()=>{const h=$("pv").offsetHeight;document.documentElement.style.setProperty("--pvh",(h+30)+"px")});
 }
-function confirmPick(){if(SEL<0)return;const i=SEL;if(MODE==="online"){netPicked(i);return}{
+function confirmPick(){if(SEL<0)return;const i=SEL;{
     PICKS.push(i);
     if(MODE!=="2p"&&MODE!=="watch")PICKS.push(randOther(PICKS[0]))
     if(PICKS.length<2){openPick();return}
@@ -1373,63 +1397,126 @@ function clearSel(){SEL=-1;$("pv").classList.remove("on");document.querySelector
 buildGrid();
 
 // ---------- online play ----------
-// The host's browser runs the match; the guest sends its controls and draws what the host sends back.
-// On the almanac the two browsers connect directly through PeerJS (the code names the host). ?net=bc is a same-browser test link.
-const NET={role:null,side:0,inp:{x:0,y:0},myPick:null,oppPick:null,tick:0,conn:null,peer:null,snap:null,playing:false};
+// Lobby: the host's browser runs the match and up to 11 friends join with the code. Everyone sends their controls to the host,
+// and the host sends the state back. Browsers connect through PeerJS, with the almanac-relay Worker's relay servers as a fallback.
+const NET={seen:{},role:null,myId:null,inps:{},tick:0,conns:{},conn:null,peer:null,snap:null,playing:false,L:null,hs:null,queue:"role",slowT:0,inT:0};
+const ROLE_SLOTS=["Challenger","Guardian","Guardian","Shadow","Flamekeeper","Seeker"];
+const MAX_GUESTS=11;
 function netAudio(k,v,at,kind){if(!NET.role||!G||G.phase==="over")return 0;
   if(NET.role==="host"){(G.netEv=G.netEv||[]).push([kind,k,v==null?1:v,at&&AU.ctx?Math.max(0,at-AU.ctx.currentTime):0]);return 0}
   return NET.playing?0:-1}
-function netSend(o){try{if(NET.conn)NET.conn.send(JSON.stringify(o))}catch(e){}}
+function netSendTo(c,o){try{if(c&&c.open)c.send(typeof o==="string"?o:JSON.stringify(o))}catch(e){}}
+function netSend(o){const s=JSON.stringify(o);if(NET.role==="host"){for(const id in NET.conns)netSendTo(NET.conns[id],s)}else netSendTo(NET.conn,s)}
 function netStatus(t){$("onStatus").textContent=t}
 function netCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c}
-function netOpen(host,code){NET.role=host?"host":"guest";NET.side=host?0:1;NET.code=code;NET.myPick=NET.oppPick=null;
-  const hook=c=>{NET.conn=c;c.onmsg=netMsg;c.onclose=()=>netLost()};
-  if(new URLSearchParams(location.search).get("net")==="bc"){ // local test transport
-    const bc=new BroadcastChannel("tof-"+code),c={send:m=>bc.postMessage({from:NET.role,m}),close:()=>bc.close()};
-    bc.onmessage=e=>{if(e.data.from===NET.role)return;if(e.data.m==="hello"&&host){c.send("hello");netReady()}else if(e.data.m==="hello"&&!host)netReady();else c.onmsg&&c.onmsg(e.data.m)};
-    hook(c);if(!host)c.send("hello");return}
-  const wrap=dc=>{const c={send:m=>{if(dc.open)dc.send(m)},close:()=>{try{dc.close()}catch(e){}}};dc.on("data",d=>c.onmsg&&c.onmsg(d));dc.on("close",()=>c.onclose&&c.onclose());dc.on("open",()=>{hook(c);netReady()});return c};
-  netIce().then(ice=>{if(NET.code!==code||NET.role!==(host?"host":"guest"))return;netPeer(host,code,wrap,ice)})}
+function myName(){let n="";try{n=localStorage.getItem("tofName")||""}catch(e){}return n.slice(0,16)}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const meH=()=>G?(MODE==="online"?G.humans.find(h=>h.local):G.humans[0]):null;
+function netOpen(host,code){NET.role=host?"host":"guest";NET.code=code;NET.conns={};NET.conn=null;NET.inps={};NET.L=null;
+  netIce().then(ice=>{if(NET.code!==code||NET.role!==(host?"host":"guest"))return;netPeer(host,code,ice)})}
 // Relay (TURN) servers let two browsers talk when their networks block a direct link.
-// Set <meta name="ice-url"> to a URL that returns a JSON list of ICE servers (e.g. Metered's credentials URL).
+// <meta name="ice-url"> points at a URL that returns a JSON list of ICE servers (the almanac-relay Worker).
 let ICE=null;function netIce(){if(ICE)return ICE;const m=document.querySelector('meta[name="ice-url"]'),u=m&&m.content;
   ICE=u?fetch(u).then(r=>r.json()).then(a=>Array.isArray(a)?a:(a.iceServers||[])).catch(()=>[]):Promise.resolve([]);return ICE}
-function netPeer(host,code,wrap,ice){
+function netPeer(host,code,ice){
   const opt=ice.length?{config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},...ice]}}:{};
   const peer=NET.peer=host?new Peer("motenyaka-"+code,opt):new Peer(opt);
-  peer.on("error",e=>{const t=e&&e.type;if(t==="peer-unavailable")netStatus("Nobody is hosting game "+code+". Check the code with your friend.");else if(t==="unavailable-id")netStatus("That code is taken. Press Create a game again.");else netStatus("Couldn't connect ("+(t||"error")+"). Try again.");});
+  peer.on("error",e=>{const t=e&&e.type;if(t==="peer-unavailable")netStatus("Nobody is hosting game "+code+". Check the code with your friend.");else if(t==="unavailable-id")netStatus("That code is taken. Press Create a game again.");else if(!NET.conn&&!NET.L)netStatus("Couldn't connect ("+(t||"error")+"). Try again.");});
   NET.brokerOK=false;clearTimeout(NET.to);
-  peer.on("open",()=>{NET.brokerOK=true;if(host)netStatus("Your code is "+code+". Send it to your friend, then wait here.")});
-  if(host)peer.on("connection",dc=>{if(NET.conn)return;wrap(dc)});
-  else peer.on("open",()=>wrap(peer.connect("motenyaka-"+code,{reliable:true})));
-  NET.to=setTimeout(()=>{if(NET.conn||NET.peer!==peer)return;
+  peer.on("open",()=>{NET.brokerOK=true;if(host)lobbyInit(code)});
+  if(host)peer.on("connection",dc=>{
+    dc.on("open",()=>{if(Object.keys(NET.conns).length>=MAX_GUESTS){netSendTo(dc,{t:"full"});setTimeout(()=>{try{dc.close()}catch(e){}},600);return}NET.conns[dc.peer]=dc});
+    dc.on("data",d=>{if(NET.conns[dc.peer]===dc)netHostMsg(dc.peer,d)});
+    dc.on("close",()=>{if(NET.conns[dc.peer]===dc)netGuestLeft(dc.peer)})});
+  else peer.on("open",()=>{const dc=peer.connect("motenyaka-"+code,{reliable:true});
+    dc.on("open",()=>{NET.conn=dc;NET.myId=peer.id;netSendTo(dc,{t:"hello",name:myName()});netStatus("Connected! Joining the lobby…")});
+    dc.on("data",netGuestMsg);dc.on("close",()=>netHostGone())});
+  NET.to=setTimeout(()=>{if(NET.peer!==peer)return;
     if(!NET.brokerOK)netStatus("Couldn't reach the matchmaking server. Check your internet connection, or try again in a minute.");
-    else if(!host)netStatus("Found game "+code+", but your two networks wouldn't link up (a school or work network or a strict router can block this). Try again, or try from another network.")},host?10000:15000);
+    else if(!host&&!NET.conn)netStatus("Found game "+code+", but your two networks wouldn't link up (a school or work network or a strict router can block this). Try again, or try from another network.")},host?10000:15000);
   peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}})}
-function netReady(){netStatus("Connected!");MODE="online";PICKS=[];setTimeout(()=>openPick(),400)}
-function netMsg(raw){const m=typeof raw==="string"?JSON.parse(raw):raw;
-  if(m.t==="in"){Object.assign(NET.inp,{x:m.x,y:m.y,spr:m.spr});for(const k of ["pass","act","flag","pow","sw"])if(m[k])NET.inp[k]=true}
-  else if(m.t==="pick"){NET.oppPick=m.i;netMaybeStart()}
-  else if(m.t==="start"){NET.playing=false;PICKS=m.picks;RULES=m.rules;POWERS=m.pow;hideAll();newMatch();G.netEv=null;NET.snap=null}
-  else if(m.t==="s"){NET.snap=m;netPlayEvents(m.ev)}
+
+// ----- lobby (the host keeps the real copy and sends it to everyone) -----
+function lobbyInit(code){NET.myId="host";MODE="online";
+  NET.L={code,players:[{id:"host",name:myName()||"Host",side:0,slot:0}],votes:[{},{}],set:{queue:"role",conn:"auto",rules:RULES,pow:POWERS,level:LEVEL},live:false};
+  lobbyChanged();show("lobby")}
+function teamCount(s){return NET.L.players.filter(p=>p.side===s).length}
+function freeSlot(s,skip){const used=NET.L.players.filter(p=>p.side===s&&p!==skip).map(p=>p.slot);for(const i of [0,1,2,5,3,4])if(!used.includes(i))return i;return null}
+function autoSeat(p){const s=teamCount(0)<=teamCount(1)?0:1;if(teamCount(s)>=6)return false;p.side=s;p.slot=freeSlot(s,p);return true}
+function lobbyChanged(){if(NET.role!=="host"||!NET.L)return;NET.L.live=!!(G&&G.phase!=="over");netSend({t:"lobby",L:NET.L});renderLobby()}
+function netHostMsg(id,raw){const m=typeof raw==="string"?JSON.parse(raw):raw,L=NET.L;NET.seen[id]=performance.now();if(!L||m.t==="ping")return;const me=L.players.find(p=>p.id===id);
+  if(m.t==="in"){const n=NET.inps[id]||(NET.inps[id]={x:0,y:0});Object.assign(n,{x:+m.x||0,y:+m.y||0,spr:!!m.spr});for(const k of ["pass","act","flag","pow","sw"])if(m[k])n[k]=true;return}
+  if(m.t==="hello"){if(me)return;const p={id,name:String(m.name||"").slice(0,16)||"Player "+(L.players.length+1),side:null,slot:null};
+    if(!autoSeat(p)){netSendTo(NET.conns[id],{t:"full"});return}L.players.push(p);if(G)say(p.name+" joined","",1.2);lobbyChanged();return}
+  if(!me)return;
+  if(m.t==="name"){me.name=String(m.name||"").slice(0,16)||me.name;lobbyChanged()}
+  else if(m.t==="claim"){const s=m.side===1?1:0;
+    if(L.set.queue==="role"){const sl=+m.slot;if(!(sl>=0&&sl<6))return;if(L.players.some(p=>p!==me&&p.side===s&&p.slot===sl))return;me.side=s;me.slot=sl}
+    else{if(me.side!==s&&teamCount(s)>=6)return;if(me.side!==s){me.side=s;me.slot=freeSlot(s,me)}}
+    for(const t of [0,1])if(t!==me.side)delete L.votes[t][id];lobbyChanged()}
+  else if(m.t==="vote"){if(me.side==null)return;const i=+m.i;if(!(i>=0&&i<TEAMS.length))return;if(L.votes[me.side][id]===i)delete L.votes[me.side][id];else L.votes[me.side][id]=i;lobbyChanged()}
+  else if(m.t==="set"&&id==="host"){const S=L.set,k=m.k,v=m.v,ok={queue:["role","open"],conn:["auto","smooth","light"],rules:["arcade","trial"],level:Object.keys(LEVELS)};
+    if(k==="pow")S.pow=!!v;else if(ok[k]&&ok[k].includes(v))S[k]=v;
+    if(k==="queue"&&v==="role")for(const s of [0,1])for(const p of L.players.filter(q=>q.side===s)){if(L.players.some(q=>q!==p&&q.side===s&&q.slot===p.slot)||p.slot==null)p.slot=freeSlot(s,p)}
+    lobbyChanged()}}
+function lobbyAct(o){if(NET.role==="host")netHostMsg("host",o);else netSend(o)}
+function voteTally(v){const c={};for(const k in v)c[v[k]]=(c[v[k]]||0)+1;const best=Math.max(0,...Object.values(c));if(!best)return null;const top=Object.keys(c).filter(k=>c[k]===best).map(Number);return{top,best,c}}
+function renderLobby(){const L=NET.L;if(!L)return;const host=NET.role==="host",me=L.players.find(p=>p.id===NET.myId),role=L.set.queue==="role";
+  $("lbCode").textContent=L.code;
+  $("lbNote").textContent=host?"Send this code to your friends. Up to 12 people can play; the computer fills any empty spot.":L.live?"A match is on. You'll play in the next one.":"Waiting for the host to start the match.";
+  if(document.activeElement!==$("lbName"))$("lbName").value=me?me.name:"";
+  for(const s of [0,1]){const mem=L.players.filter(p=>p.side===s),t=voteTally(L.votes[s]),lead=t?TEAMS[t.top[0]]:null,mine=me&&me.side===s;
+    let h=`<div class="lbhead"><b>Team ${s+1}</b> <span>${lead?esc(lead.nok)+" ("+esc(lead.en)+")"+(t.top.length>1?" · tied":""):"Sign: random"}</span></div>`;
+    if(role)h+=ROLE_SLOTS.map((r,i)=>{const p=mem.find(q=>q.slot===i);return`<button class="lbslot${p?" taken":""}${p&&p===me?" me":""}" data-s="${s}" data-i="${i}"><span>${r}</span><b>${p?esc(p.name):"Computer"}</b></button>`}).join("");
+    else{h+=mem.map(p=>`<div class="lbslot taken${p===me?" me":""}"><span>Player</span><b>${esc(p.name)}</b></div>`).join("")+(6-mem.length?`<div class="lbslot"><span>Computer</span><b>× ${6-mem.length}</b></div>`:"");
+      if(!mine&&mem.length<6)h+=`<button class="btn alt lbjoin" data-s="${s}">Join Team ${s+1}</button>`}
+    h+=`<div class="lbvote"><div class="sub" style="margin:6px 0 4px">${mine?"Vote for your team's sign":"Team "+(s+1)+"'s sign votes"}</div>`+TEAMS.map((tm,i)=>{const n=t&&t.c[i]||0,my=mine&&L.votes[s][NET.myId]===i;
+      return`<button class="lbsign${my?" my":""}${n?" has":""}" data-s="${s}" data-v="${i}" title="${esc(tm.en)}" ${mine?"":"disabled"}><img src="img/emblems/${tm.slug}.svg" alt="${esc(tm.en)}" onerror="this.style.display='none'"><i>${n||""}</i></button>`}).join("")+"</div>";
+    $("lbT"+s).innerHTML=h}
+  const S=L.set,opt=(k,label,vals,names)=>`<div class="lbopt"><span>${label}</span>`+(host?vals.map((v,i)=>`<button class="btn ${S[k]===v?"":"alt"} lbset" data-k="${k}" data-v="${v}">${names[i]}</button>`).join(""):`<b>${names[vals.indexOf(S[k])]}</b>`)+"</div>";
+  $("lbSet").innerHTML=opt("queue","Queue",["role","open"],["Role queue","Open queue"])+opt("conn","Connection",["auto","smooth","light"],["Auto","Smooth","Light"])
+    +opt("rules","Rules",["arcade","trial"],["Arcade","Trial"])+opt("pow","Powerups",[true,false],["On","Off"])+opt("level","Computer",Object.keys(LEVELS),Object.values(LEVELS).map(l=>l.name))
+    +`<p class="sub" style="margin:4px 0 0;font-size:13px">${S.queue==="role"?"Role queue: claim a spot and play that one role all match. Switch is off.":"Open queue: join a team and switch between teammates freely (but not onto a friend's player)."}</p>`;
+  $("lbStart").style.display=host?"":"none";$("lbStart").disabled=host&&L.live;
+  for(const b of document.querySelectorAll("#lobby .lbslot[data-s]"))b.onclick=()=>lobbyAct({t:"claim",side:+b.dataset.s,slot:+b.dataset.i});
+  for(const b of document.querySelectorAll("#lobby .lbjoin"))b.onclick=()=>lobbyAct({t:"claim",side:+b.dataset.s});
+  for(const b of document.querySelectorAll("#lobby .lbsign"))b.onclick=()=>lobbyAct({t:"vote",i:+b.dataset.v});
+  for(const b of document.querySelectorAll("#lobby .lbset"))b.onclick=()=>{const k=b.dataset.k;lobbyAct({t:"set",k,v:k==="pow"?b.dataset.v==="true":b.dataset.v})}}
+function netStart(){const L=NET.L;if(!L)return;
+  const picks=[0,1].map(s=>{const t=voteTally(L.votes[s]);return t?t.top[Math.floor(Math.random()*t.top.length)]:Math.floor(Math.random()*TEAMS.length)});
+  if(picks[0]===picks[1]&&!voteTally(L.votes[1]))picks[1]=(picks[1]+1+Math.floor(Math.random()*(TEAMS.length-1)))%TEAMS.length;
+  const hs=L.players.filter(p=>p.side!=null).map(p=>({id:p.id,name:p.name,side:p.side,slot:p.slot}));
+  const msg={t:"start",picks,rules:L.set.rules,pow:L.set.pow,level:L.set.level,queue:L.set.queue,hs};
+  netBegin(msg);netSend(msg);NET.tick=0;lobbyChanged()}
+function netBegin(m){NET.hs=m.hs;NET.queue=m.queue;PICKS=m.picks;RULES=m.rules;POWERS=m.pow;LEVEL=m.level;MODE="online";NET.playing=false;NET.snap=null;
+  paused=false;hideAll();newMatch();G.netEv=null}
+function netToLobby(){G=null;paused=false;$("cap").classList.remove("on");$("hud").style.display="none";$("pauseBtn").style.display="none";renderLobby();show("lobby")}
+function netGuestMsg(raw){const m=typeof raw==="string"?JSON.parse(raw):raw;
+  if(m.t==="s"){if(G){NET.snap=m;netPlayEvents(m.ev)}return}
+  if(m.t==="lobby"){NET.L=m.L;renderLobby();if(!G&&($("online").classList.contains("on")||$("lobby").classList.contains("on")))show("lobby")}
+  else if(m.t==="start")netBegin(m);
   else if(m.t==="over"){if(!G)return;G.score=m.sc;G.st=m.st;NET.playing=true;gameOver();NET.playing=false}
-  else if(m.t==="again"){if(NET.role==="host")netStart()}
-  else if(m.t==="repick")netRepick()}
-function netPicked(i){NET.myPick=i;netSend({t:"pick",i});clearSel();show("online");netStatus(NET.oppPick==null?"Waiting for your friend to choose a sign…":"Starting…");netMaybeStart()}
-function netMaybeStart(){if(NET.role==="host"&&NET.myPick!=null&&NET.oppPick!=null)netStart()}
-function netStart(){PICKS=[NET.myPick,NET.oppPick];hideAll();newMatch();netSend({t:"start",picks:PICKS,rules:RULES,pow:POWERS});NET.tick=0}
-function netAgain(){if(NET.role==="host")netStart();else{netSend({t:"again"});show("online");netStatus("Asking your friend for a rematch…")}}
-function netRepick(){G=null;NET.myPick=NET.oppPick=null;$("hud").style.display="none";$("pauseBtn").style.display="none";PICKS=[];openPick()}
-function netLeave(){const c=NET.conn;NET.conn=null;NET.role=null;try{c&&c.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}NET.peer=null}
-function netLost(){if(!NET.role)return;netLeave();MODE="cpu";if(G){G=null;$("hud").style.display="none";$("pauseBtn").style.display="none"}paused=false;show("online");netStatus("Your friend left the game.")}
-// host: send the state 30 times a second
-function netHostTick(){if(!G||!NET.conn||(NET.tick++%2))return;const ix=q=>q?G.players.indexOf(q):-1,r=v=>Math.round(v*10)/10;
-  netSend({t:"s",P:G.players.map(p=>[r(p.x),r(p.y),r(p.fx),r(p.fy),p.state,p.flag?1:0,p.retFlag?1:0,r(p.swing),p.stun>0?1:0,r(p.unseen||0),r(p.moon||0),p.onLap?1:0]),
+  else if(m.t==="tolobby")netToLobby();
+  else if(m.t==="full"){netLeave();show("online");netStatus("That game is full (12 players).")}}
+function netAgain(){if(NET.role==="host")netStart()}
+function netLeave(){for(const id in NET.conns)try{NET.conns[id].close()}catch(e){}const c=NET.conn;NET.conns={};NET.conn=null;NET.role=null;NET.L=null;try{c&&c.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}NET.peer=null}
+function netGuestLeft(id){const L=NET.L;if(!NET.conns[id]&&!(L&&L.players.some(q=>q.id===id)))return;delete NET.conns[id];delete NET.seen[id];delete NET.inps[id];if(!L)return;const p=L.players.find(q=>q.id===id);
+  L.players=L.players.filter(q=>q.id!==id);for(const v of L.votes)delete v[id];
+  if(G){const h=G.humans.find(x=>x.id===id);if(h){h.gone=true;if(G.phase!=="over")say((p?p.name:"A player")+" left","the computer takes over",1.6)}}
+  lobbyChanged()}
+function netHostGone(){if(!NET.role)return;netLeave();MODE="cpu";if(G){G=null;$("hud").style.display="none";$("pauseBtn").style.display="none"}paused=false;show("online");netStatus("The host left the game.")}
+// host: send the state to everyone; Connection setting picks how often (Auto: 30/s up to 4 players, 20/s up to 8, 15/s beyond, one step slower while anyone lags)
+function netRate(){const S=NET.L?NET.L.set.conn:"auto",n=Object.keys(NET.conns).length;if(S==="smooth")return 2;if(S==="light")return 4;
+  let iv=n<=3?2:n<=7?3:4;if(G&&NET.slowT>G.t)iv=Math.min(4,iv+1);return iv}
+function netHostTick(){if(!G||!Object.keys(NET.conns).length)return;if((NET.tick++)%netRate())return;const ix=q=>q?G.players.indexOf(q):-1,r=v=>Math.round(v*10)/10;
+  const s=JSON.stringify({t:"s",P:G.players.map(p=>[r(p.x),r(p.y),r(p.fx),r(p.fy),p.state,p.flag?1:0,p.retFlag?1:0,r(p.swing),p.stun>0?1:0,r(p.unseen||0),r(p.moon||0),p.onLap?1:0]),
     b:[r(G.ball.x),r(G.ball.y),r(G.ball.h||0),ix(G.ball.owner),G.ball.shot?1:0],f:G.flags.map(f=>[ix(f.carrier),f.loose?r(f.loose.x):null,f.loose?r(f.loose.y):null,ix(f.ret)]),
     sc:G.score,cl:r(G.clock),rd:G.round,sd:G.sudden,ph:G.phase,bb:$("bbig").textContent,bs:$("bsmall").textContent,mt:r(G.msgT),ch:G.charged,pw:G.pow,fx:G.fx,hm:G.home,po:G.poss,
-    hp:G.humans.map(h=>ix(h.p)),t:"s",ev:G.netEv||[],tr:G.trial,cs:G.cs,pon:G.powOn});G.netEv=[]}
-// guest: send controls every frame, then draw the latest state, easing players toward it
-function netGuestFrame(dt){const h={keys:"both",local:true},i=readInput(h);netSend({t:"in",x:Math.round(i.x*100)/100,y:Math.round(i.y*100)/100,pass:i.pass,act:i.act,flag:i.flag,pow:i.pow,spr:i.spr,sw:i.sw});
+    hp:G.humans.map(h=>ix(h.p)),hg:G.humans.map(h=>h.gone?1:0),ev:G.netEv||[],tr:G.trial,cs:G.cs,pon:G.powOn});G.netEv=[];
+  for(const id in NET.conns){const c=NET.conns[id];netSendTo(c,s);const dc=c.dataChannel;if(dc&&dc.bufferedAmount>65536)NET.slowT=G.t+5}}
+// guest: send controls (about 30 times a second, or at once on a button press), then draw the latest state, easing players toward it
+function netGuestFrame(dt){const i=readInput({keys:"both",local:true});NET.inT+=dt;
+  if(i.pass||i.act||i.flag||i.pow||i.sw||NET.inT>=1/30){NET.inT=0;netSend({t:"in",x:Math.round(i.x*100)/100,y:Math.round(i.y*100)/100,pass:i.pass,act:i.act,flag:i.flag,pow:i.pow,spr:i.spr,sw:i.sw})}
   hit.clear();TOUCH.pass=TOUCH.act=TOUCH.flag=TOUCH.sw=TOUCH.pow=false;
   const m=NET.snap;if(!m||G.phase==="over")return;const k=Math.min(1,dt*18),pl=G.players,at=i=>i>=0?pl[i]:null;
   m.P.forEach((a,j)=>{const p=pl[j],far=Math.hypot(a[0]-p.x,a[1]-p.y)>25;p.x=far?a[0]:p.x+(a[0]-p.x)*k;p.y=far?a[1]:p.y+(a[1]-p.y)*k;p.fx=a[2];p.fy=a[3];p.state=a[4];p.flag=!!a[5];p.retFlag=!!a[6];p.swing=a[7];p.stun=a[8]?.3:0;p.unseen=a[9];p.moon=a[10];p.onLap=!!a[11];p.human=null});
@@ -1437,13 +1524,19 @@ function netGuestFrame(dt){const h={keys:"both",local:true},i=readInput(h);netSe
   m.f.forEach((a,j)=>{const f=G.flags[j];f.carrier=at(a[0]);f.loose=a[1]==null?null:{x:a[1],y:a[2],t:0};f.ret=at(a[3])});
   G.score=m.sc;G.clock=m.cl;G.round=m.rd;G.sudden=m.sd;G.phase=m.ph;G.msgT=m.mt;G.charged=m.ch;G.pow=m.pw;G.fx=m.fx;G.home=m.hm;G.poss=m.po;G.trial=m.tr;G.cs=m.cs;G.powOn=m.pon;
   $("bbig").textContent=m.bb;$("bsmall").textContent=m.bs;
-  G.humans.forEach((hh,j)=>{hh.p=at(m.hp[j]);if(hh.p)hh.p.human=hh})}
+  G.humans.forEach((hh,j)=>{hh.gone=!!(m.hg&&m.hg[j]);hh.p=at(m.hp[j]);if(hh.p)hh.p.human=hh})}
 function netPlayEvents(ev){if(!ev||!ev.length)return;NET.playing=true;for(const [kind,k,v,d] of ev){if(kind==="s")sfx(k,v);else if(AU.ctx)ann(k,v,AU.ctx.currentTime+d+.02)}NET.playing=false}
 $("goO").onclick=()=>{auInit();show("online");netStatus("")};
 $("onBack").onclick=()=>{netLeave();show("title")};
 $("onHost").onclick=()=>{netLeave();const c=netCode();netOpen(true,c);netStatus("Getting a code…")};
 $("onJoin").onclick=()=>{const c=$("onCode").value.trim().toUpperCase();if(c.length<4){netStatus("Type the code your friend gave you.");return}netLeave();netOpen(false,c);netStatus("Connecting to "+c+"…")};
-if(window.Peer||new URLSearchParams(location.search).get("net")==="bc")$("goO").style.display="";
+$("lbStart").onclick=()=>{if(NET.role==="host")netStart()};
+$("lbLeave").onclick=()=>{netLeave();MODE="cpu";show("online");netStatus("")};
+$("lbName").addEventListener("change",()=>{const n=$("lbName").value.trim().slice(0,16);try{localStorage.setItem("tofName",n)}catch(e){}if(n)lobbyAct({t:"name",name:n})});
+if(window.Peer)$("goO").style.display="";
+// heartbeat: guests ping every 2 s; the host drops anyone silent for 10 s (a closed tab can take much longer to report itself)
+setInterval(()=>{if(NET.role==="guest"&&NET.conn)netSend({t:"ping"});
+  if(NET.role==="host"){const now=performance.now();for(const id in NET.conns){if(!NET.seen[id])NET.seen[id]=now;if(now-NET.seen[id]>10000){try{NET.conns[id].close()}catch(e){}netGuestLeft(id)}}}},2000);
 // ---------- touch ----------
 let stickId=null,sx0=0,sy0=0;
 function touchOn(){if(TOUCH.used)return;TOUCH.used=true;$("touch").classList.add("on");resize();if(G)setupHud()}

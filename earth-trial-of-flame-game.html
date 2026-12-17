@@ -60,6 +60,7 @@ html,body{margin:0;height:100%;background:#211a16;color:var(--paper);font-family
 .btn{display:inline-block;margin:6px;padding:12px 20px;font:17px Georgia,serif;color:#1a1411;background:var(--gold);border:0;border-radius:10px;cursor:pointer;box-shadow:0 3px 0 #9a6f16}
 .btn.alt{background:#efe4d0;box-shadow:0 3px 0 #a89880}
 #lobby{overflow:auto}
+#potg{display:none;position:fixed;left:0;right:0;top:56px;z-index:20;text-align:center;pointer-events:none}#potg.on{display:block}.potgT{font:28px Georgia,serif;color:var(--gold);text-shadow:0 2px 6px #000}#potgDesc{margin:4px auto;max-width:640px;color:var(--paper);font:italic 16px Georgia,serif;text-shadow:0 1px 4px #000}#potgSkip{pointer-events:auto;padding:5px 12px;font-size:14px}
 .lbteams{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:0 auto 8px;max-width:900px}
 .lbteam{flex:1 1 300px;max-width:420px;background:#0004;border:1px solid #fff2;border-radius:12px;padding:10px}
 .lbhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:16px}.lbhead span{opacity:.8;font-size:14px}
@@ -226,6 +227,7 @@ a{color:var(--gold)}
   <div><button class="btn alt" id="keysReset">Reset to default</button><button class="btn" id="keysBack">Done</button></div>
   <p class="sub" id="keyMsg" style="min-height:1.3em;margin:6px 0 0"></p>
 </div>
+<div id="potg"><div class="potgT">Play of the Game</div><div id="potgDesc"></div><button class="btn alt" id="potgSkip">Skip</button></div>
 <div class="screen" id="lobby">
   <h2>Lobby · <span id="lbCode"></span></h2>
   <p class="sub" id="lbNote" style="margin:0 0 8px"></p>
@@ -253,7 +255,7 @@ a{color:var(--gold)}
   <h2 id="overTitle"></h2>
   <div class="vs" id="overVs"></div>
   <table class="stats" id="overStats"></table>
-  <button class="btn" id="again">Rematch</button><button class="btn alt" id="newTeams">New teams</button><button class="btn alt" id="reportBtn">Match report</button>
+  <button class="btn" id="again">Rematch</button><button class="btn alt" id="newTeams">New teams</button><button class="btn alt" id="potgBtn">Play of the game</button><button class="btn alt" id="reportBtn">Match report</button>
 </div>
 
 <script>
@@ -340,7 +342,7 @@ const cpuSide=s=>!G.humans.some(h=>h.side===s);
 const D=s=>cpuSide(s)?LEVELS[(MODE==="demo"||MODE==="watch")?"hard":LEVEL]:LEVELS.hard;
 const SIDE_DIR=[1,-1];
 function newPlayer(side,role,i){return{side,role,i,x:0,y:0,vx:0,vy:0,fx:SIDE_DIR[side],fy:0,state:"play",stun:0,cd:0,pick:0,stam:1,onLap:false,lapS:0,lapLeft:0,swing:0,flag:false,path:null,task:null,think:rnd(0,.3),human:null,tx:0,ty:0,spr:false}}
-function newMatch(){
+function newMatch(){if(AU.duck){AU.duck=false;auVol()}
   G={teams:[TEAMS[PICKS[0]],TEAMS[PICKS[1]]],players:[],score:[0,0],roundPts:[0,0],anyScore:false,round:1,clock:ROUND_TIME,phase:"count",phaseT:3,after:null,charged:[false,false],poss:-1,sudden:false,
      ball:{x:MID,y:80,vx:0,vy:0,owner:null,shot:null,from:null,h:0},flags:[{carrier:null},{carrier:null}],humans:[],msgT:0,t:0,switchT:0};
   for(let s=0;s<2;s++)ROLES.forEach((r,i)=>G.players.push(newPlayer(s,r,i)));
@@ -437,7 +439,7 @@ function giveBall(p){
   if(G.prac&&G.prac.step===2&&b.from&&b.from.side===0&&p.side===0&&p.role==="G")pracNext();
   if(b.from&&b.from.side===p.side&&b.from.role==="G"&&p.role==="C"){if(!G.charged[p.side]){G.charged[p.side]=true;say2("ann_charged",1,.6);narr(tname(p.side)+": Guardian passes to the Challenger. Charged, so a ring shot will count.")}}
   if(from&&from.side===p.side&&from!==p){gain(p.side,.018);p.safe=G.t+(p.role==="C"&&dist(p,bestRing(p.side))<75?0:.7)}
-  if(G.poss!==p.side){if(G.poss>=0){G.charged[G.poss]=false;G.st[p.side].steals++;say2("ann_steal",0,.35);gain(p.side,.03);if(!G.narrT||G.narrT<1)narr(tname(p.side)+" win the ball. The other side loses any charge it had.",1)}G.poss=p.side}
+  if(G.poss!==p.side){const _pt=G.possT;G.possT=G.t;G.possT0=_pt;if(G.poss>=0){G.charged[G.poss]=false;G.st[p.side].steals++;if(G.t-(G.possT0||0)>1.5)potgDef(p.side,"steals");say2("ann_steal",0,.35);gain(p.side,.03);if(!G.narrT||G.narrT<1)narr(tname(p.side)+" win the ball. The other side loses any charge it had.",1)}G.poss=p.side}
   b.owner=p;b.from=null;b.shot=null;b.h=0;
   {const hs=G.humans.filter(h=>h.side===p.side&&h.lock==null&&!h.gone&&!(p.role==="Sk"&&p.onLap)&&(!p.human||p.human===h)&&(AUTOSW||!h.p||b.passH===h));const h=hs.find(x=>x===b.passH)||hs[0];if(h){if(h.p&&h.p.human===h)h.p.human=null;h.p=p;p.human=h}}
   b.passH=null;
@@ -488,14 +490,14 @@ function staffTap(p){
   if(G.trial&&!(b.owner===tgt||tgt.flag||tgt.retFlag)){if(p.human)foul(p,"Staff misuse","only tap the ball carrier or a flag runner");return}
   if(tgt.flag){looseFlag(1-tgt.side,tgt.x,tgt.y,p)}
   else if(tgt.retFlag){looseFlag(tgt.side,tgt.x,tgt.y,p)}
-  if(b.owner===tgt){knock(tgt,p,30);G.st[p.side].taps++;say2("ann_tap",1,.5);narr(tname(p.side)+" "+fullRole(p.role)+" lands a staff tap and knocks the ball loose.",1)}
+  if(b.owner===tgt){knock(tgt,p,30);G.st[p.side].taps++;potgDef(p.side,"staff taps");say2("ann_tap",1,.5);narr(tname(p.side)+" "+who(p)+" lands a staff tap and knocks the ball loose.",1)}
   tgt.stun=Math.max(tgt.stun,.55);
 }
 // minor penalty: sit out a minute of match time at the bench by midfield; the team plays short
 function foul(p,what,why){if(G.ball.owner===p)knock(p,p,10);if(p.flag)looseFlag(1-p.side,p.x,p.y,null);
   p.state="pen";p.penT=TRIAL.minor/G.cs;p.vx=p.vy=0;p.task=null;p.x=MID+(p.side?14:-14)+rnd(-4,4);p.y=-4;
   G.st[p.side].fouls=(G.st[p.side].fouls||0)+1;sfx("shocked",.6);
-  say("Penalty: "+what,tname(p.side)+" "+fullRole(p.role)+" sits out 1 minute ("+why+")",2.2);logLine("Minor penalty, "+what.toLowerCase()+": "+tname(p.side)+" "+fullRole(p.role)+" sits out one minute.","round")}
+  say("Penalty: "+what,tname(p.side)+" "+who(p)+" sits out 1 minute ("+why+")",2.2);logLine("Minor penalty, "+what.toLowerCase()+": "+tname(p.side)+" "+who(p)+" sits out one minute.","round")}
 function snatch(p){
   if(p.cd>0)return;p.cd=.9;const c=G.ball.owner;
   if(c&&c.side!==p.side&&dist(p,c)<5&&!c.unseen&&!immune(c)&&!(c.safe>G.t)){if(Math.random()<(cpuSide(p.side)?D(p.side).snatch:.4)){giveBall(p);c.stun=.3;c.pick=.6}else{p.stun=.25}}
@@ -511,10 +513,10 @@ function dropFlag(t){if(t.flag){t.flag=false;G.flags[1-t.side].carrier=null;}}
 function looseFlag(fs,x,y,by){const f=G.flags[fs];if(f.carrier){f.carrier.flag=false;f.carrier.stun=Math.max(f.carrier.stun,.6);f.carrier=null}
   if(f.ret){f.ret.retFlag=false;f.ret=null}
   f.loose={x:clamp(x,2,FW-2),y:clamp(y,2,FH-2),t:G.t};say("Flag knocked loose!",tname(fs)+" must carry it home",1.4);
-  narr((by?tname(by.side)+" "+fullRole(by.role)+" knocks the flag loose. ":"The flag hits the ground. ")+tname(fs)+" must carry it back to the hill, and the thieves can grab it again.")}
+  narr((by?tname(by.side)+" "+who(by)+" knocks the flag loose. ":"The flag hits the ground. ")+tname(fs)+" must carry it back to the hill, and the thieves can grab it again.")}
 function grabLoose(p){const f=G.flags[1-p.side];if(!f.loose||p.flag||!["C","G","Sk"].includes(p.role)||p.state!=="play"||(p.role==="Sk"&&p.onLap)||G.t-f.loose.t<.6)return false;
   if(Math.hypot(p.x-f.loose.x,p.y-f.loose.y)>5)return false;
-  f.loose=null;f.carrier=p;p.flag=true;p.task=null;if(G.ball.owner===p)knock(p,p,12);say("Flag snatched back!",tname(p.side)+" runs for home",1.2);narr(tname(p.side)+" "+fullRole(p.role)+" scoops up the loose flag.");return true}
+  f.loose=null;f.carrier=p;p.flag=true;p.task=null;G.run=G.run||[];G.run[p.side]=G.run[p.side]||{t0:G.t,x:p.x,y:p.y,near:new Set(),taps:0};if(G.ball.owner===p)knock(p,p,12);say("Flag snatched back!",tname(p.side)+" runs for home",1.2);narr(tname(p.side)+" "+who(p)+" scoops up the loose flag.");return true}
 function startLap(s){if(G.ball.owner===s){const t=teamOf(s.side).filter(q=>q!==s&&active(q)).sort((a,c)=>dist(s,a)-dist(s,c))[0];if(t)pass(s,t);else pass(s,null,SIDE_DIR[s.side],(80-s.y)/80)}s.onLap=true;s.lapS=laneProj(s.side,s.x,s.y);s.lapLeft=LG[s.side].len;s.task=null}
 function capture(p){
   if(p.cd>0||p.onLap)return;p.cd=.6;
@@ -522,17 +524,18 @@ function capture(p){
   for(const q of G.players)if(q.side!==p.side&&q.state==="play"&&!(q.role==="Sk"&&q.onLap)&&!(q.unseen>0&&!p.human)){const d=dist(p,q);if(d<bd&&!safeZone(q)){bd=d;tgt=q}}
   if(!tgt)return;
   if(immune(tgt)){startLap(p);return}
-  if(tgt.flag){dropFlag(tgt);sendHome(tgt);say("Thief caught","the flag goes back to its pole");say2("ann_thief",3);}
+  if(tgt.flag){dropFlag(tgt);sendHome(tgt);potgDef(p.side,"thief caught");say("Thief caught","the flag goes back to its pole");say2("ann_thief",3);}
   else{
     if(G.ball.owner===tgt)knock(tgt,p,12);
     tgt.state="captive";tgt.vx=tgt.vy=0;
     const opts=[{x:tgt.x,y:-3,d:tgt.y},{x:tgt.x,y:FH+3,d:FH-tgt.y},{x:-3,y:tgt.y,d:tgt.x},{x:FW+3,y:tgt.y,d:FW-tgt.x}].sort((a,b)=>a.d-b.d);
     tgt.x=opts[0].x;tgt.y=opts[0].y;tgt.task=null;
-    G.st[p.side].caps++;if(say2("ann_capture",2)&&Math.random()<.4)setTimeout(()=>say2("ann_lap",2),1700);
-    say("Captured!",tname(tgt.side)+" "+fullRole(tgt.role)+" sits at the edge");gain(p.side,.1);narr(tname(p.side)+" Seeker makes a capture away from the safe zones, then has to run a full lap before the next one.");
+    G.st[p.side].caps++;potgDef(p.side,"captures");if(say2("ann_capture",2)&&Math.random()<.4)setTimeout(()=>say2("ann_lap",2),1700);
+    say("Captured!",tname(tgt.side)+" "+who(tgt)+" sits at the edge");gain(p.side,.1);narr(tname(p.side)+" Seeker makes a capture away from the safe zones, then has to run a full lap before the next one.");
   }
   startLap(p);
 }
+function who(p){return fullRole(p.role)+(MODE==="online"&&p.human&&p.human.name?" ("+pname(p.human.name)+")":"")}
 function fullRole(r){return{C:"Challenger",G:"Guardian",Sh:"Shadow",F:"Flamekeeper",Sk:"Seeker"}[r]}
 function tryGrabFlag(p){
   if(p.flag||!["C","G","Sk"].includes(p.role)||p.state!=="play"||(p.role==="Sk"&&p.onLap))return false;
@@ -540,8 +543,15 @@ function tryGrabFlag(p){
   if(G.fx[1-p.side].tusk>0){if(p.human)say("Tuskwalker","their flag is guarded for now",1.2);return false}
   if(dist(p,HILL[1-p.side])>9)return false;
   if(G.ball.owner===p)knock(p,HILL[1-p.side],15);
-  f.carrier=p;p.flag=true;p.task=null;G.st[p.side].grabs++;say2("ann_flagtaken",3);say("Flag taken!",tname(p.side)+" runs for home");narr(tname(p.side)+" "+fullRole(p.role)+" grabs the flag. Only the Flamekeeper, Shadow or Seeker can stop the thief.");return true;
+  f.carrier=p;p.flag=true;p.task=null;G.st[p.side].grabs++;G.run=G.run||[];G.run[p.side]={t0:G.t,x:p.x,y:p.y,near:new Set(),taps:0};say2("ann_flagtaken",3);say("Flag taken!",tname(p.side)+" runs for home");narr(tname(p.side)+" "+who(p)+" grabs the flag. Only the Flamekeeper, Shadow or Seeker can stop the thief.");return true;
 }
+// ---------- play of the game: record the match at 15 frames a second, score highlight moments, replay the best one at the end ----------
+function recFrame(){if(!G||G.prac)return;const R=G.rec||(G.rec=[]);if(R.length&&G.t-R[R.length-1].t<1/15)return;const r=v=>Math.round(v*10)/10,ix=q=>q?G.players.indexOf(q):-1;
+  R.push({t:G.t,P:G.players.map(p=>[r(p.x),r(p.y),r(p.fx),r(p.fy),p.state==="play"?0:1,p.flag?1:0,p.onLap?1:0]),b:[r(G.ball.x),r(G.ball.y),r(G.ball.h||0),ix(G.ball.owner)],f:G.flags.map(f=>[ix(f.carrier),f.loose?r(f.loose.x):null,f.loose?r(f.loose.y):null]),sc:G.score.slice()});
+  if(R.length>20000)R.splice(0,2000)}
+function potgAdd(score,t0,t1,desc){if(!G||G.prac||NET.role==="guest")return;const c={score,t0:Math.max(t0,t1-11),t1,desc};if(!G.potg||c.score>G.potg.score)G.potg=c}
+function potgDef(side,what){if(!G||G.prac)return;const L=G.defEv||(G.defEv=[[],[]]);L[side]=L[side].filter(e=>G.t-e.t<10);const lt=L[side][L[side].length-1];if(lt&&G.t-lt.t<1)return;L[side].push({t:G.t,what});
+  const n=L[side].length,W={"staff taps":.4,steals:1,"thief caught":2,captures:2},w=L[side].reduce((t,e)=>t+(W[e.what]||1),0);if(w>=3)potgAdd(30+w*14,L[side][0].t-1.5,G.t+1.5,tname(side)+" defence: "+n+" stops in "+Math.round(G.t-L[side][0].t+1)+" seconds ("+[...new Set(L[side].map(e=>e.what))].join(", ")+")")}
 function addScore(side,pts,big,small,next){
   G.score[side]+=pts;G.anyScore=true;sfx(pts===4?"applause":"cheer",pts===4?.75:.8);say(big,small,2);logLine(big.replace(/!.*$/,"!")+" "+tname(side)+" score "+pts+". "+G.teams[0].nok+" "+G.score[0]+", "+G.teams[1].nok+" "+G.score[1]+".","score");gain(1-side,.15);
   G.phase="pause";G.phaseT=2;G.after=next;
@@ -732,6 +742,7 @@ function step(dt){
   }
   if(G.phase==="pause"){G.phaseT-=dt;if(G.phaseT<=0){const f=G.after;G.after=null;G.phase="play";f&&f()}hit.clear();return}
   if(G.phase!=="play"){hit.clear();return}
+  recFrame();
   if(G.st&&G.poss>=0)G.st[G.poss].poss+=dt;
   if(G.prac){const st=G.prac.step;if(st===1&&G.ball.owner&&G.ball.owner.side===0)pracNext();else if(st===3&&G.charged[0])pracNext();else if(st===5&&G.flags[1].carrier&&G.flags[1].carrier.side===0)pracNext();else if(st===7&&G.st[0].pows>0)pracNext()}
   if(!G.prac){const c0=G.clock;G.clock-=dt*G.cs;if(c0>10*G.cs&&G.clock<=10*G.cs&&!G.sudden)say2("ann_final10",3)}if(G.clock<=0){G.clock=0;endRound("Time");hit.clear();return}
@@ -742,7 +753,7 @@ function step(dt){
   for(const p of order){
     p.cd=Math.max(0,p.cd-dt);p.pick=Math.max(0,p.pick-dt);p.swing=Math.max(0,p.swing-dt);
     if(p.state==="captive"){p.vx=p.vy=0;continue}
-    if(p.state==="pen"){p.vx=p.vy=0;if((p.penT-=dt)<=0){p.state="play";p.x=HILL[p.side].x+SIDE_DIR[p.side]*14;p.y=p.role==="Sh"?124:80;narr(tname(p.side)+" "+fullRole(p.role)+" is back from the penalty.")}continue}
+    if(p.state==="pen"){p.vx=p.vy=0;if((p.penT-=dt)<=0){p.state="play";p.x=HILL[p.side].x+SIDE_DIR[p.side]*14;p.y=p.role==="Sh"?124:80;narr(tname(p.side)+" "+who(p)+" is back from the penalty.")}continue}
     if(p.state==="walking"){walk(p,dt);continue}
     if(p.role==="Sk"&&p.onLap){runLap(p,dt);continue}
     if(!p.human)ai(p,dt);
@@ -788,16 +799,16 @@ function constrain(p){
 }
 function rules(dt){
   // free captives
-  for(const c of G.players)if(c.state==="captive"){for(const q of G.players)if(q.side===c.side&&q.state==="play"&&dist(q,c)<5.5){c.state="play";c.x=clamp(c.x,3,FW-3);c.y=clamp(c.y,3,FH-3);c.stun=.2;G.st[c.side].frees++;say2("ann_free",2);gain(c.side,.05);if(q.task==="rescue")q.task=null;say("Freed!",tname(c.side)+" "+fullRole(c.role)+" is back in",1.1);narr(tname(c.side)+" free their "+fullRole(c.role)+" with a touch.");break}}
+  for(const c of G.players)if(c.state==="captive"){for(const q of G.players)if(q.side===c.side&&q.state==="play"&&dist(q,c)<5.5){c.state="play";c.x=clamp(c.x,3,FW-3);c.y=clamp(c.y,3,FH-3);c.stun=.2;G.st[c.side].frees++;say2("ann_free",2);gain(c.side,.05);if(q.task==="rescue")q.task=null;say("Freed!",tname(c.side)+" "+who(c)+" is back in",1.1);narr(tname(c.side)+" free their "+who(c)+" with a touch.");break}}
   // flag carriers
-  for(let s=0;s<2;s++){const t=G.flags[s].carrier;if(!t)continue;
-    if(!(G.prac&&s===1)&&!(t.unseen>0)&&!(G.fx[t.side].laugh>0))for(const q of G.players)if(q.side===s&&q.state==="play"&&(q.role==="F"||q.role==="Sh")&&dist(q,t)<4.5){dropFlag(t);sendHome(t);say2("ann_thief",3);say("Thief caught",tname(s)+" "+fullRole(q.role)+" returns the flag");narr(tname(s)+" "+fullRole(q.role)+" catches the flag thief. The thief walks home along the edge.");break}
+  for(let s=0;s<2;s++){const t=G.flags[s].carrier;if(!t)continue;{const run=G.run&&G.run[t.side];if(run)for(const q of G.players)if(q.side===s&&q.state==="play"&&dist(q,t)<7)run.near.add(G.players.indexOf(q))}
+    if(!(G.prac&&s===1)&&!(t.unseen>0)&&!(G.fx[t.side].laugh>0))for(const q of G.players)if(q.side===s&&q.state==="play"&&(q.role==="F"||q.role==="Sh")&&dist(q,t)<4.5){dropFlag(t);sendHome(t);potgDef(s,"thief caught");say2("ann_thief",3);say("Thief caught",tname(s)+" "+who(q)+" returns the flag");narr(tname(s)+" "+who(q)+" catches the flag thief. The thief walks home along the edge.");break}
     if(t.flag&&dist(t,HILL[t.side])<10){const pts=G.anyScore?6:8;dropFlag(t);G.roundPts[t.side]+=pts;
-      say2(pts===8?"ann_flag8":"ann_flag6",4);G.st[t.side].flags++;addScore(t.side,pts,"Flag captured! +"+pts,tname(t.side)+(pts===8?" took it before any score":""),()=>{if(G.prac){if(t.side===0)pracNext();else afterRoundEnd()}else afterRoundEnd()})}
+      say2(pts===8?"ann_flag8":"ann_flag6",4);G.st[t.side].flags++;{const run=G.run&&G.run[t.side];if(run){const d=Math.round(Math.hypot(t.x-run.x,t.y-run.y)),n=run.near.size;potgAdd(50+d/4+n*16,run.t0-1,G.t+1.8,tname(t.side)+" "+who(t)+" carries the flag "+d+" ft home"+(n?", slipping past "+n+" defender"+(n>1?"s":""):""));G.run[t.side]=null}}addScore(t.side,pts,"Flag captured! +"+pts,tname(t.side)+(pts===8?" took it before any score":""),()=>{if(G.prac){if(t.side===0)pracNext();else afterRoundEnd()}else afterRoundEnd()})}
   }
   // loose flags and returns
   for(let s=0;s<2;s++){const f=G.flags[s];
-    if(f.loose){for(const q of G.players)if(q.side===s&&active(q)&&!q.flag&&Math.hypot(q.x-f.loose.x,q.y-f.loose.y)<4.5){f.loose=null;f.ret=q;q.retFlag=true;if(G.ball.owner===q)knock(q,q,12);say("Flag recovered",tname(s)+" carries it home",1.1);narr(tname(s)+" "+fullRole(q.role)+" picks up the flag and heads for the hill.");break}
+    if(f.loose){for(const q of G.players)if(q.side===s&&active(q)&&!q.flag&&Math.hypot(q.x-f.loose.x,q.y-f.loose.y)<4.5){f.loose=null;f.ret=q;q.retFlag=true;if(G.ball.owner===q)knock(q,q,12);say("Flag recovered",tname(s)+" carries it home",1.1);narr(tname(s)+" "+who(q)+" picks up the flag and heads for the hill.");break}
       if(f.loose)for(const q of G.players)if(!q.human&&q.side!==s)grabLoose(q)}
     if(f.ret){const q=f.ret;if(q.state!=="play"){looseFlag(s,q.x,q.y,null)}else if(dist(q,HILL[s])<9){q.retFlag=false;f.ret=null;say("Flag returned",tname(s)+" remounts it",1);narr(tname(s)+" returns the flag to the hill.")}}}
   // AI auto-grab flag
@@ -809,7 +820,7 @@ function ballStep(dt){
     if(p.state!=="play"){b.owner=null}return}
   if(b.shot){const s=b.shot;s.t+=dt;const k=Math.min(1,s.t/s.T);b.x=s.sx+(s.tx-s.sx)*k;b.y=s.sy+(s.ty-s.sy)*k;b.h=Math.sin(k*Math.PI)*(4+s.T*6)+k*6;
     if(k>=1){b.shot=null;b.h=0;
-      if(s.ring&&s.valid&&s.ok){if(G.prac&&G.prac.step===4&&s.side===0)pracNext();G.roundPts[s.side]+=4;G.st[s.side].rings++;say2("ann_ring",4);addScore(s.side,4,"Through the ring! +4",tname(s.side)+" "+fullRole(s.by.role),()=>{if(!checkEnd()){centreBall()}});b.vx=b.vy=0;return}
+      if(s.ring&&s.valid&&s.ok){if(G.prac&&G.prac.step===4&&s.side===0)pracNext();G.roundPts[s.side]+=4;G.st[s.side].rings++;say2("ann_ring",4);{const d=Math.round(Math.hypot(s.tx-s.sx,s.ty-s.sy)),pr=G.players.filter(q=>q.side!==s.side&&q.state==="play"&&Math.hypot(q.x-s.sx,q.y-s.sy)<12).length;potgAdd(30+d*.6+pr*12,G.t-s.T-5,G.t+1.5,tname(s.side)+" "+who(s.by)+" scores from "+d+" ft"+(pr?" under pressure":""))}addScore(s.side,4,"Through the ring! +4",tname(s.side)+" "+who(s.by),()=>{if(!checkEnd()){centreBall()}});b.vx=b.vy=0;return}
       if(s.ring&&s.ok&&!s.valid){say2("ann_noscore",3);say("No score","the Challenger needs a Guardian pass first",1.8);narr("Through the ring, but no score: "+tname(s.side)+" hadn’t passed from a Guardian first.")}
       else if(s.ring){say2("ann_miss",3);say("Missed!","",1);sfx("shocked",.7);narr(tname(s.side)+" miss the ring.")}
       const a=rnd(0,Math.PI*2);b.vx=Math.cos(a)*18;b.vy=Math.sin(a)*18;b.from=null;
@@ -858,7 +869,7 @@ function gameOver(){
   G.phase="over";const [a,c]=G.score,w=a>c?0:1,t=G.teams[w];sfx("cheer",.8);setTimeout(()=>{if(!SOUND||!AU.ctx)return;let at=AU.ctx.currentTime+.05;const d=annTeam(t.slug,at);if(!d)return;at+=d-.25;
     const ws=["ann_wins_1","ann_wins_2"].filter(k=>AU.buf[k]);if(ws.length)at+=ann(ws[Math.floor(Math.random()*ws.length)],1,at)+.1;
     if(Math.abs(a-c)<=4&&AU.buf.ann_close)ann("ann_close",1,at)},700);
-  if(MODE==="online"&&NET.role==="host")netSend({t:"over",sc:G.score,st:G.st});
+  if(MODE==="online"&&NET.role==="host")netSend({t:"over",sc:G.score,st:G.st,potg:G.potg?{t0:G.potg.t0,t1:G.potg.t1,desc:G.potg.desc}:null});
   let title;if(MODE==="online"){const me=meH(),solo=me&&G.humans.filter(h=>h.side===me.side).length===1;title=me&&w===me.side?(solo?"You win!":"Your team wins!"):G.teams[w].nok+" win"}else if(MODE==="watch")title=G.teams[w].nok+" wins";else if(MODE==="cpu")title=w===0?"You win!":"The computer wins";else title="Player "+(w+1)+" wins!";
   $("overTitle").textContent=title;{const on=MODE==="online",g=on&&NET.role!=="host";$("again").textContent=g?"Waiting for the host…":"Rematch";$("again").disabled=g;$("newTeams").textContent=on?(g?"Lobby":"Back to lobby"):"New teams"}
   $("overVs").innerHTML=[0,1].map(s=>`<div><div class="badge" style="width:80px;height:80px;margin:0 auto;background:${G.teams[s].p}"><img style="width:52px;height:52px" src="${emblemURL(G.teams[s].slug,G.teams[s].s)}" alt=""></div><div class="tname" style="margin-top:6px">${G.teams[s].nok}</div><div class="score">${G.score[s]}</div></div>`).join('<div class="score">·</div>');
@@ -867,8 +878,19 @@ function gameOver(){
     ["Passes",S[0].passes,S[1].passes],["Possessions won",S[0].steals,S[1].steals],["Staff taps",S[0].taps,S[1].taps],["Flags taken",S[0].grabs,S[1].grabs],["Captures",S[0].caps,S[1].caps],["Teammates freed",S[0].frees,S[1].frees]];
   if(G.powOn)rows.push(["Powers used",S[0].pows,S[1].pows]);if(G.trial)rows.push(["Penalties",S[0].fouls||0,S[1].fouls||0]);
   $("overStats").innerHTML=rows.map(r=>`<tr><td>${r[1]}</td><td>${r[0]}</td><td>${r[2]}</td></tr>`).join("");
-  setTimeout(()=>show("over"),900);
+  $("potgBtn").style.display=G.potg&&G.rec&&G.rec.length?"":"none";
+  AU.duck=true;auVol();
+  if(G.potg&&G.rec&&G.rec.length&&MODE!=="practice")setTimeout(()=>potgStart(),1600);else setTimeout(()=>show("over"),900);
 }
+function potgStart(){if(!G||!G.potg)return;const R=G.rec.filter(f=>f.t>=G.potg.t0&&f.t<=G.potg.t1);if(R.length<5){show("over");return}
+  hideAll();G.replay={R,i:0,t:R[0].t,fin:G.score.slice()};$("potg").classList.add("on");$("potgDesc").textContent=G.potg.desc;sfx("cheer",.5)}
+function potgFrame(dt){const P=G.replay;if(!P)return;const R=P.R,end=R[R.length-1].t;P.t+=dt*(end-P.t<2.2?.45:1);
+  while(P.i<R.length-2&&R[P.i+1].t<=P.t)P.i++;const a=R[P.i],b=R[Math.min(P.i+1,R.length-1)],k=b.t>a.t?Math.min(1,Math.max(0,(P.t-a.t)/(b.t-a.t))):0,L=(u,v)=>u+(v-u)*k,at=i=>i>=0?G.players[i]:null;
+  G.players.forEach((p,j)=>{const u=a.P[j],v=b.P[j];p.x=L(u[0],v[0]);p.y=L(u[1],v[1]);p.fx=v[2];p.fy=v[3];p.state=v[4]?"captive":"play";p.flag=!!v[5];p.onLap=!!v[6];p.swing=0;p.stun=0});
+  G.ball.x=L(a.b[0],b.b[0]);G.ball.y=L(a.b[1],b.b[1]);G.ball.h=b.b[2];G.ball.owner=at(b.b[3]);G.ball.shot=null;
+  b.f.forEach((f,j)=>{G.flags[j].carrier=at(f[0]);G.flags[j].loose=f[1]==null?null:{x:f[1],y:f[2],t:0}});G.score=b.sc.slice();G.t=P.t;
+  if(P.t>=end+.8)potgEnd()}
+function potgEnd(){if(!G||!G.replay)return;G.score=G.replay.fin;G.replay=null;$("potg").classList.remove("on");sfx("cheer",.9);show("over")}
 
 // ---------- rendering ----------
 const cv=$("cv"),ctx=cv.getContext("2d");
@@ -1291,7 +1313,7 @@ function auTick(){if(!AU.ctx)return;let k="loop";auBed(!!(G&&!paused&&!G.prac&&G
 function setSound(on){SOUND=on;try{localStorage.setItem("tofSound",on?"on":"off")}catch(e){}auVol()}
 // volume sliders (0-1), saved; Sound off still mutes everything
 const VOL={m:1,s:1};try{VOL.m=+(localStorage.getItem("tofVolM")??1);VOL.s=+(localStorage.getItem("tofVolS")??1)}catch(e){}
-function auVol(){if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.mg.gain.setTargetAtTime(SOUND?.4*VOL.m:0,t,.05);AU.sg.gain.setTargetAtTime(SOUND?.8*VOL.s:0,t,.05)}
+function auVol(){if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.mg.gain.setTargetAtTime(SOUND?.4*VOL.m*(AU.duck?.3:1):0,t,.4);AU.sg.gain.setTargetAtTime(SOUND?.8*VOL.s:0,t,.05)}
 function drawVols(){document.querySelectorAll(".volM").forEach(e=>e.value=Math.round(VOL.m*100));document.querySelectorAll(".volS").forEach(e=>e.value=Math.round(VOL.s*100))}
 document.querySelectorAll(".volM,.volS").forEach(el=>el.addEventListener("input",()=>{const k=el.classList.contains("volM")?"m":"s";VOL[k]=el.value/100;try{localStorage.setItem(k==="m"?"tofVolM":"tofVolS",VOL[k])}catch(e){}auInit();auVol();drawVols();if(k==="s")sfx("click",.7)}));
 drawVols();
@@ -1299,7 +1321,8 @@ addEventListener("pointerdown",e=>{auInit();if(e.target.closest&&e.target.closes
 addEventListener("keydown",()=>auInit(),true);
 function frame(now){
   let dt=Math.min(.1,(now-last)/1000);last=now;
-  if(NET.role==="guest"&&G){netGuestFrame(dt)}
+  if(G&&G.replay){potgFrame(dt)}
+  else if(NET.role==="guest"&&G){netGuestFrame(dt)}
   else if(G&&(!paused||MODE==="online")&&G.phase!=="over"){acc+=dt;while(acc>=1/60){step(1/60);acc-=1/60;if(NET.role==="host")netHostTick()}}
   draw();hud();coach();tips();auTick();requestAnimationFrame(frame);
 }
@@ -1360,6 +1383,7 @@ $("reportBtn").onclick=()=>{if(!G||!G.log)return;$("repSum").textContent=G.teams
   $("report").classList.add("on")};
 $("repX").onclick=()=>$("report").classList.remove("on");$("report").onclick=e=>{if(e.target.id==="report")$("report").classList.remove("on")};
 $("repCopy").onclick=async()=>{try{await navigator.clipboard.writeText(repText());$("repCopy").textContent="Copied"}catch(e){$("repCopy").textContent="Copy blocked: select the text instead"}setTimeout(()=>$("repCopy").textContent="Copy transcript",1800)};
+$("potgSkip").onclick=()=>potgEnd();$("potgBtn").onclick=()=>{if(G&&G.potg)potgStart()};
 $("again").onclick=()=>{if(MODE==="online"){if(NET.role==="host")netAgain();return}hideAll();newMatch()};
 $("newTeams").onclick=()=>{if(MODE==="online"){if(NET.role==="host"){netSend({t:"tolobby"});netToLobby();lobbyChanged()}else netToLobby();return}PICKS=[];G=null;$("hud").style.display="none";$("pauseBtn").style.display="none";openPick()};
 function togglePause(){if(!G)return;paused=!paused;$("pauseNote").style.display=MODE==="online"?"block":"none";if(paused)show("pause");else hideAll()}
@@ -1496,7 +1520,7 @@ function netGuestMsg(raw){const m=typeof raw==="string"?JSON.parse(raw):raw;
   if(m.t==="s"){if(G){NET.snap=m;netPlayEvents(m.ev)}return}
   if(m.t==="lobby"){NET.L=m.L;renderLobby();if(!G&&($("online").classList.contains("on")||$("lobby").classList.contains("on")))show("lobby")}
   else if(m.t==="start")netBegin(m);
-  else if(m.t==="over"){if(!G)return;G.score=m.sc;G.st=m.st;NET.playing=true;gameOver();NET.playing=false}
+  else if(m.t==="over"){if(!G)return;G.score=m.sc;G.st=m.st;G.potg=m.potg;NET.playing=true;gameOver();NET.playing=false}
   else if(m.t==="tolobby")netToLobby();
   else if(m.t==="full"){netLeave();show("online");netStatus("That game is full (12 players).")}}
 function netAgain(){if(NET.role==="host")netStart()}
@@ -1513,7 +1537,7 @@ function netHostTick(){if(!G||!Object.keys(NET.conns).length)return;if((NET.tick
   const s=JSON.stringify({t:"s",P:G.players.map(p=>[r(p.x),r(p.y),r(p.fx),r(p.fy),p.state,p.flag?1:0,p.retFlag?1:0,r(p.swing),p.stun>0?1:0,r(p.unseen||0),r(p.moon||0),p.onLap?1:0]),
     b:[r(G.ball.x),r(G.ball.y),r(G.ball.h||0),ix(G.ball.owner),G.ball.shot?1:0],f:G.flags.map(f=>[ix(f.carrier),f.loose?r(f.loose.x):null,f.loose?r(f.loose.y):null,ix(f.ret)]),
     sc:G.score,cl:r(G.clock),rd:G.round,sd:G.sudden,ph:G.phase,bb:$("bbig").textContent,bs:$("bsmall").textContent,mt:r(G.msgT),ch:G.charged,pw:G.pow,fx:G.fx,hm:G.home,po:G.poss,
-    hp:G.humans.map(h=>ix(h.p)),hg:G.humans.map(h=>h.gone?1:0),ev:G.netEv||[],tr:G.trial,cs:G.cs,pon:G.powOn});G.netEv=[];
+    gt:Math.round(G.t*100)/100,hp:G.humans.map(h=>ix(h.p)),hg:G.humans.map(h=>h.gone?1:0),ev:G.netEv||[],tr:G.trial,cs:G.cs,pon:G.powOn});G.netEv=[];
   for(const id in NET.conns){const c=NET.conns[id];netSendTo(c,s);const dc=c.dataChannel;if(dc&&dc.bufferedAmount>65536)NET.slowT=G.t+5}}
 // guest: send controls (about 30 times a second, or at once on a button press), then draw the latest state, easing players toward it
 function netGuestFrame(dt){const i=readInput({keys:"both",local:true});NET.inT+=dt;
@@ -1524,7 +1548,7 @@ function netGuestFrame(dt){const i=readInput({keys:"both",local:true});NET.inT+=
   const b=G.ball;b.x+=(m.b[0]-b.x)*k;b.y+=(m.b[1]-b.y)*k;if(Math.hypot(m.b[0]-b.x,m.b[1]-b.y)>30){b.x=m.b[0];b.y=m.b[1]}b.h=m.b[2];b.owner=at(m.b[3]);b.shot=m.b[4]?{}:null;
   m.f.forEach((a,j)=>{const f=G.flags[j];f.carrier=at(a[0]);f.loose=a[1]==null?null:{x:a[1],y:a[2],t:0};f.ret=at(a[3])});
   G.score=m.sc;G.clock=m.cl;G.round=m.rd;G.sudden=m.sd;G.phase=m.ph;G.msgT=m.mt;G.charged=m.ch;G.pow=m.pw;G.fx=m.fx;G.home=m.hm;G.poss=m.po;G.trial=m.tr;G.cs=m.cs;G.powOn=m.pon;
-  $("bbig").textContent=m.bb;$("bsmall").textContent=m.bs;
+  $("bbig").textContent=m.bb;$("bsmall").textContent=m.bs;if(m.gt!=null){G.t=m.gt;if(m.ph==="play")recFrame()}
   G.humans.forEach((hh,j)=>{hh.gone=!!(m.hg&&m.hg[j]);hh.p=at(m.hp[j]);if(hh.p)hh.p.human=hh})}
 function netPlayEvents(ev){if(!ev||!ev.length)return;NET.playing=true;for(const [kind,k,v,d] of ev){if(kind==="s")sfx(k,v);else if(AU.ctx)ann(k,v,AU.ctx.currentTime+d+.02)}NET.playing=false}
 $("goO").onclick=()=>{auInit();show("online");netStatus("")};

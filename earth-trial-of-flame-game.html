@@ -255,7 +255,7 @@ a{color:var(--gold)}
   <h2 id="overTitle"></h2>
   <div class="vs" id="overVs"></div>
   <table class="stats" id="overStats"></table>
-  <button class="btn" id="again">Rematch</button><button class="btn alt" id="newTeams">New teams</button><button class="btn alt" id="potgBtn">Play of the game</button><button class="btn alt" id="reportBtn">Match report</button>
+  <button class="btn" id="again">Rematch</button><button class="btn alt" id="newTeams">New teams</button><button class="btn alt" id="potgBtn">Play of the game</button><button class="btn alt" id="reportBtn">Match report</button><button class="btn alt" id="overMenu">Main menu</button>
 </div>
 
 <script>
@@ -1384,6 +1384,7 @@ $("reportBtn").onclick=()=>{if(!G||!G.log)return;$("repSum").textContent=G.teams
 $("repX").onclick=()=>$("report").classList.remove("on");$("report").onclick=e=>{if(e.target.id==="report")$("report").classList.remove("on")};
 $("repCopy").onclick=async()=>{try{await navigator.clipboard.writeText(repText());$("repCopy").textContent="Copied"}catch(e){$("repCopy").textContent="Copy blocked: select the text instead"}setTimeout(()=>$("repCopy").textContent="Copy transcript",1800)};
 $("potgSkip").onclick=()=>potgEnd();$("potgBtn").onclick=()=>{if(G&&G.potg)potgStart()};
+$("overMenu").onclick=()=>{AU.duck=false;if(typeof auVol==="function")auVol();$("quit").onclick()};
 $("again").onclick=()=>{if(MODE==="online"){if(NET.role==="host")netAgain();return}hideAll();newMatch()};
 $("newTeams").onclick=()=>{if(MODE==="online"){if(NET.role==="host"){netSend({t:"tolobby"});netToLobby();lobbyChanged()}else netToLobby();return}PICKS=[];G=null;$("hud").style.display="none";$("pauseBtn").style.display="none";openPick()};
 function togglePause(){if(!G)return;paused=!paused;$("pauseNote").style.display=MODE==="online"?"block":"none";if(paused)show("pause");else hideAll()}

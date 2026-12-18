@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>'Írukhrïkha: Time and Rebirth (prototype)</title>
+<meta name="claude:search" content="A playable prototype of an original two-player race-and-capture board game. Each side guides one half of Time around thirteen dream signs by throwing four sticks, captures and shields with a star-shaped protector and spirit stones, then tries to unite the two halves in the void sign. Play on a carved stone or painted cloth dial, or a wooden mancala-style board with glass beads or cowrie shells, against the computer or pass and play.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#100c18;--bg2:#1c1626;--ink:#f1e8d6;--sub:#b9aec6;--line:#3a2f4a;--ebb:#9fb7d8;--flow:#f0a23c;--acc:#e7c36a;--cap:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg) radial-gradient(ellipse 1100px 800px at 40% 420px,#2a1f3a 0,var(--bg) 100%) no-repeat;color:var(--ink);font:16px/1.5 Georgia,'DejaVu Serif',serif;min-height:100vh;overflow-x:clip}
+h1,h2,h3,.mar,svg text{font-family:Marcellus,Georgia,serif;font-weight:400}
+header{max-width:1320px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+header h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0}
+header p{margin:0;color:var(--sub);font-size:15px}
+header .sp{flex:1}
+main{max-width:1320px;margin:0 auto;padding:8px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}}
+svg#board{width:100%;height:auto;max-height:calc(100vh - 110px);display:block;margin:0 auto;touch-action:manipulation;user-select:none}
+.pc{transition:transform .45s cubic-bezier(.3,.7,.3,1);cursor:pointer}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}}
+.can{fill:none;stroke:var(--acc);stroke-width:4;stroke-dasharray:6 6;pointer-events:none;animation:sp 2.4s linear infinite}
+.can.sel{stroke-dasharray:none;stroke-width:6;filter:drop-shadow(0 0 6px var(--acc))}
+@keyframes sp{to{stroke-dashoffset:-24}}
+.dest{fill:#e7c36a33;stroke:var(--acc);stroke-width:4;cursor:pointer}
+.dest.cap{fill:#ff5a3c33;stroke:var(--cap)}
+.last{fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:3;pointer-events:none}
+.cell,.slab,.tray{cursor:pointer}
+.panel{background:#0007;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.side{display:flex;flex-direction:column;gap:12px}
+.small{font-size:13px;color:var(--sub)}
+.who{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid transparent}
+.who.on{border-color:var(--acc);background:#ffffff0c}
+.who .dot{width:22px;height:22px;border-radius:50%;grid-row:span 3}
+#who0 .dot{background:radial-gradient(circle at 35% 30%,#fff,#d9d2c2);box-shadow:inset -6px 0 0 #7f9cc8}
+#who1 .dot{background:#120d0a;box-shadow:inset 6px 0 0 #f0a23c}
+.bar{height:6px;background:#ffffff18;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;transition:width .4s}
+#who0 .bar i{background:var(--ebb)}#who1 .bar i{background:var(--flow)}
+.throwrow{display:flex;gap:12px;align-items:center}
+.sticks{display:flex;gap:7px}
+.stk{width:14px;height:62px;border-radius:7px;background:#3a2c20;box-shadow:inset 0 0 0 2px #0006}
+.stk.lt{background:linear-gradient(#f3e3c0,#d9c296);box-shadow:inset 0 0 0 2px #8a6a3c}
+.stk.lt::after{content:'';display:block;margin:12px auto 0;width:6px;height:38px;border-top:3px solid #8a6a3c;border-bottom:3px solid #8a6a3c}
+.stk.dk{background:linear-gradient(#3b2a1c,#1d140c)}
+.stk.off{opacity:.35}
+#num{font-family:Marcellus,serif;font-size:54px;line-height:1;width:52px;text-align:center}
+button{font:inherit;color:inherit;background:#2b2238;border:1px solid #5a4b70;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){background:#3a2e4c}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+#throwBtn{width:100%;background:#5b3c1c;border-color:#c48a42;font-size:17px}
+#throwBtn:hover:not(:disabled){background:#744b22}
+.ent{margin:6px 6px 0 0;padding:8px 12px;min-height:40px;font-size:15px}.ent.on{border-color:var(--acc);background:#4a3b1e}
+#fore{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#fore button{display:flex;flex-direction:column;align-items:center;gap:6px}
+#fore .sticks .stk{height:40px;width:10px}#fore .stk.lt::after{height:20px;margin-top:7px}
+#vigil{color:var(--acc);font-weight:bold}
+#log{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;font-size:14px}
+#log li{padding:4px 0;border-bottom:1px solid #ffffff10}#log li.e{color:#d7e3f4}#log li.f{color:#f6cf98}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+select{font:inherit;font-size:16px;color:inherit;background:#2b2238;border:1px solid #5a4b70;border-radius:10px;padding:8px;min-height:44px}
+.ovl{position:fixed;inset:0;background:#07050cdd;display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
+.ovl[hidden]{display:none}
+.card{background:var(--bg2);border:1px solid #5a4b70;border-radius:18px;padding:22px;max-width:640px;width:100%;box-shadow:0 20px 60px #000a}
+.col{display:grid;gap:8px;margin-top:12px}
+#stats table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+#stats th,#stats td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+#stats td.n{text-align:right;font-variant-numeric:tabular-nums}
+#stats .meta{color:var(--sub);font-size:14px;margin:6px 0 0}
+#coach{border-color:var(--acc)}
+#coach.good{box-shadow:0 0 0 2px #7fd18b55 inset}
+#watchRow button{font-size:14px;padding:6px 10px;min-height:36px}
+.sv{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sv button,button.mini{font-size:14px;padding:4px 10px;min-height:34px}
+#tip:empty{display:none}
+.bwrap{position:relative}
+#cap{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;text-align:center;font-family:Marcellus,Georgia,serif;color:var(--acc);text-shadow:0 3px 18px #000,0 0 30px #000}
+#cap b{display:block;font-weight:400;font-size:clamp(40px,7vw,86px);line-height:1}
+#cap small{display:block;font-size:20px;color:var(--ink);margin-top:4px}
+#cap.show{animation:capin 1.6s ease-out}
+@keyframes capin{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#cap.show{animation:capfade 1.6s}@keyframes capfade{0%,80%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0}}}
+#homeL{color:var(--sub);align-self:center;margin-right:6px}
+.almL{display:block;text-align:center;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--sub);text-decoration:none}.almL:hover{border-color:var(--acc)}
+.card h2{margin:0 0 4px;font-size:34px;line-height:1.1}
+.opt{margin:14px 0 0}.opt b{display:block;font-weight:normal;color:var(--sub);font-size:14px;margin-bottom:6px}
+.opt button.on{border-color:var(--acc);background:#4a3b1e}
+#startBtn{margin-top:20px;width:100%;background:#5b3c1c;border-color:#c48a42;font-size:19px}
+.rules{max-width:820px}.rules h3{margin:18px 0 4px}.rules p,.rules li{font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px}td{border-top:1px solid #ffffff1a;padding:6px 8px 6px 0;vertical-align:top}
+.scroll{overflow-x:auto}
+</style></head><body>
+<header><h1>'Írukhrïkha</h1><p>Time and Rebirth · a Nọk board game, descended from Tuvilosa · prototype v0.9</p><span class="sp"></span>
+<a id="homeL" href="earth-irukhrikha.html" hidden>Almanac</a><button id="rulesBtn">How to play</button><button id="pauseBtn" title="Pause (Esc)">Pause</button><button id="fsBtn" title="Full screen (F)">Full screen</button></header>
+<main>
+<div class="bwrap"><svg id="board" viewBox="0 0 1400 1000" role="img" aria-label="Game board"></svg><div id="cap" aria-live="polite"></div></div>
+<aside class="side">
+ <div class="panel" id="coach" hidden></div>
+ <div class="panel" id="replayBar" hidden><b class="mar" style="font-size:20px">Replay</b> <span class="small" id="rpInfo"></span>
+  <div class="row" style="margin-top:8px"><button id="rpFirst" title="Start">⏮</button><button id="rpPrev" title="Back one throw">◀</button><button id="rpPlay">Play</button><button id="rpNext" title="Forward one throw">▶</button><button id="rpLast" title="End">⏭</button></div>
+  <div class="row" style="margin-top:8px;align-items:center"><label class="small" for="rpSpeed">Speed</label><select id="rpSpeed"><option value="1400">Slow</option><option value="700" selected>Normal</option><option value="250">Fast</option></select><button id="rpResume">Play on from here</button><button id="rpExit">Leave replay</button></div></div>
+ <div class="panel">
+  <div class="who" id="who0"><span class="dot"></span><b id="pname0">Ebb</b><div class="bar"><i id="prog0"></i></div><span class="small" id="pinfo0"></span></div>
+  <div class="who" id="who1"><span class="dot"></span><b id="pname1">Flow</b><div class="bar"><i id="prog1"></i></div><span class="small" id="pinfo1"></span></div>
+  <p id="vigil" hidden></p>
+ </div>
+ <div class="panel">
+  <div class="throwrow"><div class="sticks" id="sticks"></div><div id="num">–</div></div>
+  <p class="small" style="margin:6px 0 10px">Light faces count. All dark is 5 and you throw again.</p>
+  <button id="throwBtn">Throw the sticks</button>
+  <div id="fore" hidden style="margin-top:10px"><button id="pick0"><span class="sticks" id="f0"></span><span>Keep <b id="f0n"></b></span></button><button id="pick1"><span class="sticks" id="f1"></span><span>Keep <b id="f1n"></b></span></button></div>
+  <div id="entries"></div>
+  <p id="hint" class="small" style="margin:10px 0 0"></p>
+  <p id="tip" class="small" style="margin:8px 0 0"></p>
+ </div>
+ <div class="panel"><div id="signInfo" style="font-size:15px">Tap any sign to read its patron's effect.</div></div>
+ <div class="panel"><label class="small" for="skinSel">Board</label> <select id="skinSel"></select></div>
+ <div class="panel"><ul id="log"></ul></div>
+</aside>
+</main>
+<div class="ovl" id="menu" hidden><div class="card">
+ <h2>'Írukhrïkha</h2><p class="small" style="margin:0">Guide your half of Time through the 13 signs, then unite the twins in Daimùtèzun.</p>
+ <div class="opt"><b>Opponent</b><div class="row"><button data-pref="vs" data-v="ai">Computer</button><button data-pref="vs" data-v="pass">Pass and play</button></div></div>
+ <div class="opt"><b>Play as (against the computer)</b><div class="row"><button data-pref="me" data-v="0">Ebb, moves first</button><button data-pref="me" data-v="1">Flow</button><button data-pref="me" data-v="r">Random</button></div></div>
+ <div class="opt"><b>Rules</b><div class="row"><button data-pref="mode" data-v="normal">Normal: unite in Daimùtèzun</button><button data-pref="mode" data-v="easy">Easy: hunt and unite anywhere</button><button data-pref="mode" data-v="hard">Hard: tighter void, no second chances</button></div></div>
+ <div class="opt"><b>Khósúmün in Easy (always in for Normal and Hard)</b><div class="row"><button data-pref="khos" data-v="false">Off</button><button data-pref="khos" data-v="true">On</button></div></div>
+ <div class="opt"><b>Board</b><div class="row"><button data-pref="skin" data-v="stone">Carved stone</button><button data-pref="skin" data-v="cloth">Painted cloth</button><button data-pref="skin" data-v="beads">Wood and beads</button><button data-pref="skin" data-v="cowrie">Wood and cowries</button></div></div>
+ <div class="opt"><b>Computer strength</b><div class="row"><button data-pref="level" data-v="easy">Easy</button><button data-pref="level" data-v="normal">Normal</button><button data-pref="level" data-v="hard">Hard</button></div></div>
+ <div class="opt"><b>Tips (Easy rules, against the computer)</b><div class="row"><button data-pref="tips" data-v="true">On</button><button data-pref="tips" data-v="false">Off</button></div></div>
+ <div class="opt"><b>Language</b><div class="row"><button data-pref="lang" data-v="both">Nọk with English</button><button data-pref="lang" data-v="nok">Nọk</button><button data-pref="lang" data-v="en">English</button></div></div>
+ <div class="opt"><b>Sound</b><div class="row"><button data-pref="sound" data-v="true">On</button><button data-pref="sound" data-v="false">Off</button></div></div>
+ <button id="startBtn">Begin a Rïkhajai</button> <button id="tutBtn">Learn to play (6 short lessons)</button> <button id="savesBtn">Saved games and replays</button>
+ <div class="row" style="margin-top:10px"><button id="rulesBtn2">How to play</button><button id="closeMenu">Back to the game</button></div><a class="almL" href="earth-irukhrikha.html" hidden>Back to the almanac</a>
+</div></div>
+<div class="ovl" id="end" hidden><div class="card"><h2 id="endT"></h2><p id="endP"></p><div id="stats"></div><div class="row" style="margin-top:12px"><button id="again">Play again</button><button id="endMenu">Main menu</button><button id="endLook">Look at the board</button></div><a class="almL" href="earth-irukhrikha.html" hidden>Back to the almanac</a></div></div>
+<div class="ovl" id="saves" hidden><div class="card"><h2>Saved games</h2><p class="small">The last 30 games are kept in this browser. Copy a transcript to share a game; paste one below to watch it.</p>
+ <div id="saveList"></div>
+ <textarea id="pasteBox" rows="4" style="width:100%;margin-top:12px;background:#0006;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:14px/1.4 monospace" placeholder="Paste a transcript here"></textarea>
+ <p class="small" id="pasteMsg" style="color:var(--cap)"></p>
+ <div class="row"><button id="loadPaste">Replay pasted transcript</button><button id="savesBack">Back</button></div></div></div>
+<div class="ovl" id="pause" hidden><div class="card"><h2>Paused</h2><p class="small" id="pauseInfo"></p>
+ <div class="col"><button id="resume">Resume</button><button id="pRestart">Restart this game</button><button id="pSave">Save and quit</button><button id="pFs">Full screen</button><button id="pSound"></button><button id="pRules">How to play</button><button id="pMenu">Main menu</button></div><a class="almL" href="earth-irukhrikha.html" hidden>Back to the almanac</a></div></div>
+<div class="ovl" id="rules" hidden><div class="card rules">
+ <h2>How to play</h2>
+ <p>Two players each guide one half of Time: <b>Ebb</b> ('Írubámün) and <b>Flow</b> ('Írábúkhmün). Walk your twin through all 12 signs, enter the void sign Daimùtèzun, and unite the halves into Khùm.</p>
+ <p><b>Watch a rule in action:</b></p><div class="row" id="watchRow"></div>
+ <h3>Your pieces</h3>
+ <ul><li><b>Twin</b> (half moon). Walks its own S-shaped path, three cells in each house, like senet: Ebb from house 1 to 12, Flow from 12 to 1, then into Daimùtèzun. It only moves forward, either the full throw or half of it rounded up (a 5 lets you move 5 or 3). Once awakened it keeps walking: out of Daimùtèzun, round its path again, and back in. It captures any enemy stone or Násítámün it lands on, except in Veilborn. If Násítámün captures it, it returns to its start, or the next free cell along its path if the start is taken.</li>
+ <li><b>Násítámün</b> (star). Free range: moves in any direction, up to the throw. Must move at least every 3 of your turns. The only piece that can capture a twin. Your pieces touching her are protected. If captured she is gone.</li>
+ <li><b>7 spirit stones</b>. Start in your ancestral tray. Enter on your start house or Ghostroot (house 7) with a whole throw. Move forward only (round the dial in your twin's direction, or across the rings of a house), the full throw or half of it.</li>
+ <li><b>Khósúmün</b>. <i>Normal:</i> he must join. On your turn right after your twin awakens you may spend the throw to summon him onto Eclipseguard (house 9); if you don't, you must summon him the next time your awakened twin stands in Eclipseguard. <i>Easy (optional):</i> once your twin has awakened, while it stands in Eclipseguard you may spend a throw to summon him, or never. He moves up to the throw, cannot capture, and freezes enemy pieces touching him. If captured he is gone and the captor throws again.</li></ul>
+ <h3>A turn</h3>
+ <p>Throw the four sticks: 1 to 4 light faces move that many; all dark moves 5 and you throw again. Twins and stones move the full throw or half of it; Násítámün and Khósúmün move up to the throw. Then move one piece, enter one from your tray, or summon. Land on an enemy to capture it. Two of your pieces side by side on a ring protect each other. Three in a row on a ring block enemy stones.</p>
+ <h3>Keep moving</h3>
+ <p>Your twin and Khósúmün may stand still for at most 2 of your turns, Násítámün for 3; then they must move if they can. Any piece may reposition inside one house only once; its next move must leave that house.</p>
+ <h3>Winning</h3>
+ <p>Your twin <b>awakens</b> when it first enters Daimùtèzun. When the <b>second</b> twin awakens, it gets the <b>Rïkha surge</b> (throw again at once), and the <b>vigil</b> begins: 20 turns in Normal, 13 in Easy. In Normal, once both twins are awake, they can merge anywhere during the vigil. A twin that lands exactly on the other twin makes the <b>merge</b> and wins at once: in Normal only in Daimùtèzun, where the void counts as one cell: a twin entering it while the other twin is inside makes the merge. In Easy a twin can merge anywhere, but only once both twins are awake. If the vigil runs out first, the twin in the <b>highest house</b> wins. Daimùtèzun is the highest house; otherwise the twin further along its own path is higher. If they are level, the vigil starts again.</p>
+ <p><b>Start houses:</b> a piece gets no bonus from its own start house (Pathkeeper for Ebb, Heartforged for Flow) until it has left and come back.</p>
+ <h3>Hard rules</h3>
+ <p>Hard plays like Normal, with three changes. The void counts as one place: an awakened twin cannot shuffle between Daimùtèzun's cells, so it must walk out after 2 turns. Khósúmün can only be summoned on your turn right after awakening; skip it and he is lost for the game. Násítámün only protects pieces on her own ring.</p>
+ <h3>The 13 signs</h3>
+ <div class="scroll"><table><tbody id="signTable"></tbody></table></div>
+ <button id="closeRules" style="margin-top:14px">Back</button>
+</div></div>
+<script>
+const IK=(()=>{
+// ---- 'Írukhrïkha rules engine (v0.3) ----
+// Board: 13 signs ("houses") x 3 rings. Sign 13 is Daimùtèzun, the void (only twins enter).
+const NS=13, NR=3, VOID=13;
+const cid=(s,r)=>(s-1)*NR+r, sOf=c=>Math.floor(c/NR)+1, rOf=c=>c%NR;
+const nextS=s=>s===13?1:s+1, prevS=s=>s===1?13:s-1;
+function loopDist(a,b){const d=Math.abs(a-b);return Math.min(d,13-d);}
+const START=[1,12];
+// Each twin walks a fixed S-path (like senet): 3 cells per sign through its 12 signs, then into the void.
+const HOME=36;
+const PATH=[0,1].map(o=>{const out=[];for(let i=0;i<12;i++){const s=o===0?i+1:12-i;const rs=i%2===0?[0,1,2]:[2,1,0];for(const r of rs)out.push((s-1)*3+r);}return out;});
+const VOIDC=[0,1,2].map(r=>cid(VOID,r));
+function pathIndex(o,c){return sOf(c)===VOID?HOME:PATH[o].indexOf(c);}
+function neighbors(c){const s=sOf(c),r=rOf(c),out=[];
+  if(r>0)out.push(cid(s,r-1)); if(r<NR-1)out.push(cid(s,r+1));
+  out.push(cid(nextS(s),r)); out.push(cid(prevS(s),r)); return out;}
+// twin graph: neighbours along its own path, plus the void's 3 cells joined to the last path cell
+function twinNbrs(o,c){const out=[];
+  if(sOf(c)===VOID){ const r=rOf(c); if(r>0)out.push(cid(VOID,r-1)); if(r<2)out.push(cid(VOID,r+1)); if(r===rOf(PATH[o][HOME-1]))out.push(PATH[o][HOME-1]); return out; }
+  const i=PATH[o].indexOf(c); if(i>0)out.push(PATH[o][i-1]); if(i<HOME-1)out.push(PATH[o][i+1]); else out.push(cid(VOID,rOf(c)));
+  return out;}
+const MODES=['easy','normal','hard'];
+function newGame(opts){
+  opts=Object.assign({mode:'normal',khos:true},opts||{});
+  if(opts.mode!=='easy'){ opts.khos=true; if(opts.vigilAny==null) opts.vigilAny=true; if(opts.vigilLen==null) opts.vigilLen=20; }
+  if(opts.startDelay==null) opts.startDelay=true;
+  const st={opts,turn:0,pieces:[],hand:[7,7],twinWait:[false,false],foresight:[false,false],
+    khosUsed:[false,false],khosOffer:[null,null],khosOwed:[false,false],winner:null,draw:false,vigil:null,my:[0,0],used:[[],[]],log:[]};
+  for(const o of [0,1]){const s=START[o];
+    st.pieces.push({id:st.pieces.length,o,t:'twin',c:PATH[o][0],awake:false,laps:0,seen:[],moved:0,prev:null,repo:false,alive:true});
+    st.pieces.push({id:st.pieces.length,o,t:'nas',c:cid(s,1),moved:0,prev:null,repo:false,alive:true});
+  }
+  return st;
+}
+function clone(st){return JSON.parse(JSON.stringify(st));}
+function occ(st){const m=new Array(NS*NR).fill(null);for(const p of st.pieces)if(p.alive&&p.c!=null)m[p.c]=p;return m;}
+function twinOf(st,o){return st.pieces.find(p=>p.o===o&&p.t==='twin');}
+function nasOf(st,o){return st.pieces.find(p=>p.o===o&&p.t==='nas'&&p.alive&&p.c!=null);}
+function khosOf(st,o){return st.pieces.find(p=>p.o===o&&p.t==='khos'&&p.alive&&p.c!=null);}
+function protectedAt(st,m,c,o,self){
+  const s=sOf(c),r=rOf(c);
+  if(s===8) return true; if(s===6) return false;
+  for(const s2 of [nextS(s),prevS(s)]){const q=m[cid(s2,r)]; if(q&&q.o===o&&q!==self) return true;}
+  const n=nasOf(st,o);
+  if(n&&n!==self){ if(neighbors(n.c).includes(c)&&(st.opts.mode!=='hard'||rOf(n.c)===r)) return true; // Hard: she shields only her own ring
+    if(sOf(n.c)===11&&s===11) return true; }
+  return false;
+}
+function blockedCells(st,m,o){ // three of the opponent's pieces in a row on a ring block your stones and Násítámün
+  const e=1-o,set=new Set();
+  for(let r=0;r<NR;r++)for(let s=1;s<=10;s++){const a=cid(s,r),b=cid(s+1,r),c=cid(s+2,r);
+    if([a,b,c].every(x=>m[x]&&m[x].o===e)){set.add(a);set.add(b);set.add(c);}}
+  return set;
+}
+function frozen(st,m,p){const k=khosOf(st,1-p.o); if(!k) return false; return neighbors(p.c).includes(k.c);}
+// house rank for the vigil: void = 13, otherwise the sign's place along the twin's own path; cell index breaks ties
+function houseRank(st,o){const tw=twinOf(st,o); if(tw.c==null) return -1; if(sOf(tw.c)===VOID) return 1000; return pathIndex(o,tw.c);}
+function landOK(st,m,p,c){const q=m[c];const o=p.o;
+  if(q&&q.o===o) return false;
+  if(c===p.prev&&p.t==='twin'&&st.opts.mode!=='easy') return false; // never straight back to the cell it just left
+  if(q){
+    if(p.t==='khos') return false;
+    if(q.t==='twin'){
+      if(p.t==='twin'){ // the merge
+        if(st.opts.mode==='easy'){ return q.awake&&(p.awake||sOf(c)===VOID); } // Easy: merge anywhere, but only once both twins are awake
+        return sOf(c)===VOID||(st.opts.vigilAny&&st.vigil&&p.awake); }
+      if(p.t!=='nas') return false;
+      return !protectedAt(st,m,c,q.o,q);
+    }
+    if(p.t==='twin') return sOf(c)!==8; // a twin ignores mortal protection, except the Veil
+    return !protectedAt(st,m,c,q.o,q);
+  }
+  return true;}
+function stepOK(st,m,p,a,b,rem){ // can piece p step from a to b (b is not the final cell when rem>0)?
+  const q=m[b];
+  if(p.t==='twin'&&rem>0&&sOf(b)===9&&q&&q.o!==p.o&&q.t!=='twin') return false; // Eclipseguard stops twins passing
+  return true;}
+// v0.6: twins and spirit stones move FORWARD only, either the full throw or half of it (rounded up).
+// Násítámün and Khósúmün keep free range (any direction, up to the throw).
+const halfOf=n=>Math.ceil(n/2);
+function fwdSkip(o,s){let t=o===0?nextS(s):prevS(s); if(t===VOID) t=o===0?nextS(t):prevS(t); return t;}
+// forward steps for a twin on its endless S-path: ... -> last path cell -> void -> (awake only) start of the path again
+function twinFwd(st,p,c){const o=p.o;
+  if(sOf(c)===VOID){const out=[];const r=rOf(c); if(r>0)out.push(cid(VOID,r-1)); if(r<2)out.push(cid(VOID,r+1)); if(p.awake)out.push(PATH[o][0]); return out;}
+  const i=PATH[o].indexOf(c); return [i<HOME-1?PATH[o][i+1]:cid(VOID,rOf(c))];}
+function stoneFwd(o,c){const s=sOf(c),r=rOf(c),out=[];if(r>0)out.push(cid(s,r-1));if(r<NR-1)out.push(cid(s,r+1));out.push(cid(fwdSkip(o,s),r));return out;}
+function pieceMoves(st,p,n,m){
+  m=m||occ(st); if(!p.alive||p.c==null) return [];
+  if(frozen(st,m,p)) return [];
+  const o=p.o, isTwin=p.t==='twin', easy=st.opts.mode==='easy';
+  const blk=isTwin?new Set():blockedCells(st,m,o);
+  const free=(p.t==='nas'||p.t==='khos');
+  const res=new Map();
+  const startS=sOf(p.c);
+  const consider=c=>{ if(c===p.c) return;
+    if(isTwin&&st.opts.mode==='hard'&&sOf(p.c)===VOID&&sOf(c)===VOID) return; // Hard: the void is one place, no shuffling inside it
+    if(p.repo&&sOf(c)===startS) return; // repositioned last time: must now leave this house
+    if(landOK(st,m,p,c)) res.set(c,{kind:'move',pid:p.id,to:c}); };
+  const vis=new Set([p.c]);
+  const nb=c=> free?neighbors(c):isTwin?twinFwd(st,p,c):stoneFwd(o,c);
+  const dfs=(c,rem,upTo,full)=>{
+    if(upTo&&rem<full) consider(c);
+    if(rem===0){ if(!upTo) consider(c); return; }
+    for(const b of nb(c)){
+      if(vis.has(b)||blk.has(b)) continue;
+      if(!isTwin&&sOf(b)===VOID) continue;
+      const cost=(sOf(c)===1&&sOf(b)===1&&!(st.opts.startDelay&&START[p.o]===1&&!p.left))?0:1;
+      if(cost===0&&rem===0) continue;
+      if(!stepOK(st,m,p,c,b,rem-cost)) continue;
+      vis.add(b);
+      if(isTwin&&sOf(b)===10&&sOf(c)!==10) consider(b); // Stoneweaver: a twin entering must stop
+      else dfs(b,rem-cost,upTo,full);
+      vis.delete(b);
+    }
+  };
+  if(free) dfs(p.c,n,true,n);
+  else for(const d of new Set([n,halfOf(n)])) dfs(p.c,d,false,d);
+  // Normal: the void is one cell for the merge. Entering it while the other twin is inside makes the merge.
+  if(isTwin&&!easy){const et=twinOf(st,1-o);
+    if(et.c!=null&&sOf(et.c)===VOID&&sOf(p.c)!==VOID){
+      for(const [c,a] of [...res.entries()]) if(sOf(c)===VOID){res.delete(c);res.set(et.c,{kind:'move',pid:p.id,to:et.c});}
+    }}
+  return [...res.values()];
+}
+function reachVoid(st,m,p,n){ // can this twin reach the void with throw n (ignoring occupancy of void cells)?
+  const o=p.o; const i=pathIndex(o,p.c);
+  if(!p.awake){ let k=i,rem=n,c=p.c; while(rem>0&&k<HOME){const nc=k+1<HOME?PATH[o][k+1]:cid(VOID,rOf(c));const cost=(sOf(c)===1&&sOf(nc)===1)?0:1;const q=m[nc];k++;c=nc;rem-=cost;if(rem>0&&sOf(nc)===9&&q&&q.o!==o&&q.t!=='twin')return false;if(sOf(nc)===10&&rem>0)return false;}
+    return k>=HOME; }
+  return HOME-i<=n; }
+function entryActions(st,o){
+  const m=occ(st),blk=blockedCells(st,m,o),acts=[];
+  const empty=s=>[0,1,2].map(r=>cid(s,r)).filter(c=>!m[c]&&!blk.has(c));
+  if(st.twinWait[o]){const c0=PATH[o][0]; if(!m[c0]) acts.push({kind:'twinEnter',o,to:c0});}
+  if(st.hand[o]>0){ const cs=new Set([...empty(START[o]),...empty(7)]); for(const c of cs) acts.push({kind:'enter',o,to:c}); }
+  const tw=twinOf(st,o);
+  // Khósúmün: Normal/Hard offer him right after awakening (spend the throw); otherwise when the awakened twin stands in Eclipseguard
+  const offer=st.khosOffer[o]!=null;
+  if(st.opts.khos&&!st.khosUsed[o]&&tw.c!=null&&tw.awake&&(offer||(st.opts.mode!=='hard'&&sOf(tw.c)===9))) for(const c of [0,1,2].map(r=>cid(9,r)).filter(c=>!m[c])) acts.push({kind:'khosEnter',o,to:c});
+  return acts;
+}
+// pieces that have stood still for 2 of their owner's turns must move now (if they can)
+function overdue(st,p){if(!p.alive||p.c==null) return false; if(p.t==='twin'||p.t==='khos') return st.my[p.o]-p.moved>2; if(p.t==='nas') return st.my[p.o]-p.moved>3; return false;}
+function legalActions(st,n){
+  const o=st.turn,m=occ(st);let acts=[];
+  for(const p of st.pieces) if(p.o===o&&p.alive&&p.c!=null) acts=acts.concat(pieceMoves(st,p,n,m));
+  const due=st.pieces.filter(p=>p.o===o&&overdue(st,p)).map(p=>p.id);
+  const ent=entryActions(st,o);
+  // Normal/Hard: if the summon was skipped at awakening, it is forced the next time the awakened twin stands in Eclipseguard
+  // a twin waiting in the tray may not hide there: after 2 of your turns it must come back as soon as its start is free
+  {const tw=twinOf(st,o);if(st.twinWait[o]&&st.my[o]-tw.moved>2){const k=ent.filter(a=>a.kind==='twinEnter');if(k.length) return k;}}
+  if(st.khosOwed[o]){const tw=twinOf(st,o);const k=ent.filter(a=>a.kind==='khosEnter');if(k.length&&tw.c!=null&&sOf(tw.c)===9) return k;}
+  if(due.length){const forced=acts.filter(a=>due.includes(a.pid)); if(forced.length) return forced;}
+  return acts.concat(ent);
+}
+function startTurn(st){
+  const o=st.turn; st.my[o]++;
+  const ev=[];
+  if(st.khosOffer[o]!=null&&st.my[o]>st.khosOffer[o]+1){st.khosOffer[o]=null;if(!st.khosUsed[o]&&st.opts.mode==='hard'){st.khosUsed[o]=true;ev.push('Khósúmün was not summoned at awakening: in Hard he is lost for this game');}else if(!st.khosUsed[o]){st.khosOwed[o]=true;ev.push('Khósúmün was not summoned at awakening: he must be summoned the next time your twin stands in Eclipseguard');}}
+  if(st.vigil&&st.winner==null&&o!==st.vigil.o){ st.vigil.left--;
+    if(st.vigil.left<=0){ const a=houseRank(st,0),b=houseRank(st,1);
+      if(a===b){ st.vigil.left=(st.opts.vigilLen||13); ev.push('the vigil ends level: it begins again'); }
+      else { st.winner=a>b?0:1; st.winBy='house'; ev.push('the vigil ends: the twin in the highest house wins'); } }
+    else ev.push(`vigil: ${st.vigil.left} turns left`); }
+  for(const p of st.pieces) if(p.o===o&&overdue(st,p)) ev.push(`${p.t==='twin'?'the twin':'Khósúmün'} has stood still 2 turns and must move`);
+  return ev.length?ev.join('; '):null;}
+function throwSticks(rng){rng=rng||Math.random;const f=[0,1,2,3].map(()=>rng()<0.5?1:0);const k=f.reduce((a,b)=>a+b,0);return {faces:f,n:k===0?5:k,again:k===0};}
+function sendTwinHome(st,tw){
+  const m=occ(st); tw.left=false; tw.awake=false; tw.laps=0; tw.seen=[]; tw.c=null; tw.prev=null; tw.repo=false; tw.moved=st.my[tw.o];
+  const c0=PATH[tw.o].find(c=>!m[c]); tw.c=c0;
+}
+function capture(st,q,ev){
+  if(q.t==='stone'){q.alive=false;q.c=null;st.hand[q.o]++;ev.push(`captured a spirit stone`);}
+  else if(q.t==='nas'){q.alive=false;q.c=null;ev.push(`captured Násítámün`);}
+  else if(q.t==='khos'){q.alive=false;q.c=null;ev.push(`captured Khósúmün (throw again)`);st._again=true;}
+  else if(q.t==='twin'){sendTwinHome(st,q);ev.push(`sent the enemy twin back to its start`);}
+}
+function fwdSign(o,s){return o===0?nextS(s):prevS(s);}
+function apply(st,a){
+  const o=st.turn,ev=[];st._again=false;let captured=false;
+  if(a.kind==='enter'){st.hand[o]--;st.pieces.push({id:st.pieces.length,o,t:'stone',c:a.to,moved:st.my[o],prev:null,repo:false,alive:true,left:sOf(a.to)!==START[o]});ev.push(`entered a spirit stone on sign ${sOf(a.to)}`);}
+  else if(a.kind==='twinEnter'){const tw=twinOf(st,o);tw.c=a.to;st.twinWait[o]=false;tw.moved=st.my[o];ev.push('brought the twin back onto its start');}
+  else if(a.kind==='khosEnter'){st.khosUsed[o]=true;st.khosOffer[o]=null;st.khosOwed[o]=false;st.pieces.push({id:st.pieces.length,o,t:'khos',c:a.to,moved:st.my[o],prev:null,repo:false,alive:true});ev.push('sacrificed the throw to summon Khósúmün at Eclipseguard');}
+  else if(a.kind==='move'){
+    const p=st.pieces[a.pid],m=occ(st),q=m[a.to],from=p.c;
+    if(q&&q.o!==o){
+      if(p.t==='twin'&&q.t==='twin'){p.prev=from;p.c=a.to;q.c=null;st.winner=o;st.winBy='merge';ev.push('MERGE: the twins unite into Khùm');return {events:ev,again:false};}
+      capture(st,q,ev);captured=true;
+    }
+    if(sOf(from)!==START[o]) p.left=true;
+    const fx=k=>{if(!st.opts.oncePerLap) return true; if(st.used[o].includes(k)) return false; st.used[o].push(k); return true;};
+    p.prev=from; p.c=a.to; p.moved=st.my[o]; p.repo=(sOf(from)===sOf(a.to));
+    const s=sOf(p.c);
+    if(s===2&&fx(2)){const m2=occ(st);for(const b of neighbors(p.c)){const e=m2[b];if(e&&e.o!==o&&e.t==='stone'&&!protectedAt(st,m2,b,e.o,e)){capture(st,e,ev);ev.push('(Fireshed flare)');captured=true;break;}}}
+    if(s===3&&fx(3)){const m2=occ(st);
+      if(p.t==='twin'){ {const i=pathIndex(o,p.c)+3;if(i<HOME){const b2=PATH[o][i];if(!m2[b2]){p.c=b2;p.repo=false;ev.push('the Rootbearer current carries the twin one sign on');}}} }
+      else {const b=cid(fwdSign(o,s),rOf(p.c));const blk=blockedCells(st,m2,o);if(!m2[b]&&!blk.has(b)&&sOf(b)!==VOID){p.c=b;p.repo=false;ev.push('the Rootbearer current carries it one sign on');}}}
+    if(s===4&&fx(4)){st.foresight[o]=true;ev.push('Stormscribe: next turn, throw twice and choose');}
+    if(s===5&&st.hand[o]>0&&fx(5)){const m2=occ(st);const free=[0,1,2].map(r=>cid(5,r)).find(c=>!m2[c]);if(free!=null){st.hand[o]--;st.pieces.push({id:st.pieces.length,o,t:'stone',c:free,moved:st.my[o],prev:null,repo:false,alive:true});ev.push('Skyshaper builds: a stone enters on sign 5');}}
+    if(s===12&&captured&&!(st.opts.startDelay&&START[o]===12&&!p.left)&&fx(12)){st._again=true;ev.push('Heartforged: throw again');}
+    if(p.t==='twin'&&sOf(p.c)===VOID&&sOf(from)!==VOID) st.used[o]=[]; // a new lap: sign bonuses refresh
+    if(p.t==='twin'&&sOf(p.c)===VOID&&!p.awake){p.awake=true;p.laps=1;p.seen=[];ev.push('the twin AWAKENS');
+      if(st.opts.mode!=='easy'&&st.opts.khos&&!st.khosUsed[o]){st.khosOffer[o]=st.my[o];ev.push('Khósúmün may be summoned now by spending your next throw');}}
+    else if(p.t==='twin'&&p.awake&&p.laps===1){
+      const sn=new Set(p.seen);for(const x of (a.via||[])) if(x!==VOID) sn.add(x); if(sOf(p.c)!==VOID) sn.add(sOf(p.c)); p.seen=[...sn].sort((x,y)=>x-y);
+      if(sOf(p.c)===VOID&&sOf(from)!==VOID&&p.seen.length>=12){p.laps=2;ev.push('the twin completes its SECOND LAP');}}
+    if(p.t==='twin'&&p.awake&&ev.some(e=>e.startsWith('the twin AWAKENS'))&&twinOf(st,1-o).awake){
+      if(!st.opts.noSurge){st._again=true; ev.push('Rïkha surge: the second twin to awaken throws again');}
+      if(!st.vigil&&st.winner==null){st.vigil={o,left:(st.opts.vigilLen||13)};ev.push(`both twins are awake: the vigil begins, ${st.opts.vigilLen||13} turns, then the highest house wins`);}}
+  }
+  return {events:ev,again:st._again};
+}
+return {startTurn,PATH,HOME,VOIDC,pathIndex,houseRank,overdue,NS,NR,VOID,cid,sOf,rOf,neighbors,twinNbrs,newGame,clone,occ,legalActions,pieceMoves,entryActions,throwSticks,apply,protectedAt,twinOf,nasOf,khosOf,START,blockedCells,fwdSign,loopDist,MODES};
+
+})();
+const IKAI=(()=>{
+// ---- computer opponent (v0.3) ----
+const PTH=[0,4/16,6/16,4/16,1/16,1/16];
+function gdist(L,a,b){const seen=new Map([[a,0]]),q=[a];while(q.length){const c=q.shift();if(c===b)return seen.get(c);for(const n of L.neighbors(c))if(!seen.has(n)){seen.set(n,seen.get(c)+1);q.push(n);}}return 99;}
+function aiEval(L,st,o){
+  if(st.winner!=null) return st.winner===o?1e6:-1e6;
+  let v=0; const easy=st.opts.mode==='easy';
+  for(const side of [o,1-o]){const sg=side===o?1:-1;
+    const tw=L.twinOf(st,side);
+    const idx=tw.c==null?-5:L.pathIndex(side,tw.c);
+    v+=sg*(tw.awake?(144+25+idx*1.5+(idx>=L.HOME?15:0)):idx*4);
+    if(st.vigil){const urg=1+(13-st.vigil.left)/3; v+=sg*(idx>=L.HOME?40:idx*0.5)*urg;}
+    if(L.nasOf(st,side)) v+=sg*25;
+    if(L.khosOf(st,side)) v+=sg*14;
+    v+=sg*(st.pieces.filter(p=>p.o===side&&p.t==='stone'&&p.alive).length*3+st.hand[side]*1.2);
+    // easy hunt: an awakened twin wants to be near the other twin
+    const et=L.twinOf(st,1-side);
+    if(easy&&tw.awake&&tw.c!=null&&et.c!=null){v+=sg*(30-gdist(L,tw.c,et.c)*4);}
+    // normal/hard: both twins near the void make the merge possible
+  }
+  const e=1-o, m=L.occ(st);
+  const value=p=>p.t==='twin'?Math.max(10,(p.c==null?0:L.pathIndex(p.o,p.c))*2.5):p.t==='nas'?25:p.t==='khos'?14:3;
+  const save=st.turn;
+  let risk=0,att=0,mob=0;
+  st.turn=e;
+  for(let n=1;n<=5;n++){let best=0;
+    for(const p of st.pieces) if(p.o===e&&p.alive&&p.c!=null) for(const a of L.pieceMoves(st,p,n,m)){const q=m[a.to];
+      if(q&&q.o===o) best=Math.max(best,(p.t==='twin'&&q.t==='twin')?5e4:value(q));}
+    risk+=PTH[n]*best;}
+  st.turn=o; const tw=L.twinOf(st,o);
+  for(let n=1;n<=5;n++){let best=0;
+    if(tw.c!=null&&!tw.awake){let bp=-99;for(const a of L.pieceMoves(st,tw,n,m)) bp=Math.max(bp,L.pathIndex(o,a.to)-L.pathIndex(o,tw.c)); mob+=PTH[n]*Math.max(0,bp);}
+
+    for(const p of st.pieces) if(p.o===o&&p.alive&&p.c!=null) for(const a of L.pieceMoves(st,p,n,m)){const q=m[a.to];
+      if(q&&q.o===e) best=Math.max(best,(p.t==='twin'&&q.t==='twin')?5e4:value(q));}
+    att+=PTH[n]*best;}
+  st.turn=save;
+  v-=risk*0.9; v+=mob*3+att*0.25;
+  return v;
+}
+function aiChoose(L,st,n,level){
+  const acts=L.legalActions(st,n); if(!acts.length) return null;
+  let best=null,bv=-Infinity;
+  for(const a of acts){const s2=L.clone(st);const r=L.apply(s2,a);let v=aiEval(L,s2,st.turn);
+    if(r.again&&s2.winner==null) v+=8;
+    v+=level==='easy'?Math.random()*40:Math.random()*0.5;
+    if(v>bv){bv=v;best=a;}}
+  return best;
+}
+// Hard: look one throw ahead. For the best few moves, assume the opponent then throws (all 5 results, weighted) and replies with its best move.
+function aiChooseHard(L,st,n){
+  const acts=L.legalActions(st,n); if(!acts.length) return null;
+  const o=st.turn;
+  const scored=acts.map(a=>{const s2=L.clone(st);const r=L.apply(s2,a);return {a,s2,r,v:aiEval(L,s2,o)+(r.again&&s2.winner==null?8:0)};}).sort((x,y)=>y.v-x.v);
+  let best=null,bv=-Infinity;
+  for(const c of scored.slice(0,5)){
+    let v;
+    if(c.s2.winner!=null) v=c.v;
+    else if(c.r.again) v=c.v; // we throw again: keep the 1-ply value
+    else{ const s3=L.clone(c.s2); s3.turn=1-o; L.startTurn(s3);
+      if(s3.winner!=null) v=s3.winner===o?1e6:-1e6;
+      else{ v=0; for(let k=1;k<=5;k++){ const ra=L.legalActions(s3,k); let worst=aiEval(L,s3,o);
+          if(ra.length){ worst=Infinity; for(const b of ra){const s4=L.clone(s3);L.apply(s4,b);const e=aiEval(L,s4,o);if(e<worst)worst=e;} }
+          v+=PTH[k]*worst; } } }
+    if(v>bv){bv=v;best=c.a;}
+  }
+  return best;
+}
+return {aiChoose,aiEval,aiChooseHard};
+
+})();
+</script>
+<script>
+{
+const L=IK, A=IKAI;
+const $=id=>document.getElementById(id);
+const SIGNS=[null,
+ {n:'Wákíkèpèn',e:'Pathkeeper',a:'Dog',g:"'Anpésùmün, Opener of Ways",fx:'Changing rings here costs no step. Ebb starts here.'},
+ {n:"'Ikhukikòbí",e:'Fireshed',a:'Leopard',g:"'Èn'zíngámün, Flame Queen",fx:'End here: also capture one unprotected enemy stone touching you.'},
+ {n:'Nògbàtízójàn',e:'Rootbearer',a:'Gorilla',g:'Yémòmün, Ocean Mother',fx:'End here: the current carries you one sign further on.'},
+ {n:'Hírètámín',e:'Stormscribe',a:'Lizard',g:'Thómítámün, wisdom and prophecy',fx:'End here: next turn throw twice and keep the one you like.'},
+ {n:'Mèmògùkín',e:'Skyshaper',a:'Chimpanzee',g:'Čibíkunámün, builder',fx:'End here: also enter one stone from your tray onto this sign.'},
+ {n:'Rádíkaní',e:'Solheart',a:'Lion',g:'Lòbárạmün, Sun King',fx:'Nothing hides in sunlight: no protection here.'},
+ {n:'Zhíwanògbàtí',e:'Ghostroot',a:'Elephant',g:'Mbòngómün, ancestor of mortals',fx:'A second door: stones may enter here.'},
+ {n:'Nèbémí',e:'Veilborn',a:'Owl',g:'Nèbémün, Veil of Souls',fx:'Pieces here cannot be captured.'},
+ {n:'Kwoirádíkhùtạra',e:'Eclipseguard',a:'Wolf',g:'Khósúmün, moon god',fx:'A piece here stops enemy twins passing through. Khósúmün is summoned here (Normal: right after awakening, or forced the next time your awakened twin stands here; Easy: optional, while your awakened twin stands here).'},
+ {n:'Móhónikómbụn',e:'Stoneweaver',a:'Hippopotamus',g:'Wòtómün, Earth Mother',fx:'The earth holds: a twin entering this sign must stop.'},
+ {n:'Nímusákhéyí',e:'Nightglow',a:'Gazelle',g:'Násítámün',fx:'Your Násítámün here shelters all your pieces in this sign.'},
+ {n:"Kaníshạng'shạng",e:'Heartforged',a:'Hyena',g:"'Èn'zíngámün",fx:'A capture made here earns another throw. Flow starts here.'},
+ {n:'Daimùtèzun',e:'The Dreamwalker',a:'none, the void',g:"'Írubámün and 'Írábúkhmün",fx:'The void. Only twins enter. Awakening and the merge happen here.'}];
+const SIDE=[{n:'Ebb',nok:"'Írubámün"},{n:'Flow',nok:"'Írábúkhmün"}];
+const SKINS={stone:{label:'Carved stone dial',shape:'dial'},cloth:{label:'Painted cloth dial',shape:'dial'},beads:{label:'Wood and glass beads',shape:'man'},cowrie:{label:'Wood and cowries',shape:'man'}};
+let pref={skin:'stone',mode:'normal',khos:true,vs:'ai',me:0,sound:true,level:'normal',tips:true,lang:'both'};
+try{Object.assign(pref,JSON.parse(localStorage.getItem('ikPref')||'{}'));}catch(e){}
+if(!['easy','normal'].includes(pref.mode)) pref.mode='normal';
+const savePref=()=>{try{localStorage.setItem('ikPref',JSON.stringify(pref));}catch(e){}};
+let G=null; // {st, phase, th, th2, acts, sel, entryKind, log[], aiSide}
+// ---------- geometry ----------
+const DIAL={cx:700,cy:500,rings:[[402,470],[334,400],[266,332]],hub:250};
+function dialAng(s){const j=s===13?0:s;return -Math.PI/2+j*2*Math.PI/13;}
+const ARC=2*Math.PI/13;
+function cellXY(c){const s=L.sOf(c),r=L.rOf(c);
+  if(SKINS[pref.skin].shape==='dial'){
+    const [a,b]=DIAL.rings[r],R=(a+b)/2,t=dialAng(s);return {x:DIAL.cx+R*Math.cos(t),y:DIAL.cy+R*Math.sin(t)};}
+  const p=pitXY(s);
+  if(s===13) return {x:p.x,y:p.y+(r-1)*92};
+  const top=s<=6; const off=(r-1)*58*(top?1:-1); return {x:p.x,y:p.y+off};
+}
+function pitXY(s){ if(s===13) return {x:150,y:360};
+  if(s<=6) return {x:300+(s-1)*145,y:235}; return {x:300+(12-s)*145,y:485}; }
+function annular(r0,r1,t0,t1){const p=(r,t)=>`${(DIAL.cx+r*Math.cos(t)).toFixed(1)},${(DIAL.cy+r*Math.sin(t)).toFixed(1)}`;
+  return `M${p(r1,t0)} A${r1},${r1} 0 0 1 ${p(r1,t1)} L${p(r0,t1)} A${r0},${r0} 0 0 0 ${p(r0,t0)} Z`;}
+// ---------- board drawing ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawBoard(){
+  const sk=pref.skin, dial=SKINS[sk].shape==='dial', svg=$('board');
+  svg.setAttribute('viewBox',dial?'-60 -60 1520 1120':'0 30 1400 650');
+  svg.dataset.skin=sk;
+  let h=`<defs>
+   <radialGradient id="gEbb" cx="35%" cy="30%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e9e2d2"/><stop offset="1" stop-color="#a69c86"/></radialGradient>
+   <radialGradient id="gFlow" cx="35%" cy="30%"><stop offset="0" stop-color="#6a5a48"/><stop offset=".55" stop-color="#231c17"/><stop offset="1" stop-color="#0b0807"/></radialGradient>
+   <radialGradient id="bEbb" cx="35%" cy="30%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#bfeee8"/><stop offset="1" stop-color="#3f9c96" stop-opacity=".95"/></radialGradient>
+   <radialGradient id="bFlow" cx="35%" cy="30%"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".4" stop-color="#d9832a"/><stop offset="1" stop-color="#6a2a08" stop-opacity=".95"/></radialGradient>
+   <radialGradient id="khum" cx="45%" cy="40%"><stop offset="0" stop-color="#fff6dc"/><stop offset=".7" stop-color="#d8cdb4"/><stop offset="1" stop-color="#8d8270"/></radialGradient>
+   <pattern id="adire" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#1c2a63"/><circle cx="10" cy="10" r="4" fill="none" stroke="#9fb0e6" stroke-opacity=".35" stroke-width="2"/><path d="M24 24h12M30 18v12" stroke="#9fb0e6" stroke-opacity=".3" stroke-width="2"/></pattern>
+   <pattern id="grain" width="300" height="60" patternUnits="userSpaceOnUse"><rect width="300" height="60" fill="${sk==='cowrie'?'#9b6b3d':'#5b3820'}"/><path d="M0 12 C80 4 160 22 300 10 M0 34 C90 26 200 46 300 30 M0 52 C70 46 180 60 300 50" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/></pattern>
+   <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+  if(dial){
+    const base=sk==='cloth'?'url(#adire)':'#a88a63', cellF=sk==='cloth'?'#25336f':'#8c6f4b', line=sk==='cloth'?'#e7d9a8':'#5a4329', lab=sk==='cloth'?'#f3e8c6':'#f1e4c8';
+    h+=`<circle cx="700" cy="500" r="${sk==='cloth'?480:482}" fill="${base}" stroke="${line}" stroke-width="6"/>`;
+    for(let s=1;s<=13;s++){const t=dialAng(s);
+      for(let r=0;r<3;r++){const [a,b]=DIAL.rings[r];if(s===13)continue;
+        h+=`<path class="cell" data-c="${L.cid(s,r)}" d="${annular(a+3,b-3,t-ARC/2+0.012,t+ARC/2-0.012)}" fill="${cellF}" stroke="${line}" stroke-width="2"/>`;}
+      if(s!==13){const R=490,x=700+R*Math.cos(t),y=500+R*Math.sin(t);const deg=t*180/Math.PI+90;const flip=(deg>90&&deg<270);
+        h+=`<g class="slab" data-s="${s}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(flip?deg+180:deg).toFixed(1)})"><text text-anchor="middle" y="${flip?26:-4}" fill="${lab}" font-size="22">${esc(SIGNS[s].n)}</text><text text-anchor="middle" y="${flip?48:-30}" fill="${lab}" opacity=".7" font-size="16">${s} · ${esc(SIGNS[s].e)}</text></g>`;}
+    }
+    // the void wedge at top + hub
+    const t=dialAng(13);
+    h+=`<path d="${annular(262,472,t-ARC/2+0.012,t+ARC/2-0.012)}" fill="#0d0b16" stroke="#8f86c4" stroke-width="2"/>`;
+    h+=`<circle cx="700" cy="500" r="${DIAL.hub}" fill="#0d0b16" stroke="${line}" stroke-width="4"/>`;
+    h+=`<g opacity=".9"><circle cx="700" cy="560" r="95" fill="url(#khum)"/><path d="M700 465 a95 95 0 0 1 0 190 a55 95 0 0 0 0 -190" fill="#0d0b16" opacity=".35"/><path d="M650 520 l40 30 l-12 22 l38 18" fill="none" stroke="#6d6352" stroke-width="3" opacity=".7"/></g>`;
+    h+=`<text x="700" y="690" text-anchor="middle" fill="#e8dcc0" font-size="24">Khùm</text><text x="700" y="420" text-anchor="middle" fill="#e8dcc0" opacity=".55" font-size="17">${pref.mode==='easy'?'awaken, hunt, unite anywhere':'unite in Daimùtèzun'}</text>`;
+    h+=`<g class="slab" data-s="13"><text x="700" y="-4" text-anchor="middle" fill="${lab}" font-size="24">Daimùtèzun</text><text x="700" y="-30" text-anchor="middle" fill="${lab}" opacity=".7" font-size="16">13 · the void</text></g>`;
+    for(let r=0;r<3;r++){const p=cellXY(L.cid(13,r));h+=`<circle class="cell" data-c="${L.cid(13,r)}" cx="${p.x}" cy="${p.y}" r="31" fill="#1d1830" stroke="#8f86c4" stroke-width="2"/>`;}
+    // ancestral trays
+    h+=tray(0,-50,330,170,340,sk)+tray(1,1280,330,170,340,sk);
+  } else {
+    const cowrie=sk==='cowrie';
+    h+=`<rect x="30" y="80" width="1340" height="560" rx="200" fill="url(#grain)" stroke="#2b1a0e" stroke-width="6"/>`;
+    const pitF=cowrie?'#6e4626':'#3c2314', rim=cowrie?'#c99a62':'#8a5a33', lab='#f3e3c4';
+    for(let s=1;s<=12;s++){const p=pitXY(s);
+      h+=`<ellipse cx="${p.x}" cy="${p.y}" rx="62" ry="98" fill="${pitF}" stroke="${rim}" stroke-width="4"/>`;
+      for(let r=0;r<3;r++){const q=cellXY(L.cid(s,r));h+=`<circle class="cell" data-c="${L.cid(s,r)}" cx="${q.x}" cy="${q.y}" r="27" fill="#00000040" stroke="${rim}" stroke-opacity=".5" stroke-width="2"/>`;}
+      const top=s<=6;h+=`<g class="slab" data-s="${s}"><text x="${p.x}" y="${top?112:628}" text-anchor="middle" fill="${lab}" font-size="17">${esc(SIGNS[s].n)}</text><text x="${p.x}" y="${top?132:650}" text-anchor="middle" fill="${lab}" opacity=".7" font-size="14">${s} · ${esc(SIGNS[s].e)}</text></g>`;}
+    const v=pitXY(13);
+    h+=`<ellipse cx="${v.x}" cy="${v.y}" rx="88" ry="215" fill="#120c14" stroke="${rim}" stroke-width="5"/>`;
+    for(let r=0;r<3;r++){const q=cellXY(L.cid(13,r));h+=`<circle class="cell" data-c="${L.cid(13,r)}" cx="${q.x}" cy="${q.y}" r="32" fill="#2a2140" stroke="#8f86c4" stroke-width="2"/>`;}
+    h+=`<g class="slab" data-s="13"><text x="150" y="62" text-anchor="middle" fill="#e8dcc0" font-size="22">Daimùtèzun</text><text x="150" y="680" text-anchor="middle" fill="#e8dcc0" opacity=".7" font-size="15">13 · the void</text></g>`;
+    h+=tray(0,1160,150,170,190,sk)+tray(1,1160,380,170,190,sk);
+  }
+  h+=`<g id="hl"></g><g id="pcs"></g>`;
+  svg.innerHTML=h;
+  pieceEls={};
+}
+function tray(o,x,y,w,hh,sk){
+  const wood=SKINS[sk].shape==='man';
+  const fill=wood?'#2b190d':(sk==='cloth'?'#16204d':'#3b2e22'), str=o===0?'#e9e2d2':'#d9832a';
+  return `<g class="tray" data-o="${o}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="28" fill="${fill}" stroke="${str}" stroke-width="3"/>
+   <text x="${x+w/2}" y="${y+30}" text-anchor="middle" fill="#efe4cc" font-size="18">${SIDE[o].n} · ${pref.lang==='en'?'ancestors':trayWord()}</text><g class="trayIn" id="tray${o}" data-x="${x}" data-y="${y}" data-w="${w}" data-h="${hh}"></g></g>`;
+}
+let pieceEls={};
+function pieceSVG(p){
+  const sk=pref.skin,o=p.o;
+  const body=o===0?'url(#gEbb)':'url(#gFlow)', edge=o===0?'#6f6655':'#d9832a';
+  if(p.t==='stone'){
+    if(sk==='beads') return `<circle r="19" fill="url(#${o?'bFlow':'bEbb'})" stroke="#0006"/>`;
+    if(sk==='cowrie') return `<g transform="rotate(${(p.id*37)%60-30})"><ellipse rx="15" ry="21" fill="${o?'#2a1d16':'#f6ecd6'}" stroke="${o?'#d9832a':'#8d7f63'}" stroke-width="2"/><path d="M0 -15 C4 -5 -4 5 0 15" stroke="${o?'#d9832a':'#6d5f45'}" stroke-width="3" fill="none"/></g>`;
+    return `<circle r="18" fill="${body}" stroke="${edge}" stroke-width="2"/>`;
+  }
+  if(p.t==='nas'){const pts=[];for(let i=0;i<16;i++){const R=i%2?11:26,t=i*Math.PI/8-Math.PI/2;pts.push((R*Math.cos(t)).toFixed(1)+','+(R*Math.sin(t)).toFixed(1));}
+    return `<polygon points="${pts.join(' ')}" fill="${body}" stroke="${edge}" stroke-width="2.5"/>`;}
+  if(p.t==='khos') return `<circle r="22" fill="${o?'#1b1612':'#f4efe2'}" stroke="${edge}" stroke-width="3"/><circle r="13" fill="none" stroke="${o?'#d9832a':'#8d7f63'}" stroke-width="3"/><circle r="5" fill="${o?'#d9832a':'#8d7f63'}"/>`;
+  // twin: a half moon
+  const awake=!!p.awake;
+  return `<circle r="29" fill="${o?'#120d0a':'#fbf7ee'}" stroke="${o?'#f0a23c':'#9fb7d8'}" stroke-width="${awake?5:3}" ${awake?'filter="url(#glow)"':''}/>
+   <path d="M0 -21 A21 21 0 0 ${o?0:1} 0 21 A11 21 0 0 ${o?1:0} 0 -21" fill="${o?'#f0a23c':'#7f9cc8'}"/>`;
+}
+function trayPos(o,i){const t=$('tray'+o);const x=+t.dataset.x,y=+t.dataset.y,w=+t.dataset.w;const col=i%3,row=Math.floor(i/3);return {x:x+w/2+(col-1)*48,y:y+70+row*48};}
+function renderPieces(){
+  const g=$('pcs'); if(!g) return;
+  const st=G.st, seen=new Set();
+  const put=(key,html,x,y,extra)=>{let el=pieceEls[key];
+    if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','pc');g.appendChild(el);pieceEls[key]=el;el.innerHTML=html;el._h=html;el.style.transform=`translate(${x}px,${y}px)`;}
+    if(el._h!==html){el.innerHTML=html;el._h=html;}
+    el.style.transform=`translate(${x}px,${y}px)`; if(extra) for(const k in extra) el.dataset[k]=extra[k]; seen.add(key);};
+  for(const p of st.pieces){ if(!p.alive||p.c==null) continue; const q=cellXY(p.c); put('p'+p.id,pieceSVG(p),q.x,q.y,{pid:p.id}); }
+  // trays: stones in hand, waiting twin, fallen pieces
+  for(const o of [0,1]){let i=0;
+    const items=[];
+    if(st.twinWait[o]) items.push({t:'twin',o,id:'w'+o,awake:false});
+    for(let k=0;k<st.hand[o];k++) items.push({t:'stone',o,id:'h'+o+'_'+k});
+    for(const p of st.pieces) if(p.o===o&&!p.alive&&(p.t==='nas'||p.t==='khos')) items.push({t:p.t,o,id:'f'+p.id,fallen:1});
+    for(const it of items){const q=trayPos(o,i++);put('t'+it.id,`<g ${it.fallen?'opacity=".45"':''} transform="scale(.8)">${pieceSVG(Object.assign({},it,{id:i+o*7}))}</g>`,q.x,q.y);}
+  }
+  for(const k in pieceEls) if(!seen.has(k)){pieceEls[k].remove();delete pieceEls[k];}
+}
+function renderHL(){
+  const g=$('hl'); if(!g) return; let h='';
+  const st=G.st;
+  if(G.phase==='choose'){
+    const acts=G.acts;
+    const movable=new Set(acts.filter(a=>a.kind==='move').map(a=>a.pid));
+    for(const pid of movable){const p=st.pieces[pid];const q=cellXY(p.c);h+=`<circle cx="${q.x}" cy="${q.y}" r="36" class="can${G.sel===pid?' sel':''}"/>`;}
+    let dests=[];
+    if(G.sel!=null) dests=acts.filter(a=>a.kind==='move'&&a.pid===G.sel);
+    else if(G.entryKind) dests=acts.filter(a=>a.kind===G.entryKind);
+    const m=L.occ(st);
+    for(const a of dests){const q=cellXY(a.to);const cap=m[a.to];h+=`<circle cx="${q.x}" cy="${q.y}" r="30" class="dest${cap?' cap':''}" data-to="${a.to}"/>`;}
+  }
+  if(G.last){for(const c of G.last){const q=cellXY(c);h+=`<circle cx="${q.x}" cy="${q.y}" r="40" class="last"/>`;}}
+  g.innerHTML=h;
+}
+// ---------- sticks ----------
+function drawSticks(th,el){
+  el=el||$('sticks'); if(!th){el.innerHTML='<div class="stk off"></div>'.repeat(4);return;}
+  el.innerHTML=th.faces.map(f=>`<div class="stk ${f?'lt':'dk'}"></div>`).join('');
+}
+// ---------- sound ----------
+let AC=null;
+function snd(kind){ if(!pref.sound) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime, n=kind==='rattle'?4:1;
+  for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';
+    o.frequency.value=kind==='rattle'?520+Math.random()*300:kind==='cap'?180:kind==='win'?440:300;
+    const s=t+i*0.06; g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(kind==='win'?0.2:0.15,s+0.005);g.gain.exponentialRampToValueAtTime(0.0001,s+(kind==='win'?1.2:0.12));
+    o.connect(g).connect(AC.destination);o.start(s);o.stop(s+(kind==='win'?1.3:0.15));
+    if(kind==='win'){const o2=AC.createOscillator();o2.frequency.value=660;o2.connect(g);o2.start(s+0.15);o2.stop(s+1.3);} }
+ }catch(e){} }
+
+// ---------- tutorial: short lessons with a rigged throw; each can be watched (demo) or tried ----------
+function addStone(st,o,c){st.hand[o]--;st.pieces.push({id:st.pieces.length,o,t:'stone',c,moved:0,prev:null,repo:false,alive:true,left:true});}
+const TUT=[
+ {t:'1. Throw and move',txt:'Throw the four sticks. Each light face counts 1; all dark counts 5 and you throw again. Your twin (the half moon) and your spirit stones only move forward: the full throw, or half of it rounded up. This throw is a 3, so your twin can go 3 or 2 along its S-path.',
+  n:3,setup(st){},goal:(a,r,st)=>a.kind==='move'&&st.pieces[a.pid].t==='twin',ok:'Your twin is on its way. Its path snakes through the 3 cells of every house, like senet.'},
+ {t:'2. Enter a spirit stone',txt:'Your 7 spirit stones wait in your ancestral tray. Entering one uses your whole throw: it comes in on your start house or on Ghostroot (house 7). Tap your tray (or the button), then a ringed cell.',
+  n:2,setup(st){},goal:a=>a.kind==='enter',ok:'A stone is on the board. Stones block, shield and capture.'},
+ {t:'3. Capture',txt:'Land on an enemy piece to capture it. A captured stone goes back to its owner\'s tray. Two pieces side by side on the same ring protect each other, but nothing is protected in Solheart (house 6). Move your stone 2 to capture Flow\'s stone.',
+  n:2,setup(st){addStone(st,0,L.cid(4,0));addStone(st,1,L.cid(6,0));L.nasOf(st,1).c=L.cid(11,2);},goal:(a,r)=>r.events.some(e=>e.startsWith('captured a spirit')),ok:'Captured. Protect your own stones by pairing them, or keeping them next to Násítámün.'},
+ {t:'4. Násítámün',txt:'Násítámün (the star) has free range: any direction, up to the throw. She is the only piece that can capture a twin, and your pieces touching her are protected. Send Flow\'s twin back to its start.',
+  n:2,setup(st){const ft=L.twinOf(st,1);ft.c=L.cid(5,1);L.nasOf(st,0).c=L.cid(3,1);L.nasOf(st,1).c=L.cid(11,2);},goal:(a,r)=>r.events.some(e=>e.startsWith('sent the enemy twin')),ok:'Flow\'s twin goes back to the start of its path. If Násítámün is ever captured, she is gone for good.'},
+ {t:'5. Awaken in the void',txt:'At the end of its path your twin enters Daimùtèzun, the void, and awakens. Then it keeps walking: out of the void and round again. In Normal, Khósúmün can be summoned right after (he costs your next throw). Throw a 2 to step into the void.',
+  n:2,setup(st){L.twinOf(st,0).c=L.PATH[0][34];L.twinOf(st,0).left=true;},goal:(a,r)=>r.events.some(e=>e.includes('AWAKENS')),ok:'Your twin is awake. When the second twin awakens it throws again (the Rïkha surge) and the vigil begins.'},
+ {t:'6. The merge',txt:'Once both twins are awake, the vigil counts down. Land exactly on the other twin to make the merge and win: in Normal anywhere during the vigil, in Easy anywhere once both are awake. If the vigil runs out, the twin in the highest house wins. Throw a 3 and catch Flow.',
+  n:3,setup(st){const a=L.twinOf(st,0),f=L.twinOf(st,1);a.c=L.PATH[0][10];a.awake=true;a.left=true;f.c=L.PATH[0][13];f.awake=true;st.vigil={o:1,left:20};st.khosUsed=[true,true];},goal:(a,r,st)=>st.winBy==='merge',ok:'The halves are one again: Khùm. That is the whole game. One more thing: your twin and Khósúmün must move at least every 2 of your turns, Násítámün every 3, and any piece may shuffle inside one house only once.'}
+];
+function fixedThrow(n){const k=n===5?0:n;return {faces:[0,1,2,3].map(i=>i<k?1:0),n,again:false};}
+function startTut(i,watch){
+  $('replayBar').hidden=true;
+  $('menu').hidden=true;$('rules').hidden=true;$('end').hidden=true;$('pause').hidden=true;
+  const st=L.newGame({mode:'normal'}); TUT[i].setup(st);
+  G={st,phase:'throw',th:null,th2:null,acts:[],sel:null,entryKind:null,log:[],aiSide:null,last:null,throws:0,stats:newStats(),t0:Date.now(),paused:false,gen:Math.random(),tut:{i,watch:!!watch,done:false}};
+  logIt(TUT[i].t);
+  drawBoard();render();coach();
+  if(watch) later(doThrow,900);
+}
+function coach(msg,good){const c=$('coach');if(!G||!G.tut){c.hidden=true;return;}const T=TUT[G.tut.i];c.hidden=false;
+  c.innerHTML=`<b class="mar" style="font-size:20px">${esc(T.t)}</b> <span class="small">lesson ${G.tut.i+1} of ${TUT.length}</span><p style="margin:6px 0">${esc(msg||T.txt)}</p>
+  <div class="row">${G.tut.done&&G.tut.i<TUT.length-1?'<button id="tNext">Next lesson</button>':''}${G.tut.done&&G.tut.i===TUT.length-1?'<button id="tPlay">Play a real game</button>':''}<button id="tWatch">${G.tut.done?'Watch again':'Show me'}</button><button id="tRetry">${G.tut.done?'Try it again':'Restart lesson'}</button><button id="tExit">Leave tutorial</button></div>`;
+  c.classList.toggle('good',!!good);
+  const on=(id,f)=>{const el=$(id);if(el)el.onclick=f;};
+  on('tNext',()=>startTut(G.tut.i+1)); on('tWatch',()=>startTut(G.tut.i,true)); on('tRetry',()=>startTut(G.tut.i)); on('tPlay',()=>{G.tut=null;coach();showMenu();}); on('tExit',()=>{G.tut=null;coach();showMenu();});}
+function tutDemo(){ // pick the action that meets the goal and show it slowly
+  const T=TUT[G.tut.i],st=G.st;
+  const a=G.acts.find(x=>{const s2=L.clone(st);const r=L.apply(s2,x);return T.goal(x,r,s2);}); if(!a) return;
+  if(a.kind==='move'){G.sel=a.pid;} else G.entryKind=a.kind; render();
+  later(()=>act(a),1300);
+}
+
+// ---------- save, resume and replay ----------
+function loadSaves(){try{return JSON.parse(localStorage.getItem('ikSaves')||'[]');}catch(e){return [];}}
+function storeSaves(a){try{localStorage.setItem('ikSaves',JSON.stringify(a.slice(0,30)));}catch(e){}}
+function curSave(){const st=G.st;return {v:1,id:G.id,date:new Date().toISOString(),opts:st.opts,aiSide:G.aiSide,level:G.level,rec:G.rec,winner:st.winner,winBy:st.winBy||null,draw:!!st.draw,throws:G.throws};}
+function saveGame(silent){if(!G||!G.rec||G.tut||G.replay) return;const s=curSave();const all=loadSaves().filter(x=>x.id!==s.id);all.unshift(s);storeSaves(all);if(!silent)logIt('Game saved.');}
+function stepRec(st,e){ // replay one recorded throw: the same logic the live game uses
+  st.foresight[e.o]=false; let again=!!e.th.g, r=null;
+  if(e.a){r=L.apply(st,e.a); again=again||r.again;}
+  if(st.winner==null&&!again){st.turn=1-st.turn;L.startTurn(st);}
+  return r;}
+function rebuild(s,upto){const st=L.newGame(s.opts);const evs=[];for(let k=0;k<upto&&k<s.rec.length;k++){const r=stepRec(st,s.rec[k]);evs.push(r);}return {st,evs};}
+const PNAME={twin:'twin',nas:'Násítámün',stone:'spirit stone',khos:'Khósúmün'};
+function describe(st,e){const who=SIDE[e.o].n;let t=`${who} throws ${e.th.n}`;
+  if(!e.a) return t+': no legal move.';
+  if(e.a.kind==='move'){const p=st.pieces[e.a.pid];t+=`: ${PNAME[p.t]} to ${L.sOf(e.a.to)}.${L.rOf(e.a.to)+1}`;}
+  else if(e.a.kind==='enter') t+=`: enters a spirit stone on ${L.sOf(e.a.to)}.${L.rOf(e.a.to)+1}`;
+  else if(e.a.kind==='khosEnter') t+=': summons Khósúmün';
+  else if(e.a.kind==='twinEnter') t+=': brings the twin back';
+  return t;}
+function transcript(s){const st=L.newGame(s.opts);const lines=[`'Írukhrïkha transcript · ${new Date(s.date).toLocaleString()} · ${modeName(s.opts.mode)} rules`];
+  s.rec.forEach((e,k)=>{lines.push(`${k+1}. ${describe(st,e)}`);const r=stepRec(st,e);if(r&&r.events.length)lines.push('   '+r.events.join('; '));});
+  lines.push(st.winner!=null?`Result: ${SIDE[st.winner].n} wins by ${st.winBy==='merge'?'the merge':'highest house'}.`:'Result: unfinished.');
+  lines.push('DATA '+btoa(unescape(encodeURIComponent(JSON.stringify(s)))));return lines.join('\n');}
+function parseTranscript(txt){const m=txt.match(/DATA\s+([A-Za-z0-9+/=]+)/);if(!m) return null;try{const s=JSON.parse(decodeURIComponent(escape(atob(m[1]))));return s&&s.rec&&s.opts?s:null;}catch(e){return null;}}
+function showSaves(){const all=loadSaves();$('menu').hidden=true;$('saves').hidden=false;
+  $('saveList').innerHTML=all.length?all.map((s,i)=>{const res=s.winner!=null?`${SIDE[s.winner].n} won by ${s.winBy==='merge'?'merge':'highest house'}`:'unfinished';
+    return `<div class="sv"><div><b>${new Date(s.date).toLocaleString()}</b><br><span class="small">${modeName(s.opts.mode)} · ${s.aiSide==null?'pass and play':'vs computer ('+(s.level||'normal')+')'} · ${s.rec.length} throws · ${res}</span></div>
+    <div class="row"><button data-sv="replay" data-i="${i}">Replay</button>${s.winner==null&&!s.draw?`<button data-sv="resume" data-i="${i}">Resume</button>`:''}<button data-sv="copy" data-i="${i}">Copy transcript</button><button data-sv="del" data-i="${i}">Delete</button></div></div>`;}).join(''):'<p class="small">No saved games yet. Finished games are saved automatically, and Pause has "Save and quit".</p>';}
+function startReplay(s){$('saves').hidden=true;$('menu').hidden=true;$('end').hidden=true;
+  G={st:L.newGame(s.opts),phase:'replay',th:null,acts:[],sel:null,entryKind:null,log:[],aiSide:s.aiSide,throws:0,gen:Math.random(),replay:{s,i:0,play:false}};
+  drawBoard();replayGo(0);}
+function replayGo(i){const R=G.replay;R.i=Math.max(0,Math.min(R.s.rec.length,i));const {st,evs}=rebuild(R.s,R.i);G.st=st;G.throws=R.i;
+  const e=R.s.rec[R.i-1];G.th=e?{faces:e.th.f,n:e.th.n,again:!!e.th.g}:null;G.last=e&&e.a?[e.a.to]:null;
+  G.log=[];const st0=L.newGame(R.s.opts);R.s.rec.slice(0,R.i).forEach((x,k)=>{const d=describe(st0,x);const r=stepRec(st0,x);G.log.unshift({txt:d+(r&&r.events.length?' '+r.events.join('; ')+'.':''),o:x.o});});G.log=G.log.slice(0,40);
+  render();const bar=$('replayBar');bar.hidden=false;
+  $('rpInfo').textContent=`Throw ${R.i} of ${R.s.rec.length}`+(e?` · ${describe(L.newGame(R.s.opts),{o:e.o,th:e.th,a:null}).replace(': no legal move.','')}`:'')+(st.winner!=null?` · ${SIDE[st.winner].n} wins`:'');
+  $('rpPlay').textContent=R.play?'Pause':'Play';}
+function replayTick(){if(!G||!G.replay||!G.replay.play) return;if(G.replay.i>=G.replay.s.rec.length){G.replay.play=false;replayGo(G.replay.i);return;}replayGo(G.replay.i+1);later(replayTick,+$('rpSpeed').value);}
+function resumeSave(s){$('saves').hidden=true;$('menu').hidden=true;const {st}=rebuild(s,s.rec.length);
+  G={st,phase:'throw',th:null,th2:null,acts:[],sel:null,entryKind:null,log:[],aiSide:s.aiSide,last:null,throws:s.rec.length,stats:newStats(),t0:Date.now(),paused:false,gen:Math.random(),rec:s.rec.slice(),level:s.level||pref.level,id:s.id};
+  logIt(`Game resumed. ${SIDE[st.turn].n} to throw.`);drawBoard();render();maybeAI();}
+// ---------- tips (Easy rules against the computer) ----------
+function tipsOn(){return G&&!G.tut&&!G.replay&&pref.tips&&G.st.opts.mode==='easy'&&G.aiSide!=null&&G.st.winner==null&&!isAI();}
+function tipHTML(){ if(!tipsOn()) return '';
+  const st=G.st,o=st.turn,m=L.occ(st);
+  if(G.phase==='throw'){ // warn about danger before the throw
+    const e=1-o,risks=[];st.turn=e;
+    for(const p of st.pieces) if(p.o===e&&p.alive&&p.c!=null) for(let n=1;n<=5;n++) for(const a of L.pieceMoves(st,p,n,m)){const q=m[a.to];if(q&&q.o===o&&(q.t==='twin'||q.t==='nas'))risks.push(q.t==='twin'?'your twin':'your Násítámün');}
+    st.turn=o; const u=[...new Set(risks)];
+    return u.length?`<b>Tip:</b> ${SIDE[1-o].n} could reach ${u.join(' and ')} next turn. Pair pieces on a ring or keep them next to Násítámün to protect them.`:'<b>Tip:</b> throw, then look for captures and safe squares.'; }
+  if(G.phase!=='choose') return '';
+  const a=A.aiChoose(L,st,G.th.n,'normal'); if(!a) return '';
+  const s2=L.clone(st);const r=L.apply(s2,a);const ev=r.events.join(' ');
+  let why='it improves your position';
+  if(s2.winner===o) why='it makes the merge and wins';
+  else if(/AWAKENS/.test(ev)) why='your twin awakens';
+  else if(/sent the enemy twin/.test(ev)) why='it sends the enemy twin back';
+  else if(/captured/.test(ev)) why='it captures';
+  else if(a.kind==='enter') why='more stones means more shields';
+  else if(a.kind==='khosEnter') why='Khósúmün freezes enemy pieces next to him';
+  else if(a.kind==='move'&&st.pieces[a.pid].t==='twin') why='your twin needs to keep moving toward the void';
+  const what=a.kind==='move'?`move your ${PNAME[st.pieces[a.pid].t]} to sign ${L.sOf(a.to)}`:a.kind==='enter'?'enter a spirit stone':a.kind==='khosEnter'?'summon Khósúmün':'bring your twin back';
+  return `<b>Tip:</b> try to ${what}: ${why}. <button id="tipShow" class="mini">Show it</button>`;}
+// ---------- Nọk words (approved by Éné, 2026-12-18) ----------
+// tx(nok, en): show Nọk, English, or Nọk with English, per the Language setting
+const modeName=m=>m==='easy'?'Easy':m==='hard'?'Hard':'Normal';
+function tx(nok,en){return pref.lang==='en'?en:pref.lang==='nok'?nok:`${nok} (${en})`;}
+function trayWord(){return pref.skin==='stone'?'zíkènmóhóní':pref.skin==='cloth'?'zíkèn':'zíkènó';}
+function caption(nok,en){const c=$('cap');if(!c) return;c.innerHTML=pref.lang==='en'?`<b>${esc(en)}</b>`:`<b>${esc(nok)}</b>`+(pref.lang==='both'?`<small>${esc(en)}</small>`:'');
+  c.classList.remove('show');void c.offsetWidth;c.classList.add('show');}
+function captionFor(evs,again){const e=evs.join(' ');
+  if(/MERGE/.test(e)) return caption('Khùm!','The merge!');
+  if(/AWAKENS/.test(e)) return caption('Rïkha','Awakened');
+  if(/vigil ends/.test(e)) return caption('Büng!','Time!');
+  if(/captured|sent the enemy twin/.test(e)) return caption('Sònké!','Capture!');
+  if(again) return caption("'äzobupau",'Luck! Throw again');}
+// ---------- game flow ----------
+function later(fn,ms){const gen=G&&G.gen;setTimeout(function run(){ if(!G||G.gen!==gen) return; if(G.paused){G.queue=run;return;} fn(); },ms);}
+function pauseGame(){ if(!G||G.phase==='idle'||!$('menu').hidden) return; G.paused=true; $('pauseInfo').textContent=G.st.winner!=null?'The game is over.':`${SIDE[G.st.turn].n} to play · ${G.throws} throws so far`; syncPause(); $('pause').hidden=false; }
+function resumeGame(){ $('pause').hidden=true; if(!G) return; G.paused=false; const q=G.queue; G.queue=null; if(q) q(); }
+function syncPause(){ $('pSound').textContent='Sound: '+(pref.sound?'on':'off'); }
+function toggleFs(){ const d=document; if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);} else {const el=d.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el);} }
+const ST_KEYS=[['cap_stone','Spirit stones captured'],['cap_nas','Násítámün captured'],['cap_khos','Khósúmün captured'],['twin_home','Twin sent home'],['bonus','Sign bonuses'],['again','Bonus throws'],['awake','Awakened (throw no.)'],['khos','Khósúmün summoned'],['moved','Moves made']];
+function newStats(){return [0,1].map(()=>({cap_stone:0,cap_nas:0,cap_khos:0,twin_home:0,bonus:0,again:0,awake:'–',khos:'no',moved:0}));}
+function countStats(o,evs){const S=G.stats&&G.stats[o]; if(!S) return; S.moved++;
+  for(const e of evs){ if(e.startsWith('captured a spirit')) S.cap_stone++; else if(e.startsWith('captured Násítámün')) S.cap_nas++; else if(e.startsWith('captured Khósúmün')) S.cap_khos++;
+    else if(e.startsWith('sent the enemy twin')) S.twin_home++; else if(e.includes('AWAKENS')) S.awake=G.throws; else if(e.includes('summon Khósúmün at')) S.khos='yes';
+    if(/Fireshed|Rootbearer|Stormscribe|Skyshaper|Heartforged/.test(e)) S.bonus++; if(/throw again|throws again/.test(e)) S.again++; } }
+function statsHTML(){const st=G.st,mins=Math.max(1,Math.round((Date.now()-(G.t0||Date.now()))/60000));
+  const rows=ST_KEYS.map(([k,l])=>`<tr><td>${l}</td><td class="n">${G.stats[0][k]}</td><td class="n">${G.stats[1][k]}</td></tr>`).join('');
+  return `<table><thead><tr><th></th><th class="n">${SIDE[0].n}</th><th class="n">${SIDE[1].n}</th></tr></thead><tbody>${rows}</tbody></table><p class="meta">${G.throws} throws · about ${mins} minute${mins===1?'':'s'} · ${modeName(st.opts.mode)} rules${st.vigil?` · vigil reached (${st.vigil.left} turn${st.vigil.left===1?'':'s'} left)`:''}</p>`;}
+function logIt(txt,o){G.log.unshift({txt,o});G.log=G.log.slice(0,40);}
+function newGame(){
+  $('coach').hidden=true; $('replayBar').hidden=true;
+  const st=L.newGame({mode:pref.mode,khos:pref.khos});
+  let aiSide=null; if(pref.vs==='ai'){aiSide=pref.me==='r'?(Math.random()<.5?0:1):1-pref.me;}
+  G={st,phase:'throw',th:null,th2:null,acts:[],sel:null,entryKind:null,log:[],aiSide,last:null,throws:0,stats:newStats(),t0:Date.now(),paused:false,gen:Math.random(),rec:[],level:pref.level,id:Date.now()};
+  logIt(`A new Rïkhajai. ${SIDE[0].n} throws first.`);
+  drawBoard(); render(); hideMenu(); maybeAI();
+}
+function isAI(){return !G.tut&&!G.replay&&G.aiSide!=null&&G.st.turn===G.aiSide&&G.st.winner==null;}
+function doThrow(){
+  if(G.phase!=='throw'||G.st.winner!=null) return;
+  snd('rattle'); G.throws++;
+  const st=G.st,o=st.turn;
+  G.th=G.tut?fixedThrow(TUT[G.tut.i].n):L.throwSticks();
+  if(st.foresight[o]){st.foresight[o]=false;G.th2=L.throwSticks();G.phase='foresight';
+    if(isAI()){const v=t=>{const a=A.aiChoose(L,st,t.n);if(!a)return -1e9;const s=L.clone(st);L.apply(s,a);return A.aiEval(L,s,o);};const pick=v(G.th2)>v(G.th)?G.th2:G.th;later(()=>pickThrow(pick===G.th2?1:0),700);}
+    render();return;}
+  afterThrow();
+}
+function pickThrow(i){ if(G.phase!=='foresight') return; if(i===1) G.th=G.th2; G.th2=null; afterThrow(); }
+function afterThrow(){
+  const st=G.st; G.acts=L.legalActions(st,G.th.n); G.sel=null; G.entryKind=null;
+  logIt(`${SIDE[st.turn].n} throws ${G.th.n}${G.th.again?' (all dark: throw again after)':''}.`,st.turn);
+  if(!G.acts.length){if(G.rec&&!G.tut)G.rec.push({o:st.turn,th:{f:G.th.faces,n:G.th.n,g:G.th.again?1:0},a:null});G.phase='nomove';logIt(`No legal move. The turn passes.`,st.turn);render();later(endAction,1100);return;}
+  G.phase='choose'; render(); if(isAI()) later(aiAct,650); else if(G.tut&&G.tut.watch) later(tutDemo,700);
+}
+function aiAct(){ if(G.phase!=='choose') return; const lv=G.level||pref.level||'normal'; const a=lv==='hard'?A.aiChooseHard(L,G.st,G.th.n):A.aiChoose(L,G.st,G.th.n,lv); if(a) act(a); }
+function act(a){
+  const st=G.st,o=st.turn;
+  const before=L.occ(st);
+  if(G.rec&&!G.tut) G.rec.push({o,th:{f:G.th.faces,n:G.th.n,g:G.th.again?1:0},a});
+  const r=L.apply(st,a);
+  countStats(o,r.events);
+  if(G.tut){const T=TUT[G.tut.i];const ok=T.goal(a,r,st);G.last=[a.to];
+    if(a.kind==='move') logIt(`You move to sign ${L.sOf(a.to)}${r.events.length?': '+r.events.join('; '):''}.`,o); else logIt(r.events.join('; '),o);
+    snd(ok?'win':'clack'); captionFor(r.events,false); G.phase='over'; G.sel=null; G.entryKind=null; G.tut.done=ok; render();
+    if(ok) coach(T.ok,true); else coach('Not quite. That move works in a real game, but this lesson wants something else. Tap Show me, or try again.');
+    return;}
+  G.last=[a.to];
+  const p=a.kind==='move'?st.pieces[a.pid]:null;
+  const nm=p?({twin:'twin',nas:'Násítámün',stone:'spirit stone',khos:'Khósúmün'})[p.t]:'';
+  if(a.kind==='move') logIt(`${SIDE[o].n} moves ${nm} to sign ${L.sOf(a.to)}${r.events.length?': '+r.events.join('; '):''}.`,o);
+  else logIt(`${SIDE[o].n} ${r.events.join('; ')}.`,o);
+  snd(before[a.to]&&before[a.to].o!==o?'cap':'clack');
+  G.extra=(G.th&&G.th.again)||r.again;
+  captionFor(r.events,G.extra);
+  G.phase='done'; G.sel=null; G.entryKind=null;
+  render();
+  if(st.winner!=null) return finish();
+  later(endAction,isAI()?450:150);
+}
+function endAction(){
+  const st=G.st; if(st.winner!=null) return finish();
+  const again=G.phase==='nomove'?(G.th&&G.th.again):G.extra;
+  G.extra=false;
+  if(!again){st.turn=1-st.turn;const e=L.startTurn(st);if(e){logIt(`${SIDE[st.turn].n}: ${e}`,st.turn);captionFor([e],false);}}
+  else logIt(`${SIDE[st.turn].n} throws again.`,st.turn);
+  if(st.winner!=null) return finish();
+  if(G.throws>700){st.draw=true;logIt('Time stalls: the game is drawn.');return finish();}
+  G.phase='throw'; G.th=null; G.acts=[]; render(); maybeAI();
+}
+function maybeAI(){ if(isAI()&&G.phase==='throw') later(doThrow,700); }
+function finish(){ G.phase='over'; snd('win'); render();
+  const st=G.st; const w=st.winner;
+  const msg=st.draw?'Time stalls. A draw.':(st.winBy==='house'?`The vigil ends with ${SIDE[w].n} (${SIDE[w].nok}) in the highest house. Time chooses its shape.`:`${SIDE[w].n} (${SIDE[w].nok}) makes the merge. The halves are one again: Khùm.`);
+  $('endT').textContent=st.draw?'A draw':`${SIDE[w].n} wins`; $('endP').textContent=msg;
+  $('stats').innerHTML=G.stats?statsHTML():'';
+  if(G.rec&&!G.tut&&!G.replay) saveGame(true);
+  $('end').hidden=false;
+}
+// ---------- input ----------
+function onBoard(e){
+  if(!G||G.phase!=='choose'||isAI()) return;
+  const d=e.target.closest('[data-to]'); if(d){const to=+d.dataset.to;
+    const a=G.sel!=null?G.acts.find(x=>x.kind==='move'&&x.pid===G.sel&&x.to===to):G.acts.find(x=>x.kind===G.entryKind&&x.to===to);
+    if(a){act(a);return;}}
+  const pc=e.target.closest('[data-pid]');
+  // tapping a piece that stands on a legal destination (an enemy to capture, or the other twin) makes that move
+  if(pc&&G.sel!=null){const q=G.st.pieces[+pc.dataset.pid];if(q&&q.c!=null){const a=G.acts.find(x=>x.kind==='move'&&x.pid===G.sel&&x.to===q.c);if(a){act(a);return;}}}
+  if(pc){const pid=+pc.dataset.pid; if(G.acts.some(a=>a.kind==='move'&&a.pid===pid)){G.sel=G.sel===pid?null:pid;G.entryKind=null;render();return;}}
+  const tr=e.target.closest('.tray'); if(tr&&+tr.dataset.o===G.st.turn){ const k=['twinEnter','enter','khosEnter'].find(k=>G.acts.some(a=>a.kind===k)); if(k){G.entryKind=k;G.sel=null;render();return;} }
+  const sl=e.target.closest('[data-s]'); if(sl){showSign(+sl.dataset.s);return;}
+  const cell=e.target.closest('[data-c]'); if(cell){showSign(L.sOf(+cell.dataset.c));}
+}
+function showSign(s){const S=SIGNS[s];$('signInfo').innerHTML=`<b>${s}. ${esc(S.n)}</b> (${esc(S.e)})<br><span class="small">${esc(S.a)} · patron ${esc(S.g)}</span><br>${esc(S.fx)}`;}
+// ---------- render panel ----------
+function render(){
+  if(!G) return;
+  renderPieces(); renderHL();
+  const st=G.st,o=st.turn;
+  for(const k of [0,1]){const tw=L.twinOf(st,k);$('who'+k).classList.toggle('on',o===k&&st.winner==null);
+    const ix=tw.c==null?0:L.pathIndex(k,tw.c);
+    $('prog'+k).style.width=Math.min(100,ix/L.HOME*100)+'%';
+    $('pinfo'+k).textContent=(st.twinWait[k]?'twin waiting in the tray':(tw.c!=null&&L.sOf(tw.c)===L.VOID?'in Daimùtèzun':`house ${L.sOf(tw.c)}, step ${ix} of ${L.HOME}`)+(tw.awake?' · awake':'')+(L.overdue(st,tw)?' · must move':''))+` · ${st.hand[k]} in tray`+(L.nasOf(st,k)?'':' · Násítámün fallen');
+    $('pname'+k).textContent=`${SIDE[k].n}${G.aiSide===k?' (computer)':''}`;}
+  $('vigil').hidden=!st.vigil; if(st.vigil){const a=L.houseRank(st,0),b=L.houseRank(st,1);$('vigil').textContent=`${tx('Wairùn','Vigil')}: ${st.vigil.left} turn${st.vigil.left===1?"":"s"} left. Highest house now: ${a===b?'level':SIDE[a>b?0:1].n}.`;}
+  const tb=$('throwBtn'); tb.disabled=!(G.phase==='throw'&&!isAI()); tb.textContent=G.phase==='throw'?(isAI()?'Computer is throwing…':`${SIDE[o].n}, ${tx('Fùsakí!','throw the sticks')}`):'Sticks thrown';
+  drawSticks(G.th);
+  const fs=$('fore'); fs.hidden=G.phase!=='foresight';
+  if(G.phase==='foresight'){drawSticks(G.th,$('f0'));drawSticks(G.th2,$('f1'));$('f0n').textContent=G.th.n;$('f1n').textContent=G.th2.n;}
+  $('num').textContent=G.th?G.th.n:'–';
+  // entry buttons
+  const kinds=[['enter',tx("Fù'eino zhạmóhóní!",'Enter a spirit stone')],['twinEnter','Bring the twin back'],['khosEnter',(G.st.khosOwed[G.st.turn]?'Summon Khósúmün (required now)':'Summon Khósúmün (uses the throw)')]];
+  $('entries').innerHTML=G.phase==='choose'&&!isAI()?kinds.filter(([k])=>G.acts.some(a=>a.kind===k)).map(([k,t])=>`<button class="ent${G.entryKind===k?' on':''}" data-k="${k}">${t}</button>`).join(''):'';
+  let hint='';
+  if(st.winner!=null) hint='Game over.';
+  else if(isAI()) hint='The computer is thinking.';
+  else if(G.phase==='throw') hint='Throw the sticks to see how far you move.';
+  else if(G.phase==='foresight') hint='Stormscribe: pick the throw you want.';
+  else if(G.phase==='choose') hint=G.sel!=null?tx('Fùbọm!','Move!')+' Click a ringed cell to move there. A red ring is a capture.':tx('Fùbọm!','Move!')+' Pick a glowing piece, or use your tray to enter a stone.';
+  $('hint').textContent=hint;
+  $('tip').innerHTML=tipHTML();
+  $('log').innerHTML=G.log.map(l=>`<li class="${l.o===0?'e':l.o===1?'f':''}">${esc(l.txt)}</li>`).join('');
+  try{window.claude?.hot?.snapshot?.(()=>({G:{st:G.st,aiSide:G.aiSide,log:G.log,throws:G.throws,stats:G.stats,t0:G.t0,rec:G.rec,id:G.id,level:G.level},pref}));}catch(e){}
+}
+// ---------- menu ----------
+function showMenu(){ $('menu').hidden=false; syncMenu(); }
+function hideMenu(){ $('menu').hidden=true; }
+function syncMenu(){
+  for(const el of document.querySelectorAll('[data-pref]')){const k=el.dataset.pref,v=el.dataset.v;el.classList.toggle('on',String(pref[k])===v);}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pref]'); if(b){let v=b.dataset.v; if(v==='true')v=true; else if(v==='false')v=false; else if(/^\d$/.test(v))v=+v; pref[b.dataset.pref]=v; savePref(); syncMenu();
+    if(b.dataset.pref==='skin'){$('skinSel').value=pref.skin;if(G){drawBoard();render();}}
+    if(b.dataset.pref==='lang'&&G){drawBoard();render();}
+    return;}
+  const en=e.target.closest('.ent'); if(en&&G){G.entryKind=G.entryKind===en.dataset.k?null:en.dataset.k;G.sel=null;render();return;}
+});
+$('board').addEventListener('click',onBoard);
+$('throwBtn').addEventListener('click',doThrow);
+$('pick0').addEventListener('click',()=>pickThrow(0));
+$('pick1').addEventListener('click',()=>pickThrow(1));
+$('startBtn').addEventListener('click',newGame);
+$('pauseBtn').addEventListener('click',pauseGame);
+$('savesBtn').addEventListener('click',showSaves);
+$('savesBack').addEventListener('click',()=>{$('saves').hidden=true;showMenu();});
+$('pSave').addEventListener('click',()=>{saveGame();$('pause').hidden=true;G.paused=false;G.gen=Math.random();showMenu();});
+$('saveList').addEventListener('click',async e=>{const b=e.target.closest('[data-sv]');if(!b)return;const all=loadSaves(),s=all[+b.dataset.i];if(!s)return;
+  if(b.dataset.sv==='replay')startReplay(s); else if(b.dataset.sv==='resume')resumeSave(s);
+  else if(b.dataset.sv==='del'){all.splice(+b.dataset.i,1);storeSaves(all);showSaves();}
+  else if(b.dataset.sv==='copy'){const t=transcript(s);try{await navigator.clipboard.writeText(t);b.textContent='Copied';}catch(err){$('pasteBox').value=t;$('pasteBox').select();b.textContent='Shown below';}}});
+$('loadPaste').addEventListener('click',()=>{const s=parseTranscript($('pasteBox').value);if(!s){$('pasteMsg').textContent='That doesn\'t look like an \'Írukhrïkha transcript (it needs the DATA line).';return;}$('pasteMsg').textContent='';startReplay(s);});
+$('rpFirst').addEventListener('click',()=>{G.replay.play=false;replayGo(0);});
+$('rpPrev').addEventListener('click',()=>{G.replay.play=false;replayGo(G.replay.i-1);});
+$('rpNext').addEventListener('click',()=>{G.replay.play=false;replayGo(G.replay.i+1);});
+$('rpLast').addEventListener('click',()=>{G.replay.play=false;replayGo(G.replay.s.rec.length);});
+$('rpPlay').addEventListener('click',()=>{G.replay.play=!G.replay.play;if(G.replay.play){if(G.replay.i>=G.replay.s.rec.length)replayGo(0);replayTick();}else replayGo(G.replay.i);});
+$('rpResume').addEventListener('click',()=>{const s=G.replay.s;$('replayBar').hidden=true;resumeSave({...s,rec:s.rec.slice(0,G.replay.i),id:Date.now(),winner:null});});
+$('rpExit').addEventListener('click',()=>{$('replayBar').hidden=true;G.replay=null;G.phase='idle';showMenu();});
+document.addEventListener('click',e=>{if(e.target.id==='tipShow'&&G&&G.phase==='choose'){const a=A.aiChoose(L,G.st,G.th.n,'normal');if(!a)return;if(a.kind==='move'){G.sel=a.pid;G.entryKind=null;}else{G.entryKind=a.kind;G.sel=null;}render();}});
+$('tutBtn').addEventListener('click',()=>startTut(0));
+$('watchRow').innerHTML=TUT.map((T,i)=>`<button data-watch="${i}">${esc(T.t.replace(/^\d+\. /,''))}</button>`).join('');
+$('watchRow').addEventListener('click',e=>{const w=e.target.closest('[data-watch]');if(w)startTut(+w.dataset.watch,true);});
+$('fsBtn').addEventListener('click',toggleFs); $('pFs').addEventListener('click',toggleFs);
+$('resume').addEventListener('click',resumeGame);
+$('pRestart').addEventListener('click',()=>{$('pause').hidden=true;newGame();});
+$('pSound').addEventListener('click',()=>{pref.sound=!pref.sound;savePref();syncPause();syncMenu();});
+$('pRules').addEventListener('click',()=>{$('rules').hidden=false;});
+$('pMenu').addEventListener('click',()=>{$('pause').hidden=true;showMenu();});
+$('endLook').addEventListener('click',()=>{$('end').hidden=true;});
+$('closeMenu').addEventListener('click',()=>{if(G&&G.phase!=='idle'){hideMenu();if(G.paused)resumeGame();}});
+$('again').addEventListener('click',()=>{$('end').hidden=true;newGame();});
+$('endMenu').addEventListener('click',()=>{$('end').hidden=true;showMenu();});
+$('rulesBtn').addEventListener('click',()=>{$('rules').hidden=false;});
+$('rulesBtn2').addEventListener('click',()=>{$('rules').hidden=false;});
+$('closeRules').addEventListener('click',()=>{$('rules').hidden=true;});
+$('skinSel').addEventListener('change',e=>{pref.skin=e.target.value;savePref();drawBoard();if(G)render();syncMenu();});
+document.addEventListener('keydown',e=>{const tag=document.activeElement.tagName;
+  if(e.key==='Escape'){ if(!$('rules').hidden){$('rules').hidden=true;return;} if(!$('pause').hidden) resumeGame(); else pauseGame(); return; }
+  if((e.key==='f'||e.key==='F')&&tag!=='INPUT'&&tag!=='SELECT'){toggleFs();return;}
+  if(G&&G.paused) return;
+  if(e.key===' '&&G&&G.phase==='throw'&&!isAI()&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();doThrow();}});
+$('skinSel').innerHTML=Object.entries(SKINS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
+$('signTable').innerHTML=SIGNS.slice(1).map((S,i)=>`<tr><td>${i+1}</td><td>${esc(S.n)}<br><span class="small">${esc(S.e)}</span></td><td>${esc(S.g)}</td><td>${esc(S.fx)}</td></tr>`).join('');
+if(/[?&]test/.test(location.search)) window.__ik={get G(){return G;},maybeAI,aiAct,later};
+// boot
+function boot(d){
+  $('skinSel').value=pref.skin;
+  if(d&&d.G&&d.G.st){ if(d.pref) Object.assign(pref,d.pref); $('skinSel').value=pref.skin;
+    G={st:d.G.st,aiSide:d.G.aiSide,log:d.G.log||[],throws:d.G.throws||0,stats:d.G.stats||newStats(),t0:d.G.t0||Date.now(),gen:Math.random(),rec:d.G.rec||[],id:d.G.id||Date.now(),level:d.G.level,phase:'throw',th:null,th2:null,acts:[],sel:null,entryKind:null,last:null};
+    drawBoard(); hideMenu(); if(G.st.winner!=null){render();finish();} else {render();maybeAI();} return; }
+  drawBoard(); G={st:L.newGame({mode:pref.mode,khos:pref.khos}),phase:'idle',log:[],aiSide:null,acts:[]}; render(); showMenu();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+
+</script>
+<script>if(location.protocol==='https:'&&!/claude/.test(location.hostname)){document.getElementById('homeL').hidden=false;document.querySelectorAll('.almL').forEach(a=>a.hidden=false)}</script>
+</body></html>

@@ -1005,6 +1005,7 @@ function introDark(){if(!G||!(G.introT>0)||G.reveal==null||G.replay||G.phase!=="
 // coin toss: the 13 Signs emblem on one face, a flame on the other
 const COIN={img:null};
 fetch("img/emblems/dream-tethered-signs.svg").then(r=>r.ok?r.text():"").then(x=>{if(!x)return;const i=new Image();i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(x.replace(/currentColor/g,"#5a3510").replace(/color:#000/g,"color:#5a3510"));COIN.img=i}).catch(()=>{});
+COIN.back=new Image();COIN.back.src="img/jabungeh.png";
 function drawCoin(t,alpha){if(t<0||alpha<=0)return;const D=DPR,cx=cv.width/2,cy=cv.height*.27,R=Math.min(cv.width,cv.height)*.1;
   const land=2.1,k=Math.min(1,t/land),spins=7,ang=(1-Math.pow(1-k,2.2))*spins*Math.PI*2+(G.coinFace?Math.PI:0);
   const hop=Math.sin(Math.min(1,t/land)*Math.PI)*R*.9,sy=Math.cos(ang),face=sy>=0?0:1;
@@ -1015,6 +1016,7 @@ function drawCoin(t,alpha){if(t<0||alpha<=0)return;const D=DPR,cx=cv.width/2,cy=
   const g=ctx.createRadialGradient(-R*.3,-R*.35,R*.1,0,0,R);g.addColorStop(0,"#ffe9a0");g.addColorStop(.55,"#e8b33a");g.addColorStop(1,"#a8741e");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
   ctx.strokeStyle="#8a5a14";ctx.lineWidth=R*.06;ctx.beginPath();ctx.arc(0,0,R*.86,0,7);ctx.stroke();
   if(face===0){if(COIN.img&&COIN.img.complete&&COIN.img.naturalWidth){ctx.drawImage(COIN.img,-R*.68,-R*.68,R*1.36,R*1.36)}else{ctx.fillStyle="#5a3510";ctx.font=`bold ${R*.5}px Georgia,serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("13",0,0)}}
+  else if(COIN.back.complete&&COIN.back.naturalWidth){ctx.fillStyle="#1a0e08";ctx.beginPath();ctx.arc(0,0,R*.8,0,7);ctx.fill();const w=R*1.28,h=w*COIN.back.naturalHeight/COIN.back.naturalWidth;ctx.drawImage(COIN.back,-w/2,-h*.53,w,h)}
   else{ctx.fillStyle="#5a3510";ctx.beginPath();ctx.moveTo(0,-R*.62);ctx.bezierCurveTo(R*.42,-R*.18,R*.5,R*.2,R*.28,R*.5);ctx.bezierCurveTo(R*.12,R*.66,-R*.12,R*.66,-R*.28,R*.5);ctx.bezierCurveTo(-R*.5,R*.22,-R*.32,-R*.12,-R*.08,-R*.3);ctx.bezierCurveTo(-R*.1,-R*.05,R*.02,R*.02,R*.06,-R*.12);ctx.bezierCurveTo(R*.1,-R*.3,R*.04,-R*.46,0,-R*.62);ctx.fill();
     ctx.fillStyle="#e8b33a";ctx.beginPath();ctx.moveTo(0,R*.05);ctx.bezierCurveTo(R*.16,R*.2,R*.16,R*.42,0,R*.5);ctx.bezierCurveTo(-R*.16,R*.42,-R*.16,R*.22,0,R*.05);ctx.fill()}
   ctx.restore()}

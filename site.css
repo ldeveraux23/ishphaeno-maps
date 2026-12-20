@@ -140,4 +140,4 @@ figure.emblemfig figcaption{font-size:14px;color:var(--muted);margin-top:6px}
 @media (prefers-color-scheme:dark){img.emblem{filter:invert(1)}}
 
 /* pantheon family trees */
-.treefig{margin:8px 0 26px}.treescroll{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}.treescroll svg{display:block;width:100%;height:auto}#pt-nok{min-width:1150px}#pt-vor{min-width:640px}#pt-ash{min-width:1700px}.treefig figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.treefig{margin:8px 0 26px}.treescroll{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}.treescroll svg{display:block;width:100%;height:auto}#pt-nok{min-width:1150px}#pt-vor{min-width:640px}#pt-ash{min-width:1700px}#pt-urh{min-width:1500px}.treefig figcaption{font-size:13px;color:var(--muted);margin-top:6px}

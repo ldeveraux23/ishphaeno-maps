@@ -141,3 +141,5 @@ figure.emblemfig figcaption{font-size:14px;color:var(--muted);margin-top:6px}
 
 /* pantheon family trees */
 .treefig{margin:8px 0 26px}.treescroll{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}.treescroll svg{display:block;width:100%;height:auto}#pt-nok{min-width:1150px}#pt-vor{min-width:640px}#pt-ash{min-width:1700px}#pt-urh{min-width:1500px}.treefig figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+/* Word etymology toggle: older stages of a language */
+details.etym{margin:6px 0 12px;font-size:.95em}details.etym>summary{cursor:pointer;list-style:none;color:var(--muted);font-size:.9em}details.etym>summary::-webkit-details-marker{display:none}details.etym>summary::before{content:"\25B8";display:inline-block;margin-right:6px;transition:transform .15s}details.etym[open]>summary::before{transform:rotate(90deg)}details.etym>div{border-left:2px solid var(--line);padding:4px 0 4px 12px;margin-top:6px}details.etym .stage{font-variant:small-caps;letter-spacing:.03em;color:var(--muted)}

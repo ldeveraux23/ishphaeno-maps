@@ -25,6 +25,11 @@ svg#board{width:100%;height:auto;max-height:calc(100vh - 110px);display:block;ma
 @keyframes sp{to{stroke-dashoffset:-24}}
 .dest{fill:#e7c36a33;stroke:var(--acc);stroke-width:4;cursor:pointer}
 .dest.cap{fill:#ff5a3c33;stroke:var(--cap)}
+.stepn circle{fill:#000a;stroke:var(--acc);stroke-width:2;pointer-events:none}.stepn text,.destn{fill:#fff;font:700 17px system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.destn{font-size:24px;paint-order:stroke;stroke:#000;stroke-width:4px}
+.route{fill:none;stroke:var(--acc);stroke-width:5;stroke-dasharray:2 10;stroke-linecap:round;pointer-events:none;opacity:.9}
+.dest.best{stroke:#7fe08a;fill:#7fe08a33}.dest.poor{stroke-dasharray:6 5}
+.advl{font:600 19px system-ui,sans-serif;text-anchor:middle;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:5px;pointer-events:none}.advl.best{fill:#9ff0a8}.advl.poor{fill:#ffb199}
 .last{fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:3;pointer-events:none}
 .cell,.slab,.tray{cursor:pointer}
 .panel{background:#0007;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -91,7 +96,7 @@ select{font:inherit;font-size:16px;color:inherit;background:#2b2238;border:1px s
 table{border-collapse:collapse;width:100%;font-size:14px}td{border-top:1px solid #ffffff1a;padding:6px 8px 6px 0;vertical-align:top}
 .scroll{overflow-x:auto}
 </style></head><body>
-<header><h1>'Írukhrïkha</h1><p>Time and Rebirth · a Nọk board game, descended from Tuvilosa · prototype v0.9</p><span class="sp"></span>
+<header><h1>'Írukhrïkha</h1><p>Time and Rebirth · a Nọk board game, descended from Tuvilosa · prototype v0.10</p><span class="sp"></span>
 <a id="homeL" href="earth-irukhrikha.html" hidden>Almanac</a><button id="rulesBtn">How to play</button><button id="pauseBtn" title="Pause (Esc)">Pause</button><button id="fsBtn" title="Full screen (F)">Full screen</button></header>
 <main>
 <div class="bwrap"><svg id="board" viewBox="0 0 1400 1000" role="img" aria-label="Game board"></svg><div id="cap" aria-live="polite"></div></div>
@@ -127,7 +132,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}td{border-top:1px solid
  <div class="opt"><b>Khósúmün in Easy (always in for Normal and Hard)</b><div class="row"><button data-pref="khos" data-v="false">Off</button><button data-pref="khos" data-v="true">On</button></div></div>
  <div class="opt"><b>Board</b><div class="row"><button data-pref="skin" data-v="stone">Carved stone</button><button data-pref="skin" data-v="cloth">Painted cloth</button><button data-pref="skin" data-v="beads">Wood and beads</button><button data-pref="skin" data-v="cowrie">Wood and cowries</button></div></div>
  <div class="opt"><b>Computer strength</b><div class="row"><button data-pref="level" data-v="easy">Easy</button><button data-pref="level" data-v="normal">Normal</button><button data-pref="level" data-v="hard">Hard</button></div></div>
- <div class="opt"><b>Tips (Easy rules, against the computer)</b><div class="row"><button data-pref="tips" data-v="true">On</button><button data-pref="tips" data-v="false">Off</button></div></div>
+ <div class="opt"><b>Help on the board</b><div class="row"><button data-pref="help" data-v="advice">Steps and advice</button><button data-pref="help" data-v="steps">Step count only</button><button data-pref="help" data-v="off">Off</button></div></div>
+ <div class="opt"><b>Tips (suggested move, danger warnings)</b><div class="row"><button data-pref="tips" data-v="true">On</button><button data-pref="tips" data-v="false">Off</button></div></div>
  <div class="opt"><b>Language</b><div class="row"><button data-pref="lang" data-v="both">Nọk with English</button><button data-pref="lang" data-v="nok">Nọk</button><button data-pref="lang" data-v="en">English</button></div></div>
  <div class="opt"><b>Sound</b><div class="row"><button data-pref="sound" data-v="true">On</button><button data-pref="sound" data-v="false">Off</button></div></div>
  <button id="startBtn">Begin a Rïkhajai</button> <button id="tutBtn">Learn to play (6 short lessons)</button> <button id="savesBtn">Saved games and replays</button>
@@ -152,6 +158,16 @@ table{border-collapse:collapse;width:100%;font-size:14px}td{border-top:1px solid
  <li><b>Khósúmün</b>. <i>Normal:</i> he must join. On your turn right after your twin awakens you may spend the throw to summon him onto Eclipseguard (house 9); if you don't, you must summon him the next time your awakened twin stands in Eclipseguard. <i>Easy (optional):</i> once your twin has awakened, while it stands in Eclipseguard you may spend a throw to summon him, or never. He moves up to the throw, cannot capture, and freezes enemy pieces touching him. If captured he is gone and the captor throws again.</li></ul>
  <h3>A turn</h3>
  <p>Throw the four sticks: 1 to 4 light faces move that many; all dark moves 5 and you throw again. Twins and stones move the full throw or half of it; Násítámün and Khósúmün move up to the throw. Then move one piece, enter one from your tray, or summon. Land on an enemy to capture it. Two of your pieces side by side on a ring protect each other. Three in a row on a ring block enemy stones.</p>
+ <h3>Counting steps</h3>
+ <p>A step is a move to a touching cell: one ring in or out in the same house, or the same ring in the next house. Never count the cell you start on. You can pass over any piece; only where you land matters (but an enemy piece in Eclipseguard stops a twin passing).</p>
+ <ul><li><b>Twin:</b> counts along its own S-path, 3 cells to a house. From its start cell, the 36th step enters Daimùtèzun. A twin entering Stoneweaver must stop.</li>
+ <li><b>Spirit stone:</b> forward only: one house on, or one ring in or out. It skips over Daimùtèzun.</li>
+ <li><b>Násítámün and Khósúmün:</b> any mix of steps, up to the throw. They can't enter or cross Daimùtèzun.</li>
+ <li>Throws: 2 is the most common (3 in 8), then 1 and 3 (1 in 4 each); 4 and 5 are rare (1 in 16 each).</li></ul>
+ <p>When you pick a piece, the board numbers each cell by its step count. Hover a ringed cell to see the route.</p>
+ <h3>Good moves</h3>
+ <ol><li>Merge if you can.</li><li>Keep your twin away from the enemy Násítámün: 1 step away she always reaches it, 2 steps 3 in 4, 3 steps 3 in 8. Your twin is safe in Veilborn, in Daimùtèzun, beside a friend on its ring, or touching your Násítámün.</li><li>Capture their Násítámün if you can: she is the only piece that can send your twin back.</li><li>Move your twin on.</li><li>End with your pieces protected.</li></ol>
+ <p>In the chase, both twins can strike. A twin 2 steps from the other merges 11 times in 16, 1 step 5 in 8, 3 steps 5 in 16, 4 or 5 steps only 1 in 16. So end your move 4 or 5 steps away, never 1 or 2. Turn on <b>Help on the board</b> in the menu to see what each move does and whether it leaves a piece open.</p>
  <h3>Keep moving</h3>
  <p>Your twin and Khósúmün may stand still for at most 2 of your turns, Násítámün for 3; then they must move if they can. Any piece may reposition inside one house only once; its next move must leave that house.</p>
  <h3>Winning</h3>
@@ -250,6 +266,9 @@ function twinFwd(st,p,c){const o=p.o;
   if(sOf(c)===VOID){const out=[];const r=rOf(c); if(r>0)out.push(cid(VOID,r-1)); if(r<2)out.push(cid(VOID,r+1)); if(p.awake)out.push(PATH[o][0]); return out;}
   const i=PATH[o].indexOf(c); return [i<HOME-1?PATH[o][i+1]:cid(VOID,rOf(c))];}
 function stoneFwd(o,c){const s=sOf(c),r=rOf(c),out=[];if(r>0)out.push(cid(s,r-1));if(r<NR-1)out.push(cid(s,r+1));out.push(cid(fwdSkip(o,s),r));return out;}
+// the cells each move walks through (for showing the count on the board): Map destination -> [cells after the start]
+let _routes=null;
+function pieceRoutes(st,p,n){_routes=new Map();try{pieceMoves(st,p,n);return _routes;}finally{_routes=null;}}
 function pieceMoves(st,p,n,m){
   m=m||occ(st); if(!p.alive||p.c==null) return [];
   if(frozen(st,m,p)) return [];
@@ -261,8 +280,9 @@ function pieceMoves(st,p,n,m){
   const consider=c=>{ if(c===p.c) return;
     if(isTwin&&st.opts.mode==='hard'&&sOf(p.c)===VOID&&sOf(c)===VOID) return; // Hard: the void is one place, no shuffling inside it
     if(p.repo&&sOf(c)===startS) return; // repositioned last time: must now leave this house
-    if(landOK(st,m,p,c)) res.set(c,{kind:'move',pid:p.id,to:c}); };
-  const vis=new Set([p.c]);
+    if(landOK(st,m,p,c)){ res.set(c,{kind:'move',pid:p.id,to:c});
+      if(_routes){const r=stack.slice(); if(!_routes.has(c)||_routes.get(c).length>r.length) _routes.set(c,r);} } };
+  const vis=new Set([p.c]), stack=[];
   const nb=c=> free?neighbors(c):isTwin?twinFwd(st,p,c):stoneFwd(o,c);
   const dfs=(c,rem,upTo,full)=>{
     if(upTo&&rem<full) consider(c);
@@ -273,10 +293,10 @@ function pieceMoves(st,p,n,m){
       const cost=(sOf(c)===1&&sOf(b)===1&&!(st.opts.startDelay&&START[p.o]===1&&!p.left))?0:1;
       if(cost===0&&rem===0) continue;
       if(!stepOK(st,m,p,c,b,rem-cost)) continue;
-      vis.add(b);
+      vis.add(b); stack.push(b);
       if(isTwin&&sOf(b)===10&&sOf(c)!==10) consider(b); // Stoneweaver: a twin entering must stop
       else dfs(b,rem-cost,upTo,full);
-      vis.delete(b);
+      vis.delete(b); stack.pop();
     }
   };
   if(free) dfs(p.c,n,true,n);
@@ -284,7 +304,8 @@ function pieceMoves(st,p,n,m){
   // Normal: the void is one cell for the merge. Entering it while the other twin is inside makes the merge.
   if(isTwin&&!easy){const et=twinOf(st,1-o);
     if(et.c!=null&&sOf(et.c)===VOID&&sOf(p.c)!==VOID){
-      for(const [c,a] of [...res.entries()]) if(sOf(c)===VOID){res.delete(c);res.set(et.c,{kind:'move',pid:p.id,to:et.c});}
+      for(const [c,a] of [...res.entries()]) if(sOf(c)===VOID){res.delete(c);res.set(et.c,{kind:'move',pid:p.id,to:et.c});
+        if(_routes&&_routes.has(c)){const r=_routes.get(c).slice(0,-1).concat([et.c]);_routes.delete(c);_routes.set(et.c,r);}}
     }}
   return [...res.values()];
 }
@@ -375,7 +396,7 @@ function apply(st,a){
   }
   return {events:ev,again:st._again};
 }
-return {startTurn,PATH,HOME,VOIDC,pathIndex,houseRank,overdue,NS,NR,VOID,cid,sOf,rOf,neighbors,twinNbrs,newGame,clone,occ,legalActions,pieceMoves,entryActions,throwSticks,apply,protectedAt,twinOf,nasOf,khosOf,START,blockedCells,fwdSign,loopDist,MODES};
+return {pieceRoutes,startTurn,PATH,HOME,VOIDC,pathIndex,houseRank,overdue,NS,NR,VOID,cid,sOf,rOf,neighbors,twinNbrs,newGame,clone,occ,legalActions,pieceMoves,entryActions,throwSticks,apply,protectedAt,twinOf,nasOf,khosOf,START,blockedCells,fwdSign,loopDist,MODES};
 
 })();
 const IKAI=(()=>{
@@ -470,7 +491,7 @@ const SIGNS=[null,
  {n:'Daimùtèzun',e:'The Dreamwalker',a:'none, the void',g:"'Írubámün and 'Írábúkhmün",fx:'The void. Only twins enter. Awakening and the merge happen here.'}];
 const SIDE=[{n:'Ebb',nok:"'Írubámün"},{n:'Flow',nok:"'Írábúkhmün"}];
 const SKINS={stone:{label:'Carved stone dial',shape:'dial'},cloth:{label:'Painted cloth dial',shape:'dial'},beads:{label:'Wood and glass beads',shape:'man'},cowrie:{label:'Wood and cowries',shape:'man'}};
-let pref={skin:'stone',mode:'normal',khos:true,vs:'ai',me:0,sound:true,level:'normal',tips:true,lang:'both'};
+let pref={skin:'stone',mode:'normal',khos:true,vs:'ai',me:0,sound:true,level:'normal',tips:true,lang:'both',help:'advice'};
 try{Object.assign(pref,JSON.parse(localStorage.getItem('ikPref')||'{}'));}catch(e){}
 if(!['easy','normal'].includes(pref.mode)) pref.mode='normal';
 const savePref=()=>{try{localStorage.setItem('ikPref',JSON.stringify(pref));}catch(e){}};
@@ -539,7 +560,7 @@ function drawBoard(){
     h+=`<g class="slab" data-s="13"><text x="150" y="62" text-anchor="middle" fill="#e8dcc0" font-size="22">Daimùtèzun</text><text x="150" y="680" text-anchor="middle" fill="#e8dcc0" opacity=".7" font-size="15">13 · the void</text></g>`;
     h+=tray(0,1160,150,170,190,sk)+tray(1,1160,380,170,190,sk);
   }
-  h+=`<g id="hl"></g><g id="pcs"></g>`;
+  h+=`<g id="hl"></g><g id="pcs"></g><g id="lbl"></g>`;
   svg.innerHTML=h;
   pieceEls={};
 }
@@ -586,7 +607,7 @@ function renderPieces(){
   for(const k in pieceEls) if(!seen.has(k)){pieceEls[k].remove();delete pieceEls[k];}
 }
 function renderHL(){
-  const g=$('hl'); if(!g) return; let h='';
+  const g=$('hl'); if(!g) return; let h='',lb='';
   const st=G.st;
   if(G.phase==='choose'){
     const acts=G.acts;
@@ -596,10 +617,23 @@ function renderHL(){
     if(G.sel!=null) dests=acts.filter(a=>a.kind==='move'&&a.pid===G.sel);
     else if(G.entryKind) dests=acts.filter(a=>a.kind===G.entryKind);
     const m=L.occ(st);
-    for(const a of dests){const q=cellXY(a.to);const cap=m[a.to];h+=`<circle cx="${q.x}" cy="${q.y}" r="30" class="dest${cap?' cap':''}" data-to="${a.to}"/>`;}
+    let routes=null, adv=null;
+    if(G.sel!=null&&pref.help!=='off'&&!G.replay){routes=L.pieceRoutes(st,st.pieces[G.sel],G.th.n);
+      // numbered steps: each cell on a route shows how many steps it is from the piece
+      const stepAt=new Map();for(const r of routes.values()) r.forEach((c,i)=>{if(!stepAt.has(c)||stepAt.get(c)>i+1)stepAt.set(c,i+1);});
+      const hov=G.hov!=null&&routes.get(G.hov);
+      if(hov){const p0=cellXY(st.pieces[G.sel].c);h+=`<polyline class="route" points="${[p0,...hov.map(cellXY)].map(q=>q.x.toFixed(0)+','+q.y.toFixed(0)).join(' ')}"/>`;}
+      for(const [c,k] of stepAt){ if(dests.some(a=>a.to===c)) continue; const q=cellXY(c);
+        h+=`<g class="stepn"><circle cx="${q.x}" cy="${q.y}" r="13"/><text x="${q.x}" y="${q.y+5}">${k}</text></g>`;}
+      if(pref.help==='advice') adv=adviceFor(dests);}
+    else if(G.entryKind&&pref.help==='advice'&&!G.replay) adv=adviceFor(dests);
+    for(const a of dests){const q=cellXY(a.to);const cap=m[a.to];const ad=adv&&adv.get(a);
+      h+=`<circle cx="${q.x}" cy="${q.y}" r="30" class="dest${cap?' cap':''}${ad?' '+ad.grade:''}" data-to="${a.to}"/>`;
+      if(routes&&routes.get(a.to)) h+=`<text class="destn" x="${q.x}" y="${q.y+9}">${routes.get(a.to).length}</text>`;
+      if(ad) lb+=`<text class="advl ${ad.grade}" x="${q.x}" y="${q.y+46}">${esc(ad.label)}</text>`;}
   }
   if(G.last){for(const c of G.last){const q=cellXY(c);h+=`<circle cx="${q.x}" cy="${q.y}" r="40" class="last"/>`;}}
-  g.innerHTML=h;
+  g.innerHTML=h; const gl=$('lbl'); if(gl) gl.innerHTML=lb;
 }
 // ---------- sticks ----------
 function drawSticks(th,el){
@@ -697,8 +731,46 @@ function replayTick(){if(!G||!G.replay||!G.replay.play) return;if(G.replay.i>=G.
 function resumeSave(s){$('saves').hidden=true;$('menu').hidden=true;const {st}=rebuild(s,s.rec.length);
   G={st,phase:'throw',th:null,th2:null,acts:[],sel:null,entryKind:null,log:[],aiSide:s.aiSide,last:null,throws:s.rec.length,stats:newStats(),t0:Date.now(),paused:false,gen:Math.random(),rec:s.rec.slice(),level:s.level||pref.level,id:s.id};
   logIt(`Game resumed. ${SIDE[st.turn].n} to throw.`);drawBoard();render();maybeAI();}
-// ---------- tips (Easy rules against the computer) ----------
-function tipsOn(){return G&&!G.tut&&!G.replay&&pref.tips&&G.st.opts.mode==='easy'&&G.aiSide!=null&&G.st.winner==null&&!isAI();}
+// ---------- move advice (Help on the board) ----------
+// For each move: what it does, whether it leaves your twin or Násítámün open, and how it compares with the best move.
+const PTH16=[0,4,6,4,1,1];
+function frac16(k){if(k>=16)return 'always';const g=(a,b)=>b?g(b,a%b):a;const d=g(k,16);return `${k/d} in ${16/d}`;}
+function threatTo(s2,o){ // after a move: chance (out of 16) the other side can hit each of my key pieces next turn
+  const e=1-o,m=L.occ(s2),save=s2.turn;s2.turn=e;const hit={};
+  for(let n=1;n<=5;n++){const got=new Set();
+    for(const p of s2.pieces) if(p.o===e&&p.alive&&p.c!=null) for(const a of L.pieceMoves(s2,p,n,m)){const q=m[a.to];if(q&&q.o===o)got.add(q.id);}
+    for(const id of got) hit[id]=(hit[id]||0)+PTH16[n];}
+  s2.turn=save;return hit;}
+function adviceFor(acts){
+  const st=G.st,o=st.turn,res=new Map();if(!acts.length) return res;
+  const rows=acts.map(a=>{const s2=L.clone(st);const r=L.apply(s2,a);let v=A.aiEval(L,s2,o);if(r.again&&s2.winner==null)v+=8;return {a,s2,r,v};});
+  const best=Math.max(...rows.map(x=>x.v));
+  for(const x of rows){const {a,s2,r}=x,ev=r.events.join(' ');let label='',grade='';
+    if(s2.winner===o) label='wins: Khùm!';
+    else {
+      if(/AWAKENS/.test(ev)) label='awakens';
+      else if(/sent the enemy twin/.test(ev)) label='sends their twin back';
+      else if(/captured Násítámün/.test(ev)) label='takes Násítámün';
+      else if(/captured Khósúmün/.test(ev)) label='takes Khósúmün';
+      else if(/captured a spirit stone/.test(ev)) label='takes a stone';
+      else if(/Stormscribe/.test(ev)) label='two throws next turn';
+      else if(/Skyshaper/.test(ev)) label='free stone';
+      else if(/current carries/.test(ev)) label='current: +1 house';
+      else if(/throw again/.test(ev)) label='throw again';
+      const hit=threatTo(s2,o),tw=L.twinOf(s2,o),na=L.nasOf(s2,o);
+      const mv=a.kind==='move'?s2.pieces[a.pid]:null;
+      const risk=[];
+      if(tw&&tw.c!=null&&hit[tw.id]) risk.push(`twin open ${frac16(hit[tw.id])}`);
+      if(na&&hit[na.id]) risk.push(`Násítámün open ${frac16(hit[na.id])}`);
+      if(!risk.length&&mv&&mv.alive&&hit[mv.id]) risk.push(`can be taken ${frac16(hit[mv.id])}`);
+      if(risk.length) label=(label?label+' · ':'')+risk[0];
+      else if(!label) label='safe';
+    }
+    grade=x.v>=best-3?'best':x.v>=best-25?'ok':'poor';
+    res.set(a,{label,grade});}
+  return res;}
+// ---------- tips ----------
+function tipsOn(){return G&&!G.tut&&!G.replay&&pref.tips&&G.st.winner==null&&!isAI();}
 function tipHTML(){ if(!tipsOn()) return '';
   const st=G.st,o=st.turn,m=L.occ(st);
   if(G.phase==='throw'){ // warn about danger before the throw
@@ -922,7 +994,7 @@ document.addEventListener('keydown',e=>{const tag=document.activeElement.tagName
   if(e.key===' '&&G&&G.phase==='throw'&&!isAI()&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();doThrow();}});
 $('skinSel').innerHTML=Object.entries(SKINS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
 $('signTable').innerHTML=SIGNS.slice(1).map((S,i)=>`<tr><td>${i+1}</td><td>${esc(S.n)}<br><span class="small">${esc(S.e)}</span></td><td>${esc(S.g)}</td><td>${esc(S.fx)}</td></tr>`).join('');
-if(/[?&]test/.test(location.search)) window.__ik={get G(){return G;},maybeAI,aiAct,later};
+if(/[?&]test/.test(location.search)) window.__ik={get G(){return G;},maybeAI,aiAct,later,act,render};
 // boot
 function boot(d){
   $('skinSel').value=pref.skin;
@@ -932,7 +1004,10 @@ function boot(d){
   drawBoard(); G={st:L.newGame({mode:pref.mode,khos:pref.khos}),phase:'idle',log:[],aiSide:null,acts:[]}; render(); showMenu();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+// hovering a destination draws the route the piece walks to get there
+document.addEventListener('mouseover',e=>{if(!G||G.phase!=='choose'||G.sel==null) return;const d=e.target.closest&&e.target.closest('.dest');const h=d?+d.dataset.to:null;if(h!==G.hov){G.hov=h;renderHL();}});
 }
+
 
 </script>
 <script>if(location.protocol==='https:'&&!/claude/.test(location.hostname)){document.getElementById('homeL').hidden=false;document.querySelectorAll('.almL').forEach(a=>a.hidden=false)}</script>

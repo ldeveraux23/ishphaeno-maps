@@ -153,7 +153,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td{border-top:1px solid
  <p><b>Watch a rule in action:</b></p><div class="row" id="watchRow"></div>
  <h3>Your pieces</h3>
  <ul><li><b>Twin</b> (half moon). Walks its own S-shaped path, three cells in each house, like senet: Ebb from house 1 to 12, Flow from 12 to 1, then into Daimùtèzun. It only moves forward, either the full throw or half of it rounded up (a 5 lets you move 5 or 3). Once awakened it keeps walking: out of Daimùtèzun, round its path again, and back in. It captures any enemy stone or Násítámün it lands on, except in Veilborn. If Násítámün captures it, it returns to its start, or the next free cell along its path if the start is taken.</li>
- <li><b>Násítámün</b> (star). Free range: moves in any direction, up to the throw. Must move at least every 3 of your turns. The only piece that can capture a twin. Your pieces touching her are protected. If captured she is gone.</li>
+ <li><b>Násítámün</b> (star). Free range: moves in any direction, up to the throw. Must move at least every 3 of your turns. The only piece that can capture a twin. Your pieces touching her are protected. If captured she is gone until your twin next awakens: then she is reborn on your start house (once a game).</li>
  <li><b>7 spirit stones</b>. Start in your ancestral tray. Enter on your start house or Ghostroot (house 7) with a whole throw. Move forward only (round the dial in your twin's direction, or across the rings of a house), the full throw or half of it.</li>
  <li><b>Khósúmün</b>. <i>Normal:</i> he must join. On your turn right after your twin awakens you may spend the throw to summon him onto Eclipseguard (house 9); if you don't, you must summon him the next time your awakened twin stands in Eclipseguard. <i>Easy (optional):</i> once your twin has awakened, while it stands in Eclipseguard you may spend a throw to summon him, or never. He moves up to the throw, cannot capture, and freezes enemy pieces touching him. If captured he is gone and the captor throws again.</li></ul>
  <h3>A turn</h3>
@@ -165,6 +165,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}td{border-top:1px solid
  <li><b>Násítámün and Khósúmün:</b> any mix of steps, up to the throw. They can't enter or cross Daimùtèzun.</li>
  <li>Throws: 2 is the most common (3 in 8), then 1 and 3 (1 in 4 each); 4 and 5 are rare (1 in 16 each).</li></ul>
  <p>When you pick a piece, the board numbers each cell by its step count. Hover a ringed cell to see the route.</p>
+ <h3>Stones and defence</h3>
+ <ul><li><b>Capture:</b> a stone takes an enemy stone, Násítámün or Khósúmün by landing on it. Stones can't take twins.</li>
+ <li><b>Shield:</b> two of your pieces on the same ring, in houses side by side, protect each other, your twin included. Not in Solheart.</li>
+ <li><b>Wall:</b> three in a row on one ring block enemy stones and Násítámün. Twins walk through.</li>
+ <li><b>Gate:</b> a stone in Eclipseguard stops the enemy twin passing.</li>
+ <li><b>Defending your twin:</b> keep a stone beside it on its ring, keep it touching your Násítámün, hide it in Veilborn or Daimùtèzun, park Khósúmün next to the enemy Násítámün to freeze her, or take her.</li></ul>
  <h3>Good moves</h3>
  <ol><li>Merge if you can.</li><li>Keep your twin away from the enemy Násítámün: 1 step away she always reaches it, 2 steps 3 in 4, 3 steps 3 in 8. Your twin is safe in Veilborn, in Daimùtèzun, beside a friend on its ring, or touching your Násítámün.</li><li>Capture their Násítámün if you can: she is the only piece that can send your twin back.</li><li>Move your twin on.</li><li>End with your pieces protected.</li></ol>
  <p>In the chase, both twins can strike. A twin 2 steps from the other merges 11 times in 16, 1 step 5 in 8, 3 steps 5 in 16, 4 or 5 steps only 1 in 16. So end your move 4 or 5 steps away, never 1 or 2. Turn on <b>Help on the board</b> in the menu to see what each move does and whether it leaves a piece open.</p>
@@ -206,6 +212,7 @@ function newGame(opts){
   opts=Object.assign({mode:'normal',khos:true},opts||{});
   if(opts.mode!=='easy'){ opts.khos=true; if(opts.vigilAny==null) opts.vigilAny=true; if(opts.vigilLen==null) opts.vigilLen=20; }
   if(opts.startDelay==null) opts.startDelay=true;
+  if(opts.nasReborn==null) opts.nasReborn=true; // Éné 2026-12-22: a fallen Násítámün is reborn when your twin awakens (once a game)
   const st={opts,turn:0,pieces:[],hand:[7,7],twinWait:[false,false],foresight:[false,false],
     khosUsed:[false,false],khosOffer:[null,null],khosOwed:[false,false],winner:null,draw:false,vigil:null,my:[0,0],used:[[],[]],log:[]};
   for(const o of [0,1]){const s=START[o];
@@ -319,6 +326,7 @@ function entryActions(st,o){
   const empty=s=>[0,1,2].map(r=>cid(s,r)).filter(c=>!m[c]&&!blk.has(c));
   if(st.twinWait[o]){const c0=PATH[o][0]; if(!m[c0]) acts.push({kind:'twinEnter',o,to:c0});}
   if(st.hand[o]>0){ const cs=new Set([...empty(START[o]),...empty(7)]); for(const c of cs) acts.push({kind:'enter',o,to:c}); }
+  if(st.opts.nasTray&&st.nasHand&&st.nasHand[o]){ const cs=new Set([...empty(START[o]),...empty(7)]); for(const c of cs) acts.push({kind:'nasEnter',o,to:c}); }
   const tw=twinOf(st,o);
   // Khósúmün: Normal/Hard offer him right after awakening (spend the throw); otherwise when the awakened twin stands in Eclipseguard
   const offer=st.khosOffer[o]!=null;
@@ -357,7 +365,7 @@ function sendTwinHome(st,tw){
 }
 function capture(st,q,ev){
   if(q.t==='stone'){q.alive=false;q.c=null;st.hand[q.o]++;ev.push(`captured a spirit stone`);}
-  else if(q.t==='nas'){q.alive=false;q.c=null;ev.push(`captured Násítámün`);}
+  else if(q.t==='nas'){q.alive=false;q.c=null;if(st.opts.nasTray){st.nasHand=st.nasHand||[0,0];st.nasHand[q.o]=1;q.down=st.my[q.o];}ev.push(`captured Násítámün`);}
   else if(q.t==='khos'){q.alive=false;q.c=null;ev.push(`captured Khósúmün (throw again)`);st._again=true;}
   else if(q.t==='twin'){sendTwinHome(st,q);ev.push(`sent the enemy twin back to its start`);}
 }
@@ -365,6 +373,7 @@ function fwdSign(o,s){return o===0?nextS(s):prevS(s);}
 function apply(st,a){
   const o=st.turn,ev=[];st._again=false;let captured=false;
   if(a.kind==='enter'){st.hand[o]--;st.pieces.push({id:st.pieces.length,o,t:'stone',c:a.to,moved:st.my[o],prev:null,repo:false,alive:true,left:sOf(a.to)!==START[o]});ev.push(`entered a spirit stone on sign ${sOf(a.to)}`);}
+  else if(a.kind==='nasEnter'){const n=st.pieces.find(q=>q.o===o&&q.t==='nas');n.alive=true;n.c=a.to;n.moved=st.my[o];n.prev=null;n.repo=false;n.left=sOf(a.to)!==START[o];st.nasHand[o]=0;ev.push('Násítámün returns from the tray');}
   else if(a.kind==='twinEnter'){const tw=twinOf(st,o);tw.c=a.to;st.twinWait[o]=false;tw.moved=st.my[o];ev.push('brought the twin back onto its start');}
   else if(a.kind==='khosEnter'){st.khosUsed[o]=true;st.khosOffer[o]=null;st.khosOwed[o]=false;st.pieces.push({id:st.pieces.length,o,t:'khos',c:a.to,moved:st.my[o],prev:null,repo:false,alive:true});ev.push('sacrificed the throw to summon Khósúmün at Eclipseguard');}
   else if(a.kind==='move'){
@@ -386,6 +395,9 @@ function apply(st,a){
     if(s===12&&captured&&!(st.opts.startDelay&&START[o]===12&&!p.left)&&fx(12)){st._again=true;ev.push('Heartforged: throw again');}
     if(p.t==='twin'&&sOf(p.c)===VOID&&sOf(from)!==VOID) st.used[o]=[]; // a new lap: sign bonuses refresh
     if(p.t==='twin'&&sOf(p.c)===VOID&&!p.awake){p.awake=true;p.laps=1;p.seen=[];ev.push('the twin AWAKENS');
+      if(st.opts.nasReborn){st.reborn=st.reborn||[false,false];const n=st.pieces.find(q=>q.o===o&&q.t==='nas');
+        if(n&&!n.alive&&!st.reborn[o]){const m3=occ(st);const c=[cid(START[o],1),cid(START[o],0),cid(START[o],2),cid(7,1),cid(7,0),cid(7,2)].find(x=>!m3[x]);
+          if(c!=null){n.alive=true;n.c=c;n.moved=st.my[o];n.prev=null;n.repo=false;n.left=false;st.reborn[o]=true;ev.push('Rïkha: Násítámün is reborn');}}}
       if(st.opts.mode!=='easy'&&st.opts.khos&&!st.khosUsed[o]){st.khosOffer[o]=st.my[o];ev.push('Khósúmün may be summoned now by spending your next throw');}}
     else if(p.t==='twin'&&p.awake&&p.laps===1){
       const sn=new Set(p.seen);for(const x of (a.via||[])) if(x!==VOID) sn.add(x); if(sOf(p.c)!==VOID) sn.add(sOf(p.c)); p.seen=[...sn].sort((x,y)=>x-y);
@@ -700,7 +712,7 @@ function stepRec(st,e){ // replay one recorded throw: the same logic the live ga
   if(e.a){r=L.apply(st,e.a); again=again||r.again;}
   if(st.winner==null&&!again){st.turn=1-st.turn;L.startTurn(st);}
   return r;}
-function rebuild(s,upto){const st=L.newGame(s.opts);const evs=[];for(let k=0;k<upto&&k<s.rec.length;k++){const r=stepRec(st,s.rec[k]);evs.push(r);}return {st,evs};}
+function rebuild(s,upto){const st=L.newGame(Object.assign({nasReborn:false},s.opts));const evs=[];for(let k=0;k<upto&&k<s.rec.length;k++){const r=stepRec(st,s.rec[k]);evs.push(r);}return {st,evs};}
 const PNAME={twin:'twin',nas:'Násítámün',stone:'spirit stone',khos:'Khósúmün'};
 function describe(st,e){const who=SIDE[e.o].n;let t=`${who} throws ${e.th.n}`;
   if(!e.a) return t+': no legal move.';

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Quiet Thread, sheet music | Sekh Universe Almanac</title><meta name="description" content="A playable full score in the Nọk notation.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>:root{color-scheme:light}*{box-sizing:border-box;min-width:0}body{margin:0;background:#f3e3c4;color:#2b0d05;font:18px/1.45 "Alegreya Sans",Candara,sans-serif;--ink:#1d0f08;--och:#b8351c;overflow-x:clip}main{max-width:1080px;margin:auto;padding:0 max(3vw,14px) 60px}
+h1,h2{font-family:Alegreya,Georgia,serif;line-height:1.1;margin:0;text-align:center}h1{font-size:clamp(38px,6vw,60px);margin-top:18px}.sub{text-align:center;margin:6px 0 26px}h2{font-size:25px;color:var(--och);margin:26px 0 4px}
+.bar{position:sticky;top:0;z-index:2;background:#f3e3c4;padding:10px 0;display:flex;gap:8px;border-bottom:1px solid #1d0f0833}button{font:inherit;color:inherit;min-height:46px;border-radius:6px;border:1.5px solid #2b0d0580;background:transparent;padding:6px 18px;cursor:pointer}#go{background:#a5341c;border-color:#a5341c;color:#fff4e2;font-weight:700;min-width:120px}button[aria-pressed=true]{background:#2b0d05;color:#fff4e2}:focus-visible{outline:3px solid #0b6f6a;outline-offset:2px}
+svg{display:block;width:100%;height:auto}.sys{margin:0 0 14px;cursor:pointer}.mono{--och:#1d0f08}
+.ln{stroke:var(--ink);stroke-width:1.4}.sg{fill:none;stroke:var(--och);stroke-width:6;stroke-linecap:round}.thin{stroke-width:4}.mk{fill:var(--och)}.mkl{stroke:var(--och);stroke-width:5;fill:none;stroke-linecap:round}.nt{fill:var(--och)}.tl{stroke:var(--och);stroke-width:4.4;fill:none;stroke-linecap:round}.on .nt{fill:#0b6f6a}.on .tl{stroke:#0b6f6a}.six{fill:var(--ink)}.r{fill:none;stroke:var(--och);stroke-width:3.4}.th{stroke:var(--och);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.kn{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round}.nmr{stroke:var(--ink);stroke-width:2.8;fill:none;stroke-linejoin:round;stroke-linecap:round}.sgw{stroke:var(--och);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.pn{font:italic 700 17px Alegreya,Georgia,serif;fill:#5a2b16}
+#key{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px;margin-top:10px}#key>div{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;line-height:1.25}@media(max-width:760px){#key{grid-template-columns:1fr 1fr}}
+@media print{@page{size:A4;margin:12mm}.bar,audio{display:none}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;padding:0}.sys,.key{break-inside:avoid}h1{margin-top:0}}
+
+#cast{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;margin:14px 0 24px}
+.nk{fill:none;stroke:#5a2b16;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.nks{display:inline-block;overflow:visible;height:1.25em;vertical-align:-.3em;margin-right:.35em;max-width:100%}.nks .nk{stroke:var(--och)}h1{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 28px}h1 .nks{height:.95em;margin:0;flex:none}@media(max-width:600px){h1 .nks{height:44px}}#cast span{white-space:nowrap}
+#cast .nks,h1 .nks{width:auto;min-width:0;flex:none}#cast{gap:10px 26px}#cast span{display:inline-flex;align-items:center;gap:7px}#cast .nks{height:24px;margin:0}@media(max-width:600px){#cast{display:grid;grid-template-columns:auto;justify-content:center;gap:7px}h1 .nks{max-width:100%;height:40px}}
+.bk{margin:12px 0 4px}.bk a{color:#a5341c}@media print{.bk{display:none}}</style></head><body><main><p class="bk"><a href="earth-nok-music.html">Music of the Nok</a></p><div class="bar"><button id="go">Play</button><button id="ink" aria-pressed="false">All in black</button></div>
+<h1>The Quiet Thread</h1>
+<div id="cast"></div>
+<div id="sheet"></div>
+<audio id="au" src="audio/nok/qt.mp3" preload="auto"></audio>
+<section class="key"><h2>Reading the signs</h2><div id="key"></div></section>
+<footer style="margin-top:40px;font-size:15px">All rights reserved. &copy; E.N. Sinclair.</footer></main><script>/* y of step n (0 = Kó) in a set whose bottom line is at y0; spacing 22 per line, so 11 per step */
+const Y=(n,y0)=>y0-n*11;
+const lines=(y0,a,b)=>[0,2,4].map(n=>`<path class="ln" d="M${a} ${Y(n,y0)}H${b}"/>`).join('');
+/* the Kó sign: two brush strokes whose point sits on the bottom line */
+const K=(x,y)=>`<path class="sg" d="M${x-4} ${y-52}C${x+2} ${y-34} ${x+16} ${y-14} ${x+32} ${y}C${x+16} ${y+8} ${x+4} ${y+18} ${x-2} ${y+34}"/><path class="sg thin" d="M${x-8} ${y-36}C${x-2} ${y-22} ${x+4} ${y-10} ${x+13} ${y}C${x+5} ${y+5} ${x-1} ${y+12} ${x-5} ${y+20}"/>`;
+const mark=(r,x,y)=>r===0?`<path class="mkl" d="M${x-4} ${y+50}H${x+28}"/>`:`<circle class="mk" cx="${r===1?x-17:x+20}" cy="${r===1?y-17:y-53}" r="6"/>`;
+const clef=(r,x,y)=>K(x,y)+mark(r,x,y);
+/* heads are tall enough to touch the lines around them; tails run in a space, never on a line */
+const note=(x,y,len,n,id)=>{const L=n%2===0,e=x+Math.max(8.5,len-17);return`<g data-id="${id}"><path class="tl" d="${L?`M${x+4} ${y-3}Q${x+5} ${y-11} ${x+8} ${y-11}H${e}`:`M${x+6} ${y}H${e}`}"/><path class="nt" d="M${x-8.5} ${y+2}L${x+1} ${y-11}L${x+8.5} ${y-2}L${x-1} ${y+11}Z"/></g>`};
+const jai=(x,y)=>`<path class="up" d="M${x-6} ${y-14}L${x} ${y-22}L${x+6} ${y-14}"/>`,jau=(x,y)=>`<path class="up" d="M${x-6} ${y+14}L${x} ${y+22}L${x+6} ${y+14}"/>`;
+/* leaning strokes above the staff: falling = down, rising = up; one or two */
+const lean=(x,y,v)=>[...Array(Math.abs(v))].map((_,i)=>{const a=x+(i-(Math.abs(v)-1)/2)*6;return`<path class="ln2" d="M${a-3.5} ${v<0?y-9:y}L${a+3.5} ${v<0?y:y-9}"/>`}).join('');
+const tick=(x,y0)=>{const y=Y(3,y0);return`<path class="up" d="M${x-7} ${y+5}L${x} ${y-6}L${x+7} ${y+5}"/>`};
+/* Simplified Nọk Script, drawn from Éné's notebook chart. nokText('Thímù’obu') -> {d, w}; every syllable is 40 tall. */
+const NV={a:'0 24,9 0,20 24',á:'20 0,10 9,0 24|10 9,19 24',ä:'0 24,9 0,20 24|.9 17',à:'8 0,11 9,0 24|11 9,22 24',ạ:'0 24,9 0,20 24|6 16,13 16',
+é:'19 0,19 10,4 12,4 26',ë:'19 0,19 10,4 12,4 26|.9 3',è:'20 0,20 12,4 12,4 26|11 1,11 12',ẹ:'4 0,4 12,17 13,17 26',e:'4 26,4 10,17 0,16 11,4 14',
+i:'0 0,20 0|10 0,10 24',í:'4 0,16 0|0 6,20 6|10 6,10 24',ï:'0 0,20 0|10 0,10 24|.16 12',ì:'0 0,20 0|10 0,10 24|0 24,20 24',ị:'0 0,20 0|10 0,10 24|2 13,18 13',
+u:'0 0,10 24,20 0',ú:'2 1,2 14,16 12|23 0,10 26',ü:'2 1,2 14,16 12|23 0,10 26|.10 5',ù:'0 0,10 24,20 0|.10 7',ụ:'0 0,10 24,20 0|6 6,14 6',
+o:'2 8,20 8,20 24,2 24,2 8|11 0,11 8',ó:'2 10,20 7,20 24,2 24,2 10|11 8,18 0',ö:'2 4,20 4,20 24,2 24,2 4|.11 14',ò:'2 8,20 8,20 24,2 24,2 8|11 8,6 0|7 16,15 16',ọ:'2 4,20 4,20 24,2 24,2 4|7 14,15 14',
+ai:'0 24,9 0,20 24,0 24',ei:'0 0,18 0,18 11,6 12,6 26',oi:'0 0,22 0|11 0,11 8|3 8,19 8,19 24,3 24,3 8',au:'0 0,10 24,20 0|6 7,14 7|10 1,10 7'},
+/* consonant: strokes, then the box its vowel sits in (x0 y0 x1 y1), then its width alone */
+NC={b:['2 0,24 -1,24 14,2 16',[2,19,24,40],24],d:['24 0,3 1,3 15,24 15',[3,19,24,40],24],k:['2 0,24 8,2 16',[3,19,24,40],24],g:['24 0,2 8,24 16',[3,19,24,40],24],
+sh:['0 10,8 10,8 0,24 0,24 10,32 10',[6,14,26,40],32],zh:['0 10,10 10,16 0,22 9,32 9',[6,14,26,40],32],h:['0 13,9 1,16 13,27 0',[3,17,24,40],26],ch:['4 0,12 9,22 0|12 9,2 17,22 17',[2,20,23,40],24],
+kh:['0 0,4 40,13 23,20 40,28 19',[7,0,25,18],28],m:['0 40,0 0,33 0,33 40',[7,9,26,36],33],mw:['0 40,0 0,33 0,33 40|33 0,41 13,54 -2',[7,9,26,36],54],nw:['0 40,0 3,24 0,24 13,34 11,29 24',[6,13,22,40],34],gw:['16 0,2 20,18 17,13 40,25 36',[31,14,50,40],25],
+n:['0 40,0 0,28 0',[8,9,27,40],28],w:['0 40,0 3,16 12,29 0',[8,16,28,40],29],
+t:['0 0,18 0,18 40',[24,14,43,40],18],th:['0 0,24 0,30 8,40 0|12 0,12 40',[19,14,39,40],40],z:['2 0,20 0,10 14,20 14,20 40',[26,14,45,40],20],r:['0 24,0 38,13 38,13 9,25 0',[20,14,39,40],25],
+y:['0 0,12 17,24 0|12 17,12 40',[20,15,39,40],24],ng:['0 40,0 6,23 0,18 9',[8,14,28,40],23],ngw:['0 40,0 2,14 0,12 14,25 4,36 0',[17,17,36,40],36],kw:['0 2,12 19,21 3,26 13,37 0|12 19,12 40',[20,17,40,40],37],
+gb:['12 0,1 20,18 16,17 37,0 39',[24,12,43,40],18],p:['0 40,0 0,15 8,6 16',[16,14,34,40],15],s:['12 0,2 18,16 18,16 40',[21,12,40,40],16],f:['4 0,4 40|4 16,18 13',[13,18,32,40],18],"'":['0 6,0 1,13 0,13 15',[15,8,35,40],14]};
+function nokText(t){const Z=t.normalize('NFC').toLowerCase().replace(/[‘’]/g,"'"),re=/ngw|mw|nw|gw|ng|kh|ch|sh|zh|th|kw|gb|ai|ei|oi|au|./gu,K=Z.match(re);let d='',x=0,w=0;
+const pen=(s,f)=>s.split('|').map(p=>{if(p[0]==='.'){const[a,b]=f(...p.slice(1).split(' ').map(Number));return`M${a.toFixed(1)} ${b.toFixed(1)}h.01`}return'M'+p.split(',').map(q=>f(...q.split(' ').map(Number)).map(v=>+v.toFixed(1)).join(' ')).join('L')}).join('');
+for(let i=0;i<K.length;i++){const c=K[i];if(c===' '){x+=16;continue}const C=NC[c];if(!C){if(NV[c]){d+=pen(NV[c],(a,b)=>[x+a,b*1.3+8]);x+=30}else console.warn('no letter',c,t);continue}
+const v=NV[K[i+1]];d+=pen(C[0],(a,b)=>[x+a,b]);if(v){const[a,b,e,f]=C[1],s=(f-b)/26;d+=pen(v,(p,q)=>[x+a+p*(e-a)/23,b+q*s]);x+=Math.max(C[2],e)+8;i++}else x+=C[2]+8}
+return{d,w:x-8}}
+/* one svg group, h tall, top left at x y */
+const nokG=(t,x,y,h,cls='nk')=>{const n=nokText(t),s=h/40;return`<g transform="translate(${x} ${y}) scale(${s})"><path class="${cls}" d="${n.d}"/></g>`},nokW=(t,h)=>nokText(t).w*h/40,nokS=(t,cls='')=>{const n=nokText(t);return`<svg class="nks ${cls}" viewBox="-3 -4 ${n.w+6} 48" style="aspect-ratio:${n.w+6}/48" aria-hidden="true"><path class="nk" d="${n.d}"/></svg>`};
+/* Éné's own letters and numerals, traced stroke by stroke from the notebook pages */
+const GL={gb:['M8 0L1 12L12 9L11 21L0 22',12],n:['M0 22V0L16 -1',16],b:['M0 0L17 -1V18L1 19',17],ngw:['M0 22V1L9 0L7 10L14 3L23 0',23],
+/* the strong forms, each one sign: Éné's design */
+'gb+gb':['M8 0L1 12L12 9L11 21L0 22M27 0L20 12L31 9L30 21L19 22M8 0H27',31],'n+n':['M0 22V0L38 -1M22 22V-.5',38],'b+b':['M0 0L20 -1V20L1 21M8 6.5L20 6M8 14L20 13.500',20],'ngw+ngw':['M0 22V1L9 0L7 10L14 3L23 0V22',23]},
+sgn=(k,x,y,c='sgw')=>`<path class="${c}" transform="translate(${x} ${y})" d="${GL[k][0]}"/>`,
+word=(k,x,y)=>sgn(k,x,y),wide=k=>GL[k][1],
+NUM={6:'M-10 -9C-10 9 -6 11 0 11S10 9 10 -9M-10 0H10',12:'M-11 -12C-15 8 -9 15 0 15S15 8 12 -12M-5 -9L5 -3L-6 2L7 9L4 2',4:'M0 -13L10 0L0 13L-10 0Z',36:'M-12 -10H12C12 8 8 12 0 12S-12 8 -12 -10M-12 0H12',2:'M-7 -12L6 -4L-7 2L8 12L6 4',3:'M-5 -11H4L10 11H-9Z'},
+num=(k,x,y)=>`<path class="nmr" transform="translate(${x} ${y})" d="${NUM[k]}"/>`;
+const $=q=>document.querySelector(q);
+const CHQ={K:[0,2,4],F:[-1,0,2],D:[-3,-1,0],T:[-2,0,1]},SHC={K:[0,2,4,6],F:[0,2,5,6],D:[0,3,5,6],T:[0,1,4,6]};
+const A1=[[0,4,4,1],[4,2,3],[6,5,2],[12,2,2],[14,1,3],[15,3,4,1],[18,5,1],[24,3,6],[27,3,5],[30,3,4,1],[33,1,3],[34,2,2],[36,2,1],[38,1,2],[39,3,1],[42,6,0]],
+A2=[[0,4,4],[4,2,3],[6,5,2],[12,2,2],[14,1,3],[15,3,4,1],[18,3,5],[21,2,4],[24,3,8],[27,3,5],[30,2,5],[32,4,4,1],[36,2,3],[38,1,2],[39,3,1],[42,6,0]],
+B=[[0,2,6],[2,1,8],[3,3,9],[6,5,8],[12,2,6],[14,1,8],[15,3,9],[18,5,8],[24,3,11],[27,2,9],[29,1,8],[30,5.5,10],[36,3,8],[39,3,6],[42,4,7],[46,2,6]],BEND_A2=0;
+const CA='KFKTFKTK',CA2='KFKFFKTK',CB='FFDKDKFT',tn=L=>L.map(([s,l,d,b])=>[s,l,Math.min(d,6),b&&d>0&&d<6]);
+/* each verse is eight bars of six; the performance times are the same ones the players use */
+const V=[{n:'One thread',intro:1,steps:12,parts:['kombu']},{n:'Two threads',ch:CA,u:.375,rip:1,sha:tn(A1),steps:48,parts:['sha','kombu']},{n:'Closer',ch:CA2,u:.375,rip:1,turn:7,sha:tn(A2),steps:48,parts:['sha','kombu']},{n:'A breath answers',ch:CB,u:.335,strum:1,bone:B.map(([s,l,d])=>[s,l,d-6]),steps:48,parts:['bone','kombu','sha']},{n:'It aches',ch:CA2,u:.335,strum:1,nini:A2.map(([s,l,d])=>[s,l,d]),drum:[0,24],steps:48,parts:['nini','kombu','sha']},{n:'Two threads again',ch:CA,u:.4,rit:1,rip:1,sha:tn(A1),steps:48,parts:['sha','kombu']},{n:'One thread',outro:1,steps:12,parts:['moon','kombu']}];
+{let t=.2;const sl=[1,1,1,1.08,1,1,1.08,1.25];for(const v of V){v.st=[];if(v.intro){for(let i=0;i<=12;i++)v.st.push(t+i*.21);t=3.6}else if(v.outro){const k=[0,.5,1,1.35,1.7,2.15,2.6,3.1,3.6,4.1,4.6,5.1,5.8];k.forEach(x=>v.st.push(t+x))}else{let x=t;for(let b=0;b<8;b++)for(let s=0;s<6;s++){v.st.push(x);x+=v.u*sl[b]*(v.rit?1+.05*b:1)}v.st.push(x);t=x}}}
+const NAME={kombu:'Kómbu’obu',sha:'Shä’obu',bone:'Bánùmwutù',nini:'Níní’obu',moon:'Khùmwutù'};
+const rest=(x,y,len)=>`<circle class="r" cx="${x}" cy="${y}" r="6"/>${len>22?`<path class="tl" d="M${x+7} ${y}H${x+len-10}"/>`:''}`,bend=(x,y)=>`<path class="th" d="M${x-22} ${y+17}C${x-21} ${y+5} ${x-17} ${y+1} ${x-10} ${y+1}"/>`,curl=(x,y)=>`<path class="tl" style="stroke-width:3.6" d="M${x} ${y}C${x+16} ${y} ${x+17} ${y-15} ${x+7} ${y-15}C${x} ${y-15} ${x+1} ${y-6} ${x+8} ${y-6}"/>`,ring=(x,y)=>[0,11,22].map((a,i)=>`<circle class="mk" cx="${x+a}" cy="${y}" r="${3-i*.7}"/>`).join('');
+/* a change, drawn as a diagonal: the higher end is always the stronger or faster one */
+const slope=(k1,x1,k2,x2,y,up)=>{const a=wide(k1),h=26,y1=up?y+h:y,y2=up?y:y+h;return word(k1,x1,y1)+`<path class="sgw" d="M${x1+a+9} ${y1+(up?8:14)}L${x2-9} ${y2+(up?14:8)}"/>`+word(k2,x2,y2)};
+function build(PER){const w=PER===24?33.6:34,X0=PER===24?146:122,XB=s=>X0+s*w+Math.floor(s/12)*16,W=XB(PER-.01)+14;let out='',id=0;const MAP=[];
+V.forEach((v,vi)=>{for(let a=0;a<v.steps;a+=PER){const z=Math.min(v.steps,a+PER),X=s=>XB(s-a),R=v.steps===12?XB(11.99)+10:W-4;let g='',y=v.n&&a===0?20:8;const first=vi===0;
+const add=(s,L,x,yy,len,n)=>{const i='n'+id++;MAP.push([v.st[Math.floor(s)]+(s%1)*(v.st[Math.floor(s)+1]-v.st[Math.floor(s)]||0),0,i,L,vi,s]);return note(x,yy,len,n%6,i)};
+for(const p of v.parts){if(!v.strum||p!=='sha')if((v[p]||[]).some(n=>n[0]>=a&&n[0]<z&&n[2]>7))y+=24;const two=p==='kombu',top=y,reach=!two;let base=top+(two?(v.intro||(v.turn&&a+PER>42&&a<48)||v.rit&&z===48||v.outro?110:110):110);const sky=base,low=two?base+108:base,YN=d=>two?(d>5?Y(d-6,sky):Y(d,low)):d>5?base-86-(d-6)*11:Y(d,base);
+g+=lines(low,8,R)+(two?lines(sky,8,R):'')+`<g transform="translate(26 ${low}) scale(.62)">${clef(p==='sha'?0:two?1:2,0,0)}</g>`+(two?`<g transform="translate(26 ${sky}) scale(.62)">${clef(2,0,0)}</g>`:'')+(first||a===0?num(12,82,low-22)+(two?num(12,82,sky-22):''):'')+`<text class="pn" x="8" y="${(two?sky:base)-70}">${NAME[p]}</text>`+nokG(NAME[p],9,(two?sky:base)-104,17);
+const led=(x,d,len)=>d<6||two?'':`<path class="ln" d="M${x-17} ${base-86}H${x+Math.max(18,len-8)}"/>`+(d>7?`<path class="ln" d="M${x-17} ${base-108}H${x+Math.max(18,len-8)}"/>`:'');
+const put=(s,l,d,x=X(s),b)=>{const e=Math.min(s+l,z),len=Math.max(20,(X(Math.min(e,z-.01))-X(s))-(x-X(s))-(e===a+12&&z-a===24?20:0));return led(x,d,len)+add(s,l,x,YN(d),len,d)+(b?bend(x,YN(d)):'')};
+const lineOf=L=>{let q=a,h='';L.filter(n=>n[0]>=a&&n[0]<z).forEach(([s,l,d,b])=>{if(s-q>=1)h+=rest(X(q)+4,base-73,(s-q)*w);h+=put(s,l,d,X(s),b);q=s+l});if(z-q>=1)h+=rest(X(q)+4,base-73,(z-q)*w);return h};
+const loudY=low+20;
+if(v.intro){[0,2,4,6,8,10].forEach(d=>g+=put(d,2,d));g+=ring(X(11)+14,YN(10)-11)+word('ngw',X(0)-6,top+4)+slope('gb+gb',X(0)-6,'gb',X(8),loudY,1)}
+else if(v.outro){if(p==='moon')g+=rest(X(0)+4,base-73,6*w)+put(6,5,0)+curl(X(11)-4,Y(0,base)-11);else{[[0,0],[1,4],[2,6],[4,10]].forEach(([s,d])=>g+=put(s,2,d)+ring(X(s+2)+(s===2?4:-6),YN(d)-(d%2?0:11)));g+=word('gb+gb',X(0)-6,loudY)}}
+else if(two){for(let b=a/6;b<z/6;b++){const s0=b*6,c=CHQ[v.ch[b]],lo=c.map(d=>d<0?d+6:d).sort((x,y)=>x-y),up=[...lo,lo[0]+6];
+const rip=(s,L,l)=>{const x=X(s)+6,ys=[YN(L[0]),YN(L.at(-1))];let h='',xo=0;h+=`<path class="th" d="M${x-14} ${ys[0]+7}${[...Array(Math.max(2,Math.round((ys[0]-ys[1]+14)/14)))].map((_,i)=>`q${i%2?-8:8} -7 0 -14`).join('')}"/>`;L.forEach((d,k)=>{xo+=k?(d-L[k-1]===1&&d!==6?15:8):0;h+=add(s+k*.14/(v.st[s+1]-v.st[s]),l,x+xo,YN(d),l*w-xo-14,d)});return h};
+if(b===v.turn){const N=11,e=v.st[48]-v.st[42],aa=.14,m=e/N,k1=2*(m-aa)/(N-1);let t=0;[0,1,2,3,2,1,0,1,2,3,1].forEach((j,k)=>{const f=t/e*6;g+=add(s0+Math.min(5.99,f),1,X(s0)+f*w*(z===48?.97:1),YN(up[j]),10,up[j]);t+=aa+k1*k});g+=slope('b',X(42)-4,'ngw',X(46.8),top+4,0)}
+else if(v.rip){g+=rip(s0,up,b%2?3:6);if(b%2)g+=rip(s0+3,[lo[1],lo[2]],3)}
+else[c[0],c[1],c[2],c[0]+6,c[2],c[1]].map(d=>d<0?d+6:d).forEach((d,k)=>g+=put(s0+k,1,d))}
+if(a===0&&!v.rit)g+=word('gb',X(0)-6,loudY);if(v.rit&&a===0)g+=word('gb',X(0)-6,loudY);if(v.rit&&z===48){g+=slope('gb',X(36+(PER===12?0:0))-6,'gb+gb',X(45),loudY,0)+slope('ngw',X(36)-6,'ngw+ngw',X(45),top+4,0)}}
+else if(v.strum&&p==='sha'){for(let b=a/6;b<z/6;b++){const C=SHC[v.ch[b]],s0=b*6,hit=(s,N,dn,l)=>{const x=X(s)+7,o=[...N].sort((p,q)=>p-q),t=YN(o.at(-1))-8,f=YN(o[0])+10;let h=`<path class="th" d="${dn?`M${x-17} ${t}V${f}M${x-22} ${f-8}L${x-17} ${f+1}L${x-12} ${f-8}`:`M${x-17} ${f}V${t}M${x-22} ${t+8}L${x-17} ${t-1}L${x-12} ${t+8}`}"/>`;o.forEach((d,k)=>{const nx=x+(k&&d-o[k-1]===1&&d<6?15:0),len=l*w-(nx-X(s))-16;h+=led(nx-2,d,len)+add(s,l,nx,YN(d),len,d)});return h};
+g+=hit(s0,C,1,3)+hit(s0+3,C.slice(1),0,b%2?2:3);if(b%2)g+=hit(s0+5,C.slice(2),0,1)}if(a===0)g+=word('gb',X(0)-6,loudY)}
+else{g+=lineOf(v[p]);if(a===0&&(p==='bone'&&vi===3||p==='nini'))g+=word('n',X(0)-6,loudY);if(a===0&&p==='sha')g+=word('n',X(0)-6,loudY)}
+if(z-a===24)g+=`<path class="kn" d="M${X(a+12)-20} ${sky-52}V${low+8}"/>`;
+if(vi===6&&z===12)g+=`<path class="kn" style="stroke-width:3.4" d="M${R-10} ${sky-54}V${low+2}l-7 13m7 -13v15m0 -15l7 13"/>`;else g+=`<path class="kn" d="M${R} ${sky-52}V${low+8}"/>`;
+y=low+(p==='kombu'&&(v.intro||v.rit&&z===48)?76:p==='sha'&&!v.strum||a===0?50:40)}
+for(let s=a;s<z;s+=2)g+=`<circle class="six" cx="${X(s)}" cy="${y+4}" r="${s%6?1.8:4}"/>`;y+=20;
+if(v.drum)v.drum.filter(s=>s>=a&&s<z).forEach(s=>{g+=`<path class="mk" d="M${X(s)+13} ${y+4}A13 13 0 0 1 ${X(s)-13} ${y+4}Z"/>${nokG('Dórinkèkè',X(s)+22,y+1,17)}<text class="pn" x="${X(s)+30+nokW('Dórinkèkè',17)}" y="${y+15}">Dórinkèkè, one slap</text>`});if(v.drum&&v.drum.some(s=>s>=a&&s<z))y+=24;
+out+=`<section class="sys" data-t="${v.st[a]}" data-e="${v.st[z]}">${a===0?`<h2>${v.n}</h2>`:''}<svg viewBox="0 0 ${v.steps===12&&PER===24?W:W} ${y+4}" role="img" aria-label="${v.n}, from beat ${a+1}">${g}</svg></section>`}});
+return[out,MAP.map(m=>{const v=V[m[4]],e=Math.min(v.steps,m[5]+m[3]);return[m[0],v.st[Math.floor(e)]+(e%1)*((v.st[Math.floor(e)+1]||0)-v.st[Math.floor(e)]||0),m[2]]})]}
+let MAP,PER=0;function lay(f){const p=f||(innerWidth<760?12:24);if(p===PER)return;PER=p;const[h,m]=build(p);$('#sheet').innerHTML=h;MAP=m}lay();addEventListener('resize',()=>matchMedia('print').matches||lay());
+const au=$('#au');let raf,cur;function follow(){const t=au.currentTime;let s=null;for(const x of document.querySelectorAll('.sys'))if(+x.dataset.t<=t+.05)s=x;if(s!==cur){cur=s;if(s&&!au.paused){const r=s.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)scrollTo({top:scrollY+r.top-84,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+for(const[a,e,i]of MAP){const g=$(`[data-id=${i}]`),on=t>=a-.02&&t<Math.max(a+.2,e-.03)&&!au.paused;if(g&&g.classList.contains('on')!==on)g.classList.toggle('on',on)}if(!au.paused)raf=requestAnimationFrame(follow)}
+const btn=$('#go');btn.onclick=()=>au.paused?au.play():au.pause();au.onplay=()=>{btn.textContent='Pause';cur=null;cancelAnimationFrame(raf);follow()};au.onpause=()=>{btn.textContent='Play';follow()};au.onended=()=>{au.currentTime=0;follow()};au.onerror=()=>btn.textContent='The music didn’t load';
+$('#sheet').onclick=e=>{const g=e.target.closest('[data-id]'),s=e.target.closest('.sys');if(!s)return;const m=g&&MAP.find(x=>x[2]===g.dataset.id);au.currentTime=m?m[0]:+s.dataset.t;au.play()};
+$('#ink').onclick=e=>{const b=e.currentTarget,v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);$('#sheet').classList.toggle('mono',v)};
+
+$('#cast').innerHTML=[['Kómbu’obu','loom zither'],['Shä’obu','bow harp'],['Bánùmwutù','bone flute'],['Níní’obu','crying fiddle'],['Khùmwutù','scarred moon flute'],['Dórinkèkè','tall drum']].map(([n,e])=>`<span>${nokS(n)}<b>${n}</b> ${e}</span>`).join('');
+const kb=(g,t)=>`<div><svg viewBox="-32 -32 64 64" aria-hidden="true">${g}</svg><span>${t}</span></div>`;
+$('#key').innerHTML=[[num(12,0,0),'Zẹsha: twelve beats in a bar, or two sixes'],[word('gb',-6,-11),'Gbisó, quiet'],[word('gb+gb',-15,-11),'Very quiet'],[word('n',-8,-11),'Nò’íní, loud'],[word('b',-9,-10),'Bèní, fast'],[word('ngw',-11,-11),'Ngwáyó, slow'],[word('ngw+ngw',-11,-11),'Very slow'],[`<path class="sgw" d="M-24 14L24 -14"/>`,'Rising: growing louder or faster'],[`<path class="sgw" d="M-24 -14L24 14"/>`,'Falling: growing quieter or slower'],[rest(-10,0,40),'Rest. The tail shows how long'],['<path class="th" d="M0 24q8 -7 0 -14q-8 -7 0 -14q8 -7 0 -14"/>','Ripple the notes from bottom to top'],[note(8,0,20,1,'')+bend(8,0),'Bend: start low and press up'],['<path class="th" d="M0 -20V20M-6 11L0 21L6 11"/>','Strum the way the arrow points'],[ring(-11,0),'Let it ring'],[curl(-10,8),'Hold as long as it feels right'],['<path class="mk" d="M14 -6A14 14 0 0 1 -14 -6Z"/>','Slap with an open palm'],['<path class="kn" style="stroke-width:3.4" d="M0 -24V6l-7 13m7 -13v15m0 -15l7 13"/>','The end: the thread is cut']].map(a=>kb(...a)).join('');
+</script></body></html>

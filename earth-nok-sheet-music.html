@@ -98,7 +98,7 @@ g+=led(xx,d,len)+mk(e,note(xx,yv,len,d%2?1:0,'').replace(/^<g[^>]*>|<\/g>$/g,'')
 if(x==='U'||x==='D'){const c=N.filter(q=>q[0]===s&&typeof q[2]==='number'),t=yy(c.at(-1)[2])-9,f=yy(d)+11,q=xx-17;g+=x==='D'?`<path class="th" d="M${q} ${t}V${f}M${q-5} ${f-8}L${q} ${f+1}L${q+5} ${f-8}"/>`:`<path class="th" d="M${q} ${f}V${t}M${q-5} ${t+8}L${q} ${t-1}L${q+5} ${t+8}"/>`}
 if(x==='s'&&pv!=null)g+=`<path class="th" d="M${xx-20} ${yv+(d>pv?13:-13)}L${xx-9} ${yv+(d>pv?3:-3)}"/>`;if(x==='k')g+=`<path class="th" d="M${xx-20} ${yv+15}C${xx-19} ${yv+4} ${xx-16} ${yv+1} ${xx-10} ${yv+1}"/>`;if(x==='q'){marks=1;g+=squeeze(xx,my)}
 pv=d;ps=s});
-let bot=base+(low?80:marks?48:i==='voice'?48:st[0]<0?44:32);if(i==='voice')(DATA['words'+song]||DATA.words).forEach(([t,wd2])=>{const s=t-(G.a??-1e4);if(s>=a&&s<z&&G.a!=null)g+=`<text class="wd" x="${X(s)-8}" y="${base+(low?84:38)}">${wd2}</text>`});if(i==='voice'&&low)bot+=14;
+let bot=base+(low?80:marks?48:i==='voice'?48:st[0]<0?44:32);if(i==='voice')({tw:DATA.words,sh:DATA.wordsh}[song]||[]).forEach(([t,wd2])=>{const s=t-(G.a??-1e4);if(s>=a&&s<z&&G.a!=null)g+=`<text class="wd" x="${X(s)-8}" y="${base+(low?84:38)}">${wd2}</text>`});if(i==='voice'&&low)bot+=14;
 lowest=base+8;y=bot}
 /* one loudness for everyone, under the lowest player */
 if(a===0){const v=loud(G.db[0]),fade=G.db[2]<G.db[1]-2&&gi<Gs.length-1&&z===n,ld=v!==last;if(ld){g+=word(v,X(0)-6,y+6);y+=34}last=v}

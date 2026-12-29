@@ -37,7 +37,7 @@ var trWrap=el("div","tsu-tr");host.appendChild(trWrap);
 var ph=el("details","group tsu-box"),phs=el("summary",null,"Translator");phs.appendChild(el("small",null,"English and every TSU language, word for word"));ph.appendChild(phs);
 ph.appendChild(el("p","tsu-hint","Loading the word lists…"));trWrap.appendChild(ph);
 ph.addEventListener("toggle",function(){if(!ph.open||ph.dataset.done)return;ph.dataset.done=1;
- load(["trlex.js","translator.js"]).then(function(){
+ load(["trlex.js","script.js","translator.js"]).then(function(){
   var api=TSUTR.mount({home:C.home,at:".tsu-tr",wrap:"",noForge:true,cands:function(){return [];},
    note:"Word for word: it matches meanings in the word lists and doesn’t apply grammar or word order yet. Tap a word to switch to another match. A word with no match yet shows in angle brackets."});
   ph.remove();var d=trWrap.querySelector(".tsutr details");if(d)d.open=true;var t=trWrap.querySelector("textarea");if(t)t.focus();

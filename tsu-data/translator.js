@@ -55,7 +55,7 @@ function lemmas(t){var o=[t];function p(x){if(x&&o.indexOf(x)<0)o.push(x);}
  if(t==="i"||t==="me")p("i");return o;}
 function enLook(code,phrase){var d=D[code];if(!d)return null;var c=d.byEn.get(phrase);return c&&c.length?c:null;}
 // tokens of English input → [{src, keys:[terms], skip}]
-function fromEnglish(txt){var w=expand(low(txt)).replace(/[‘’]/g,"'").replace(/[^a-z0-9'\s-]/g," ").split(/\s+/).filter(Boolean),out=[],i=0;
+function fromEnglish(txt){var w=expand(low(txt)).replace(/[‘’]/g,"'").replace(/[^\p{L}0-9'\s-]/gu," ").split(/\s+/).filter(Boolean),out=[],i=0;
  while(i<w.length){var hit=null;
   for(var n=Math.min(5,w.length-i);n>=2&&!hit;n--){var ph=w.slice(i,i+n).join(" ");if(anyEn(ph))hit={src:w.slice(i,i+n).join(" "),keys:[ph],n:n};}
   if(!hit){var t=w[i];hit={src:t,keys:lemmas(t),n:1,skip:!!SKIP[t]};}
@@ -355,7 +355,18 @@ G.run=function(to,s,ctx){if(to!=="urh"&&to!=="nok")return null;try{if(to==="nok"
  if(c.modal==="should"&&to==="urh")return null;
  var r=G[to](c,ctx);for(var k=0;k<r.length;k++){if(r[k].kind!=="gap"&&r[k].opts[0].w){var o=r[k].opts[0];o.w=o.w.charAt(0).toUpperCase()+o.w.slice(1);break;}}r.grammar=1;return r;}catch(e){return null;}};
 // ---- GRAMMAR END ----
-function translate(from,to,txt,ctx){CAS=!!(ctx&&(ctx.casual||(from==="en"&&isCasual(txt))));var whole=phraseHit(from,to,txt);if(whole)return [whole];var res=[];
+// ---- names: a word already in a language passes through; anything else is spelled by sound (assets/respell.js) ----
+(function(){if(window.TSURESPELL||typeof document==="undefined")return;var cs=document.currentScript,src=(cs&&cs.src||"").replace(/[^/]*$/,"");if(!src)return;var sc=document.createElement("script");sc.src=src+"respell.js";document.head.appendChild(sc);})();
+function nameLook(code,w){var d=D[code];if(!d)return null;return d.byW.get(low(w))||d.byW.get(fold(w))||null;}
+function nameFix(to,txt,res){if(!res||!res.forEach)return res;var orig={};(String(txt).match(/[\p{L}'’-]+/gu)||[]).forEach(function(x){orig[low(x).replace(/’/g,"'")]=x;});
+ res.forEach(function(r){if(!r||r.kind!=="gap")return;var o=orig[r.src]||r.src,h=nameLook(to,o);
+  if(h){r.opts=[{w:h[0].w,why:"already a "+LANGS[to]+" word: “"+h[0].m+"”",e:h[0]}];r.kind="found";r.note="";return;}
+  var fromC=Object.keys(D).filter(function(c){return c!==to&&c!=="borrow"&&D[c]&&D[c].byW&&nameLook(c,o);})[0];
+  if(!window.TSURESPELL)return;var sp=window.TSURESPELL(fromC?nameLook(fromC,o)[0].w:o,to);if(!sp)return;
+  r.opts=[{w:sp,why:fromC?"a "+LANGS[fromC]+" word (“"+nameLook(fromC,o)[0].m+"”), spelled by sound in "+LANGS[to]:"spelled by sound in "+LANGS[to]+": a draft for a name, not an approved word",fresh:1}];r.kind="adapted";r.note="";});
+ return res;}
+function translate(from,to,txt,ctx){return from==="en"&&to!=="en"?nameFix(to,txt,translate0(from,to,txt,ctx)):translate0(from,to,txt,ctx);}
+function translate0(from,to,txt,ctx){CAS=!!(ctx&&(ctx.casual||(from==="en"&&isCasual(txt))));var whole=phraseHit(from,to,txt);if(whole)return [whole];var res=[];
  String(txt).split(/(?<=[.!?])\s+|\n+/).forEach(function(s){if(!s.trim())return;var h=phraseHit(from,to,s);if(h){res.push(h);return;}
   // "hello, how are you?": comma pieces that are stock phrases (greetings, yes, ok, thanks…) are pulled out and done on their own
   var parts=s.split(/\s*,\s*/),head=[],tail=[];

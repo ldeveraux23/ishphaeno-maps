@@ -188,27 +188,27 @@ const UXS={"'":['~14 92,4 48,14 22,30 32,24 54,12 56',30],'!':['10 92,0 14,22 36
    Stroke order (Éné, 30 Dec 2026): the trunk (stave) always first, then the branches, then the leaves (vowel mark). In the leaf-hand a branch joined to the trunk grows up from the foot in one stroke.
    letter: strokes, width, x and y of the stave top, where the vowel mark stands. A bare letter has no vowel; a vowel alone stands on the carrier (_).
    The leaf-hand m is not on the page; Éné approved this one on 30 Dec 2026. */
-const SG={p:['9 5,9 40|9 5,19 0|9 20,1 29',19,9,1],b:['3 0,3 40|3 11,16 11|3 28,16 28',16,3,0],t:['13 0,13 40|0 0,13 0|3 18,23 18',23,13,0],d:['11 0,11 40|0 10,11 23',11,11,0],k:['3 0,3 40|3 17,15 5|3 33,15 21',15,3,0],
+const SG={p:['9 5,9 40|9 5,19 0|9 20,1 29',19,9,1],b:['3 0,3 40|3 11,16 11|3 28,16 28',16,3,0],t:['13 0,13 40|0 0,13 0|3 18,23 18',23,13,0],d:['11 0,11 40|0 10,11 23',11,11,0],k:['3 0,3 40|3 17,15 5|3 33,15 21',15,3,0],ch:['13 0,13 40|0 0,13 0|13 17,25 5|13 33,25 21',25,13,0],
 g:['11 0,11 40|0 28,22 28',22,11,0],f:['13 0,13 40|0 0,13 0|3 31,23 31',23,13,0],th:['13 0,13 40|0 0,26 0|13 20,25 11|3 29,23 29',26,13,0],dh:['12 0,12 40|0 8,12 28|12 14,24 14',24,12,0],
 v:['12 0,12 40|0 5,12 24|24 5,12 24',24,12,0],s:['11 0,11 40|0 8,22 31',22,11,0],z:['11 0,11 40|0 5,22 26|1 33,21 33',22,11,0],sh:['13 0,13 40|0 0,26 0|2 9,24 31',26,13,0],h:['13 0,13 40|0 0,26 0|3 21,23 21',26,13,0],m:['11 0,11 40|11 21,21 8|0 27,22 27',22,11,0],
 n:['10 0,10 40|0 11,20 11|10 22,20 33',20,10,0],nj:['10 0,10 40|0 11,20 11|10 22,0 33|10 22,20 33',20,10,0],ng:['10 0,10 40|0 11,20 11|10 22,0 33',20,10,0],ngg:['10 0,10 40|0 10,20 10|10 17,1 27|0 33,20 33',20,10,0],
 r:['3 0,3 40|3 22,15 5',15,3,0],l:['11 0,11 40|11 22,22 5|11 26,0 40',22,11,0],j:['13 0,13 40|0 0,13 0|13 21,25 33',25,13,0],w:['12 0,12 40|0 4,24 38|24 4,0 38',24,12,0],_:['12 0,12 40|12 16,1 40|12 16,23 40',24,12,0]};
 const SL={p:['~8 40,8 15,12 3,18 1,22 9|~8 20,3 25,0 33',22,10,1],b:['4 0,4 40|~4 13,10 9,16 11|~4 30,10 26,16 28',16,4,0],t:['~15 40,15 13,13 3,8 0,0 4|~4 20,11 17,19 21,27 17',27,12,0],d:['13 0,13 40|~0 9,7 10,13 21',13,13,0],
-k:['~4 0,4 26,6 37,12 38,21 28|~4 21,11 17,17 10',21,4,0],g:['~10 0,10 26,9 38,3 37,4 30,11 29,23 21',23,10,0],f:['~15 40,15 13,13 3,8 0,0 4|~15 36,7 35,7 28,15 29,27 22',27,12,0],th:['~15 40,15 13,13 3,8 0,0 4|~15 14,21 12,28 6|~4 28,12 23,20 27,28 23',28,12,0],
+k:['~4 0,4 26,6 37,12 38,21 28|~4 21,11 17,17 10',21,4,0],ch:['~32 28,23 38,17 37,15 26,15 14,13 3,8 0,2 1,0 7|~15 21,22 17,28 10',32,13,0],g:['~10 0,10 26,9 38,3 37,4 30,11 29,23 21',23,10,0],f:['~15 40,15 13,13 3,8 0,0 4|~15 36,7 35,7 28,15 29,27 22',27,12,0],th:['~15 40,15 13,13 3,8 0,0 4|~15 14,21 12,28 6|~4 28,12 23,20 27,28 23',28,12,0],
 dh:['13 0,13 40|~0 4,3 14,13 21|13 12,27 12',27,13,0],v:['14 0,14 22|~26 0,22 14,14 22,12 35,20 40|~0 4,6 14,14 22',26,14,0],s:['12 40,12 3|~12 3,4 2,1 9,8 15,17 18,23 29',23,10,0],z:['12 40,12 3|~12 3,4 2,1 9,8 14,17 17,23 26|~3 37,12 33,20 32,25 29',25,10,0],sh:['13 0,13 40|~0 4,5 0,14 0,26 0|~13 7,6 5,2 12,9 18,18 21,24 32',26,13,0],h:['13 0,13 40|~0 4,5 0,14 0,26 0|~3 28,13 24,24 17',26,13,0],
 m:['11 0,11 40|~11 20,14 12,22 9|~11 36,3 35,4 28,13 27,24 20',24,11,0],n:['12 0,12 40|0 9,24 9,12 23|~3 34,12 31,24 31',24,12,0],nj:['12 0,12 40|0 9,24 9,3 29,12 29,24 37',24,12,0],ng:['11 0,11 40|0 12,22 12|~11 16,18 23,10 31,0 40',22,11,0],
 ngg:['10 0,10 40|~0 9,12 5,19 7,12 14,0 24,16 21|~10 36,20 33,24 27',24,10,0],r:['4 0,4 40|~4 20,8 12,14 10,22 13',22,4,0],l:['17 0,17 40|~17 14,21 8,29 9|~17 24,8 24,0 36',29,17,0],j:['~13 40,13 14,12 3,7 0,1 1,0 7|~13 20,18 21,26 32',26,11,0],
 w:['12 0,12 40|~2 12,2 6,8 5,14 14|~12 18,3 40|~12 20,18 10,27 6|~13 22,24 18,30 25,24 33,16 30',30,12,0],_:['12 0,12 25|~0 40,4 29,12 25,20 29,24 40',24,12,0]};
 /* vowel marks, drawn from the stave top at 0 0 */
-const SGV={a:'-11 -5,-9 -14,9 -14,11 -5',e:'-11 -14,0 -4',i:'0 0,2 -7,11 -14',o:'-11 -7,11 -7',u:'0 0,-11 -13|0 0,11 -13',y:'0 0,0 -15|-11 -11,0 -4,11 -11',ae:'-11 -5,0 -14,11 -5|0 -14,0 0'},
-SLV={a:'~-8 -4,-13 -7,-10 -14,0 -17,10 -14,13 -7,8 -4',e:'~0 0,1 -8,-4 -13,-13 -9',i:'~0 0,1 -9,7 -15,13 -10',o:'~0 0,2 -7,2 -13|2 -13,-13 -11',u:'~-12 -14,-7 -4,0 0|~12 -14,7 -4,0 0',y:'~-11 -14,-8 -5,0 -3,8 -5,11 -14|0 0,0 -14',ae:'~-9 -4,-9 -12,0 -16,9 -12,9 -4|0 -16,0 0'};
+const SGV={a:'-11 -5,-9 -14,9 -14,11 -5',e:'-11 -14,0 -4',i:'0 0,2 -7,11 -14',o:'-11 -7,11 -7',u:'0 0,-11 -13|0 0,11 -13',y:'0 0,0 -15|-11 -11,0 -4,11 -11',ae:'-11 -5,0 -14,11 -5|0 -14,0 0',an:'-11 -5,-9 -14,9 -14,11 -5,18 0',oe:'-11 -3,0 -16,11 -3|-11 -8,11 -8'},
+SLV={a:'~-8 -4,-13 -7,-10 -14,0 -17,10 -14,13 -7,8 -4',e:'~0 0,1 -8,-4 -13,-13 -9',i:'~0 0,1 -9,7 -15,13 -10',o:'~0 0,2 -7,2 -13|2 -13,-13 -11',u:'~-12 -14,-7 -4,0 0|~12 -14,7 -4,0 0',y:'~-11 -14,-8 -5,0 -3,8 -5,11 -14|0 0,0 -14',ae:'~-9 -4,-9 -12,0 -16,9 -12,9 -4|0 -16,0 0',an:'~-8 -4,-13 -7,-10 -14,0 -17,10 -14,12 -8,16 -4,22 -5',oe:'~-9 -3,-9 -12,0 -16,9 -12,9 -3|-14 -8,14 -8'};
 const SGP={'·':['.5 20',10],'.':['.4 12|.4 30',8],',':['~14 14,4 12,0 20,4 28,14 27',14],'?':['~0 12,4 2,14 1,18 12,15 24,15 40|~15 28,20 20,25 20',25],'!':['1 0,8 40|6 30,17 18',17],'✶':['12 0,10 20,26 20|11 8,0 18|11 10,20 15',26]},
 SLP={'·':['.5 20',10],'.':['9 12,9 42|0 24,9 13,18 24|1 35,9 24,18 34',18],',':['~0 16,2 26,10 28,17 24,18 15',18],'?':['~0 16,6 4,14 5,18 18,18 42|~18 18,22 6,31 2,36 8|~18 28,25 21,32 23',36],'!':['~4 0,4 38,16 30,20 20',20],'✶':['9 0,9 20|0 11,9 1,18 11',18]};
-/* spelling: è ê é write e, þ th, ð dh; ng before a vowel is the ngg letter. z and sh are Claude's shapes, approved by Éné on 30 Dec 2026. A sound with no letter (ch, ã, ø) leaves the word in romanization. */
+/* spelling: è ê é write e, þ th, ð dh; ng before a vowel is the ngg letter. z and sh (30 Dec 2026) and ch, ã and ø (31 Dec 2026) are Claude's shapes, approved by Éné. ch = k with j's cap, ã = a with n's kick, ø = the peak of ae with the bar of o. */
 function stamT(t){t=t.toLowerCase().normalize('NFC').replace(/[èêé]/g,'e').replace(/þ/g,'th').replace(/ð/g,'dh').replace(/æ/g,'ae').replace(/[-']/g,'');const o=[];let i=0;
  while(i<t.length){if('.,?!·'.includes(t[i])){o.push(['.',t[i++]]);continue}
-  if(/^(ch|dj)/.test(t.slice(i)))return null;
-  let c=(t.slice(i).match(/^(ngg|ng|nj|th|dh|sh|[pbtdkgfvszhmnrljw])/)||[''])[0];i+=c.length;const v=(t.slice(i).match(/^(ae|[aeiouy])/)||[''])[0];i+=v.length;
+  if(/^dj/.test(t.slice(i)))return null;
+  let c=(t.slice(i).match(/^(ngg|ng|nj|th|dh|sh|ch|[pbtdkgfvszhmnrljw])/)||[''])[0];i+=c.length;let v=(t.slice(i).match(/^(ae|[aeiouyãø])/)||[''])[0];i+=v.length;v={'ã':'an','ø':'oe'}[v]||v;
   if(!c&&!v)return null;if(c==='ng'&&v)c='ngg';o.push([c||'_',v])}
  return o}
 /* left and right edge of the ink in bands 6 tall, for setting letters close together */
@@ -316,11 +316,11 @@ SV={e:'0 -1.6,0 1.5|1.6 -1.6,1.6 1.5',i:'0 -2,0 1.4|-1.5 -.9,1.5 -.9',o:'-2.4 -.
 SNB='0 12,0 2,6.6 12,6.6 2',SN={ne:'',i:'1',sho:'2',sam:'3',fen:'4',chan:'5',ho:'5+1',tsi:'5+2',beng:'5+3',nau:'5+3+1',da:'5+5',ten:'5+5|1',fem:'5+5|2',dafem:'5+5|3',tenfem:'5+5|4',femfem:'5+5|5'},
 /* sigils of their own for pronouns, grammar words, particles and classifiers (Éné, 30 Dec 2026): strokes, then the x of a tone 1 bar or the two ends of a tone 2 or 3 stroke */
 SU={'e¹':['1 2,5.5 6,0 12|10 2,5.5 6,11 12',5.5],'tu¹':['1.5 3,5.5 6,0 12|5.5 6,10.5 12',5.5],'la¹':['1.5 2,5.5 6.2,10 12|9.5 2,5.5 6.2|5.5 6.2,0 6.2,0 10.4',5.5],'no¹':['0 2,5 6.4,2 12|5 6.4,10.6 6.4,10.6 12',5],'in¹':['0 12,0 7,7.6 7,7.6 12',3.8],'ein¹':['0 7.6,0 4,9 4,9 7.6|4.5 6.6,.6 12|4.5 6.6,8.4 12',4.5],'de¹':['0 4,8.6 4,2 11.4,1.4 9',4],'sum¹':['0 2,0 6.2,8.6 6.2,8.6 11,1.6 11,0 8.4',4.4],'kum¹':['6.8 2.6,0 6,7.4 6,0 9,2.8 12.4',3.7],'au¹':['0 9.6,10.6 9.6|.6 4,5.3 9.6',5.3],'hi¹':['0 2,0 5.4,9 5.4,8 9.4,1.6 9.4,1.6 12.6',5],'hu¹':['0 2,0 5,7.6 5,7.2 8.2,1.2 8.2,1.2 10.4,8.8 10.4,8.8 12.6',4.4],'ze¹':['8.7 1.6,8 5.4,0 5.4,0 9.8,9.6 9.8|1 3.2,1.8 7.6,7.6 7.6,7.6 9.8',4.6],'dum¹':['0 3.8,3.2 2.2,4.4 7,7 5,11 5|0 8.6,.8 11.6,4.8 9.2,9.6 11.8',6.4],'tso²':['0 5.2,0 2,8.6 2,5.4 12.4,2 7.8,5.6 6','5 5.2,10.4 .2'],'tsai²':['0 7.4,.4 3.8,9.6 3.8,7 10.8,6.8 7.2,3.1 7.2,2.6 10.4|4.9 9.4,5 13.2,9.8 10.6','4.6 5.8,9.8 .2'],'ma²':['1 7,0 2,8.8 2,8.2 12,3 12,3 7.8,6.6 7.8,6.6 12','4.2 5.6,10.2 .2'],'ma³':['11.8 6.6,8.8 6.6,9.4 2,0 2,.4 10.2,8.4 10.2','5 5,-1.4 13.6'],'non³':['6.8 12,1.4 4.4,9.4 2,8.4 6.4,6.2 6.4','5.8 4.2,-.6 12.8'],'he³':['5 12,10 4.4,0 2,1.4 6,4.4 5.6,3.6 9.2,1 9.2','3.2 6.8,-1 13'],'la³':['9.6 6.4,7.6 2,0 5.4,1.4 8,2.4 6,7.4 12.6','8.6 7.2,1.6 13.4'],'lan³':['6.7 12.4,1.7 5,0 7.2,0 4,8.5 1.8,8.6 8.8,11 4|4.2 5,11.4 5','6.2 6.8,.6 13'],'ne³':['7 12.6,3.6 6.4,3.4 2.4,0 7,1.2 9,9 1.6,10.4 8.6','8.6 6.4,2 13.6'],'ko¹':['9.4 4.4,0 4.4,0 11,4.7 7.6,6.8 13.4',4.7],'ren¹':['9.8 5,8 1.6,7 4.2,0 4.2,0 7,7.8 8.8,1.2 12',4],'tsi¹':['2.8 7,0 4,9.6 4,9 7.2,2.4 7.2,2.8 10.6,9.2 10.6,11.4 7',5.4]},
-/* radical that shows the meaning of a spelled word. The wider senses (letter = mark, measure; force = movement; fate = fortune) were approved by Éné, 30 Dec 2026; the rest are Claude's suggestions, waiting for Éné */
+/* radical that shows the meaning of a spelled word. The wider senses (letter = mark, measure; force = movement; fate = fortune) were approved by Éné, 30 Dec 2026 */
 SCAT={},SPHV={};
 ('ing:fam,kali kwa:un,ta,na,mati,fumen,pontu,rati,madi wing:funi te:lun,ro,mon,age,insu,antu,sina fung:za,poke kai:won,nube,kairu lu:kandi um:som,hate son:di,mane,lute fri:niwi fo:siwa,wiri,pom fe:sya,pilu,ensi,peku,seka '+
 'men:mem,sen,kogi,si,mafo oku:wi,repe,seru,pun,fele lo:audi,kamen,noha,sa,doke bu:kam,bibe,ling,den,hali,ride,basi,siti koro:amo,kupi,gau,ira,tim,pudo,pero,fata,neke,an sobi:do kang:don chen:lamcha,fe²,tsan,du,loru mun:ka,opi,wen sin:bo,foli,lege,ki,fon,mang,minu,puri,pauku,omni,totu,dimi,iden '+
-'kani:kapu,auri,ku,pi,o,kika man:da,tene,fa,habe,yuwa,ape,mite,gera pe:wa,awa,ambu,kure,ite,tare,sesu fong:pungna,rumpe,ru,ke,suge,kade hom:mate,pate,fili,geman,awu,ami,ama,femi,maku,nambo,nembo,nimbo,tan kibu:ede,pan,meli,sali,lati,ola tem:nung,sem,wetu,nowu,fini fan:bon,malu,mo san:wene '+
+'kani:kapu,auri,ku,pi,o,kika man:da,tene,fa,habe,yuwa,ape,mite,gera pe:wa,awa,ambu,kure,ite,tare,sesu fong:pungna,rumpe,ru,ke,suge,kade hom:mate,pate,fili,geman,awu,ami,ama,wetama,femi,maku,nambo,nembo,nimbo,tan kibu:ede,pan,meli,sali,lati,ola tem:nung,sem,wetu,nowu,fini fan:bon,malu,mo san:wene '+
 'dom:kela,wiku,pota,meka,fanu,mensa,letu choshem:motsa,toba,gedim,zahan,tsachom,kufan,ficha,tsikan,gorim,belo tsu:pa,tsuma,miti,kwe,silen,mora,kesa,patsen kyu:hashem muta:tolu yahu:yaho sang:wita,rube').split(' ').forEach(r=>{const[k,w]=r.split(':');w.split(',').forEach(x=>SCAT[x]=k==='bu'?'buka':k)});
 delete SCAT.wen;['fata','fe²','fen','mafo','kufan'].forEach(w=>SPHV[w]=1);
 const sPts=s=>s.split('|').map(p=>p.split(',').map(q=>q.trim().split(' ').map(Number))),sBox=P=>{const X=P.flat().map(q=>q[0]),Y=P.flat().map(q=>q[1]);return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]},
@@ -343,25 +343,49 @@ function sNum(k){const[l,z]=SN[k].split('|'),n=l.split('+'),q=[],bar=(x,i)=>[[x-
  for(let i=0;i<tick;i++){const x=2.6+i*1.25,y=2+x*10/6.6;q.push([[x+1,y-1],[x-1,y+1]])}
  for(let i=0;i<ones;i++)q.push(bar(0,i));for(let i=0;i<+z;i++)q.push(bar(6.6,+z>2?i*.8-.1:i*1.25));
  return[...sTag([+z>2?[[5,3.2],[11,-.8]]:[[5.4,z==='2'?4.2:4.8],[11,.2]]],0),...sTag([...sGo(sPts(SNB)),...q],1)]}
+/* where a vowel mark stands: it crosses one outer stroke of the letter, as on the radicals, by the upper left corner or out to the side.
+   The crossbar of i and the free ends of the two e lines stay outside every other shape (Éné, 31 Dec 2026).
+   SVX: ways to draw each mark, lines first by the rank they are preferred in; d = side the mark comes from (l left, u above), n = crossings it makes */
+const SVX={e:[{d:'l',n:2,l:'-2.2 0,1 0|-2.2 1.6,1 1.6'},{d:'u',n:2,l:'0 -1.7,0 1.2|1.6 -1.7,1.6 1.2'}],i:[{d:'l',n:1,l:'-2.7 0,1.1 0|-1.4 -1.4,-1.4 1.4'},{d:'u',n:1,l:'0 -2.7,0 1.1|-1.4 -1.4,1.4 -1.4'}],
+ o:[{d:'l',n:1,l:'-3.2 -1.3,-.8 -2.4,-1.7 -.2,1 .6'}],u:[{d:'l',n:1,l:'-2 -2,.9 .9'}]},
+ sSeg=P=>P.flatMap(p=>p.slice(1).map((q,i)=>[p[i],q])),
+ sHit=([a,b],[c,d])=>{const r=[b[0]-a[0],b[1]-a[1]],q=[d[0]-c[0],d[1]-c[1]],k=r[0]*q[1]-r[1]*q[0];if(Math.abs(k)<1e-6)return null;const t=((c[0]-a[0])*q[1]-(c[1]-a[1])*q[0])/k,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/k;return t>=0&&t<=1&&u>=0&&u<=1?[a[0]+r[0]*t,a[1]+r[1]*t]:null},
+ sOff=(p,[a,b])=>{const x=b[0]-a[0],y=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y||1)));return Math.hypot(p[0]-a[0]-t*x,p[1]-a[1]-t*y)},
+ sDots=P=>sSeg(P).flatMap(([a,b])=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.45);return Array.from({length:n+1},(_,j)=>[a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}),SPC={};
+function sPlace(v,L,P,T,z){const key=v+z+JSON.stringify([L,P,T]);if(SPC[key])return SPC[key];
+ const b=sBox(L),S=sSeg(P),TS=sSeg(T),C=[];
+ SVX[v].forEach((V,r)=>{const M=sMove(sPts(V.l),0,0,z);for(let y=b[1]-1;y<=b[3]-.6;y+=.3)for(let x=b[0]-.8;x<=b[0]+5;x+=.3)C.push([Math.hypot((x-b[0]-(V.d==='u'?1.4:0))*1.3,y-b[1]-(V.d==='u'?0:1.6))+r*1.2,V,M,x,y])});C.sort((a,c)=>a[0]-c[0]);
+ for(const[f,g]of[[.62,1.15],[.5,.95],[.4,.75],[.3,.6]])for(const[,V,M,x,y]of C){const m=sMove(M,x,y),ms=sSeg(m);if(ms.some(a=>TS.some(t=>sHit(a,t))))continue;
+  const X=[];for(const a of ms)for(const q of S){const h=sHit(a,q);if(h&&!X.some(o=>Math.hypot(o[0]-h[0],o[1]-h[1])<.05))X.push(h)}
+  if(X.length!==V.n)continue;
+  if(V.n===2&&sSeg([m[0]]).every(a=>S.every(q=>!sHit(a,q)))||V.n===2&&sSeg([m[1]]).every(a=>S.every(q=>!sHit(a,q))))continue;
+  const far=m.map(p=>p[0]);if(far.some(p=>[[[p[0]-.01,p[1]],[-60,p[1]]],[[p[0],p[1]-.01],[p[0],-60]]].every(w=>S.some(q=>sHit(w,q)))))continue;
+  if(!sDots(m).every(p=>{const d=Math.min(...X.map(o=>Math.hypot(p[0]-o[0],p[1]-o[1]))),w=Math.min(d*f,g);return S.every(q=>sOff(p,q)>=w)&&TS.every(q=>sOff(p,q)>=g*.8)}))continue;
+  /* the end inside the letter must show past the stroke it crosses */
+  if(!m.slice(0,V.n).every(p=>{const e=p[p.length-1];return Math.min(...X.map(o=>Math.hypot(e[0]-o[0],e[1]-o[1])))>=.55}))continue;
+  return SPC[key]=m}
+ if(window.SELO_DEBUG)window.SELO_DEBUG.push([v,L]);const M=sMove(sPts(SV[v]),0,0,z);return SPC[key]=sMove(M,b[0]+.2-sBox(M)[2]-1.2,b[1]+2)}
 const SSYL=/^(kw(?=[aeiou])|ch|sh|ts|[ptkbdgfwszhlrymn])?([wy])?([aeiou])([iu])?(ng|[mn])?$/;
 function sSpell(s,t,cat,phv){const m=s.match(SSYL);if(!m)return null;let[,on,gl,v,v2,cd]=m;const F=SF[on==='f'&&phv?'phv':on||'_'],arm=F[5]!=null,L=sPts(F[0]);let P=sGo(L),V=[],b=sBox(L),edge=b[2],[,x,y,ay,tx]=F;
  if(gl){P.push(...sMove(sGo(sPts(SH[gl])),arm?F[5]-(gl==='w'?.5:0):edge+1.2,arm?F[6]:3));edge=sBox(P)[2]}
  if(v2){const vx=edge+(cd||gl?1.8:.2),vy=cd?10.6:11;V=sGo(sMove(sPts(SV2[v2]),vx,vy));edge=Math.max(edge,vx+1.5)}
  if(cd){if(!on){P.push(...sMove(sGo(sPts(SF[cd][0])),4.6,3.4,.85));edge=sBox(P)[2];tx=6.6}
   else{const h=arm&&!gl&&!v2,st=cd==='m'?.5:2;P.push(...sMove(sGo(sPts(SH[cd])),h?F[5]-st:edge+.9,h?F[6]:6.5));edge=sBox(P)[2]}}
- P=[...sTag(P,1),...sTag([...sGo(v==='a'?sBar(L,ay):sMove(sPts(SV[v]),x,y)),...V],2)];
+ P=[...sTag(P,1),...sTag([...(v==='a'?sGo(sBar(L,ay)):[]),...V],2)];
  /* the tone stroke runs through the radical and the letter together (Éné, 30 Dec 2026) */
  if(cat){const C=sRad(cat,'',1),c=sBox(C),W=sBox(P),w=Math.max(W[2]-W[0],8),k=Math.min(w/(c[2]-c[0]),1.1);
   P=[...sMove(C,(W[0]+W[2])/2-(c[0]+c[2])/2*k,-c[1]*.5,k,.5),...sMove(P,0,5.6,1,.62)]}
- return[...sTag(sGo(sTone(cat?P:L,t,tx,!!cat)),0),...P]}
+ const T=sTag(sGo(sTone(cat?P:L,t,tx,!!cat)),0);
+ if(v!=='a'){const Q=sTag(sGo(sPlace(v,cat?sMove(L,0,5.6,1,.62):L,P,T,cat?.85:.95)),2),i=P.findIndex(p=>p.g===2);P.splice(i<0?P.length:i,0,...Q)}
+ return[...T,...P]}
 /* a word: hyphenated or joined pieces, each with its own tone; the first syllable stands on the right */
-function seloWord(w){const G=[];w=w.replace(/\u0001/g,'').replace(/e¹-?in¹/gi,'ein¹').replace(/(da|ten|fem)²-?fem²/gi,'$1fem²');for(const pc of w.match(/[^¹²³]+[¹²³]?/g)||[]){const t=/[¹²³]$/.test(pc)?pc.slice(-1):'',b=(t?pc.slice(0,-1):pc).replace(/^-|-$/g,''),k=b.replace(/-/g,'');if(!k)return null;
+function seloWord(w){const G=[],fs=/^fa¹-?sang¹$/i.test(w);w=w.replace(/\u0001/g,'').replace(/e¹-?in¹/gi,'ein¹').replace(/(da|ten|fem)²-?fem²/gi,'$1fem²');for(const pc of w.match(/[^¹²³]+[¹²³]?/g)||[]){const t=/[¹²³]$/.test(pc)?pc.slice(-1):'',b=(t?pc.slice(0,-1):pc).replace(/^-|-$/g,''),k=b.replace(/-/g,'');if(!k)return null;
   if(sOwn(k,t)){G.push(sOwn(k,t));continue}
   if(SN[k]!=null&&t==='²'){G.push(sNum(k));continue}
   if(k==='im'&&t==='¹'){G.push(sRain(t));continue}
   if(SR[k]&&(k==='kai'?t==='²':t==='¹'||t==='³')){G.push(sRad(k,t));continue}
   const S=b.includes('-')?b.split('-'):seloCut(k);if(!S)return null;
-  for(const s of S){const g=sSpell(s,t,SCAT[k+t]||t!=='²'&&SCAT[k],SPHV[k]||SPHV[k+t]);if(!g)return null;G.push(g)}}
+  for(const s of S){const g=sSpell(s,t,fs?'koro':SCAT[k+t]||t!=='²'&&SCAT[k],fs||SPHV[k]||SPHV[k+t]);if(!g)return null;G.push(g)}}
  return seloRow(G)}
 function seloCut(k){const S=[];let r=k;while(r){let i=Math.min(r.length,6),f=0;for(;i>0;i--){if(SSYL.test(r.slice(0,i))&&(i===r.length||!/^[aeiou]/.test(r.slice(i)))){f=i;break}}if(!f)return null;S.push(r.slice(0,f));r=r.slice(f)}return S}
 function seloRow(G){let x=0;const out=[];G.slice().reverse().forEach(P=>{const b=sBox(P);out.unshift(...sMove(P,x-b[0],0));x+=b[2]-b[0]+3});return{g:out.map(p=>p.g),d:out.map(p=>'M'+p.map(q=>q.map(n=>+(n*3.2).toFixed(1)).join(' ')).join('L')).join(''),w:(x-3)*3.2}}

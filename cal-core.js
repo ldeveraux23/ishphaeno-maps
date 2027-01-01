@@ -88,8 +88,9 @@ function urhOpen(y){return moonAtOrAfter(utc(y,12,26)-(2026-y)/71.6*D)}  // firs
 function urhOf(ms){
  var k=moonAtOrAfter(ms);if(moon(k)>ms)k--;
  var y=new Date(ms).getUTCFullYear()+1;while(urhOpen(y)>k)y--;
- var s=urhOpen(y),d=Math.min(19,Math.floor((ms-moon(k))/(36*H)));
- return{k:k,m:k-s+1,d:d+1,months:urhOpen(y+1)-s,into:ms-moon(k)-d*36*H,start:moon(k)}}
+ var s=urhOpen(y),n=y+951,d=Math.min(19,Math.floor((ms-moon(k))/(36*H)));
+ return{n:n,k:k,m:k-s+1,d:d+1,months:urhOpen(y+1)-s,into:ms-moon(k)-d*36*H,start:moon(k)}}
+function urhYear(n){return n>0?'Year '+n.toLocaleString('en-US'):(1-n).toLocaleString('en-US')+(n===0?' year':' years')+' before the count'}   // year 1 opens late in 951 BCE, after the Great Flood
 function urhEv(u,d){var e=[];
  if(u.m===1&&d===1)e.push({id:'open',name:'The year opens',mean:'The first new moon after Antares returns to the dawn',first:true});
  if(u.m===12&&d===20)e.push({id:'watch',name:'Zorumirunaia',mean:'The watch of Antares'+(u.months===13?'. No star this time, so a leap month follows':''),first:true});
@@ -98,13 +99,13 @@ function urhEv(u,d){var e=[];
 var urh={id:'urh',name:'Urhmauuri',where:'Urhmaiia',cols:5,
  at:function(ms){
   var u=urhOf(ms),o=u.into/(1.5*H),O=Math.floor(o),j=(o-O)*28,J=Math.floor(j),K=Math.floor((j-J)*28),wa=Math.floor(O/6),se=u.m===13?URH_S[0]:URH_S[Math.floor((u.m-1)/4)];
-  return{title:URH_M[u.m-1]+' '+u.d,year:'Month '+u.m+' of '+u.months,
+  return{title:URH_M[u.m-1]+' '+u.d,year:urhYear(u.n)+', month '+u.m+' of '+u.months,
    lines:[['Weekday',URH_W[(u.d-1)%5]+', day '+((u.d-1)%5+1)+' of 5'],['Night name',URH_N[u.d-1][0]+', '+URH_N[u.d-1][1]],['Season',u.m===13?'Between years, in the leap month':se[0]+', '+se[1]]],
    ev:urhEv(u,u.d),
    clock:{pos:o/24,n:24,major:6,big:'Orhdu '+(O+1),sub:(wa<3?'Orhduilun, night '+(wa+1)+' watch':'Orhduaragi, the day watch'),words:'Jorhdu '+J+' of 28 · Kirhdu '+K+' of 28'+(u.d===20?' · a short day of about 16½ Orhdusha':''),
     band:function(i){return i<6?'#16324f':i<12?'#0e2338':i<18?'#1d4a66':'#4fb3bf'}}}},
  block:function(ms){var u=urhOf(ms),c=[];for(var d=1;d<=20;d++)c.push({n:d,ms:u.start+(d-1)*36*H,on:d===u.d,sub:URH_N[d-1][0],ev:urhEv(u,d)});
-  return{title:URH_M[u.m-1]+', month '+u.m+' of '+u.months,heads:URH_W,cells:c}},
+  return{title:URH_M[u.m-1]+', '+urhYear(u.n).replace(/^Y/,'y'),heads:URH_W,cells:c}},
  finds:[['open','The year opens'],['arhu','Arhuzele: the Upwelling Renewal Festival'],['watch','Zorumirunaia: the watch of Antares'],['leap','Lorelekha: the next leap month']],
  note:'Every region also keeps its own local holidays, set by what happens in its own waters: a plant or plankton bloom, fish spawning and birthing seasons, a whale migration passing through. Holonaizele and Amaiurhzele belong to the winter storm and oceanic seasons, but their exact days are not set.'};
 
@@ -213,7 +214,7 @@ function step(cul,ms,zone,dir){       // first day of the next or previous block
 // Years that have passed in one culture between two moments, for ages.
 function age(cul,a,b,zone){var x,y;
  if(cul.id==='nok'){x=wall(a,zone);y=wall(b,zone);x=nokOf(x.y,x.m,x.d);y=nokOf(y.y,y.m,y.d);return y.g-x.g-(y.m*100+y.d<x.m*100+x.d?1:0)}
- if(cul.id==='urh'){x=urhOf(a);y=urhOf(b);var g=function(k){var n=new Date(moon(k)).getUTCFullYear()+1;while(urhOpen(n)>k)n--;return n};return g(y.k)-g(x.k)-(y.m*100+y.d<x.m*100+x.d?1:0)}
+ if(cul.id==='urh'){x=urhOf(a);y=urhOf(b);return y.n-x.n-(y.m*100+y.d<x.m*100+x.d?1:0)}
  if(cul.id==='ish'){x=ishOf(a);y=ishOf(b);if(!x||!y)return null;return y.n-x.n-(y.yw*8+y.wd<x.yw*8+x.wd?1:0)}
  if(cul.id==='aem')return Math.floor((b-a)*6/(365.25*D));
  return Math.floor((b-a)/(192*KD))}

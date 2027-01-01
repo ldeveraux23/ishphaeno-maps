@@ -25,6 +25,11 @@ var NOK_M=['‘Anpémọnai','Zíngámọnai','Yémòmọnai','‘Omímọnai','
 var NOK_W=['‘Ègúdíma','Khósúdíma','‘Ògùdíma','Hóshédíma','Háshùdíma','‘Úbètídíma'];
 var NOK_S=[['Wákíkèpèn','Pathkeeper'],['‘Ikhukikòbí','Fireshed'],['Nògbàtízójàn','Rootbearer'],['Hírètámín','Stormscribe'],['Mèmògùkín','Skyshaper'],['Rádíkaní','Solheart'],['Zhíwanògbàtí','Ghostroot'],['Nèbémí','Veilborn'],['Kwoirádíkhùtạra','Eclipseguard'],['Móhónikómbụn','Stoneweaver'],['Nímusákhéyí','Nightglow'],['Kaníshạng’shạng','Heartforged'],['Daimùtèzun','The Dreamwalker']];
 var NOK_F=[[1,10,10,'Báweijạnémís','Day of promise, discipline and resolutions'],[2,1,1,'Khùmäyítánéka','Balance of the Moon, the spring equinox festival'],[2,5,5,'Mùtùmímís','Children’s Day'],[3,1,1,'Wòmíbùsù','Rising Waters, the start of the flooding season'],[3,27,27,'Shëdítátíkamís','Kindness and Service Day'],[4,10,10,'Thímùjạnùmís','Founders’ Day'],[5,1,1,'Wòmíseiró','Waters’ Rest, when the flooding ends'],[5,20,20,'Zhawézónímís','The Death and Life Festival'],[5,30,30,'Rạdíkhèti','The Longest Light, the summer solstice festival'],[6,14,14,'Rạdí‘ówáné','The Sun Festival'],[7,30,30,'‘Égékhèm’ärạmís','Sacred Eternal Mother Day'],[8,1,1,'Kwómüyí','First cold'],[9,1,1,'Naudùyítánéka','Balance of the Dark, the autumn equinox festival'],[9,16,18,'Fómíka’ówáné','The Harvest Festival'],[9,30,30,'Khùmówáné','The Moon Festival'],[10,10,16,'Tikhètùbẹsé','The Great Shifting, a week of closeness to animal spirits'],[11,15,15,'Bízháwạmís','Love and Family Day'],[11,30,30,'Khùmikhèti','The Longest Night, the winter solstice festival'],[12,1,1,'Rïkhákhètímís','The Grand Rebirth, when many acolytes are initiated'],[13,1,1,'Khèmärạmís','Sacred Eternal Day'],[13,2,2,'Zhèmídíyèkhèm','Sacred Day of Wisdom and Sharing'],[13,3,3,'Wạkùnézóníkhèm','Sacred Day of Life’s Eternal Cycle'],[13,4,4,'Shëraikhèm','Strength of the Sacred, for warriors and war games'],[13,5,5,'Kwínòfùmakhèm','Sacred Memory of Ancestors'],[13,6,6,'Kòbíkhèm','Sacred Release Day, in leap years only']];
+// School calendar, primary to secondary: [from month, day, to month, day, id, name, meaning, kind]. kind: 1 term, 0 break.
+// Breaks come first so they win over the term they sit in. The closing break runs 17 days, over Khèmọnai and into the new year.
+var NOK_K=[[1,1,1,6,'','Kaiméshònítisei','the closing break, until the new school year opens',0],[2,1,2,6,'k2','Kwóbémémánèkh’tisei','the first mid-term break',0],[4,9,4,11,'k3','Founders’ Day break','three days for Thímùjạnùmís',0],[5,14,5,21,'k4','Zhawézónímís break','eight days to prepare and celebrate',0],[6,13,6,16,'k5','Sun Festival break','four days for Rạdí‘ówáné',0],[6,17,6,24,'','Between terms','the source notes do not say what happens on these eight days',0],[6,25,7,30,'k6','Büyémánèkh','the summer term, for camps, capstones and apprenticeships',1],[9,1,9,6,'k8','Kwíbémémánèkh’tisei','the second mid-term break',0],[9,16,9,18,'k9','Harvest Festival break','three days for Fómíka’ówáné',0],[9,29,10,1,'k10','Moon Festival break','three days for Khùmówáné',0],[10,10,10,16,'k11','Tikhètùbẹsé break','a week for the Great Shifting',0],[12,1,12,6,'k12','Grand Rebirth break','a week for Rïkhákhètímís',0],[12,25,13,6,'k13','Kaiméshònítisei','the closing break between school years',0],[1,7,6,12,'k1','Kwómánèkh','the first main term',1],[8,1,12,24,'k7','Kwímánèkh','the last main term',1]];
+function nokSchool(m,d){var n=m*100+d,k=NOK_K.filter(function(x){return n>=x[0]*100+x[1]&&n<=x[2]*100+x[3]})[0];
+ return{id:k[4],name:k[5],mean:k[6],brk:!k[7],first:n===k[0]*100+k[1]&&!!k[4],main:k[4]==='k1'||k[4]==='k7'}}
 function nokStart(y){return utc(y,2,isLeap(y)?5:4)}      // the year that opens in Gregorian February of y
 function nokOf(y,m,d){var t=utc(y,m,d),s=t>=nokStart(y)?y:y-1,n=Math.round((t-nokStart(s))/D);return{g:s,m:Math.floor(n/30)+1,d:n%30+1}}
 function nokGreg(g,m,d){return nokStart(g)+((m-1)*30+d-1)*D}
@@ -35,9 +40,10 @@ function nokEv(m,d,names){
 var nok={id:'nok',name:'Nọk',where:'Earth',cols:6,names:null,
  at:function(ms,zone){
   var w=wall(ms,zone),n=nokOf(w.y,w.m,w.d),sac=n.m===13,part=w.h<5?['nímu','night']:w.h<12?['yènu','morning']:w.h<17?['kwíbiyènu','afternoon']:w.h<21?['kwóbinímu','evening']:['nímu','night'];
+  var sc=nokSchool(n.m,n.d),sl=sc.name+', '+sc.mean+(sc.main&&(n.d-1)%6===5?'. No classes on the last day of the week':'');
   var f=sac?NOK_F.filter(function(x){return x[0]===13&&x[1]===n.d})[0]:null;
   return{title:NOK_M[n.m-1]+' '+n.d,year:nokYear(n.g),
-   lines:[['Day of the week',sac?f[3]+', outside the six-day week':NOK_W[(n.d-1)%6]+', day '+((n.d-1)%6+1)+' of 6'],['Birth sign',NOK_S[n.m-1][0]+', '+NOK_S[n.m-1][1]]],
+   lines:[['Day of the week',sac?f[3]+', outside the six-day week':NOK_W[(n.d-1)%6]+', day '+((n.d-1)%6+1)+' of 6'],['Birth sign',NOK_S[n.m-1][0]+', '+NOK_S[n.m-1][1]],['School',sl]],
    ev:nokEv(n.m,n.d,nok.names),
    clock:{pos:(w.h+w.mi/60+w.s/3600)/24,n:24,major:6,big:pad(w.h)+':'+pad(w.mi)+':'+pad(w.s),sub:part[0]+' ('+part[1]+')',
     words:w.h+' tibüng (hour) · '+w.mi+' tibümètu (minute) · '+w.s+' tibübümètu (second)',
@@ -45,9 +51,11 @@ var nok={id:'nok',name:'Nọk',where:'Earth',cols:6,names:null,
  block:function(ms,zone){
   var w=wall(ms,zone),n=nokOf(w.y,w.m,w.d),len=n.m===13?(isLeap(n.g+1)?6:5):30,c=[];
   for(var d=1;d<=len;d++){var g=new Date(nokGreg(n.g,n.m,d)),a={y:g.getUTCFullYear(),m:g.getUTCMonth()+1,d:g.getUTCDate(),h:w.h,mi:w.mi,s:w.s};
-   c.push({n:d,ms:fromWall(a,zone),on:d===n.d,ev:nokEv(n.m,d,nok.names)})}
+   c.push({n:d,ms:fromWall(a,zone),on:d===n.d,ev:nokEv(n.m,d,nok.names),sch:nokSchool(n.m,d)})}
   return{title:NOK_M[n.m-1]+', '+nokYear(n.g),heads:n.m===13?null:NOK_W,cells:c}},
- finds:NOK_F.map(function(f){return[f[3],f[3]+': '+f[4]]})};
+ finds:NOK_F.map(function(f){return[f[3],f[3]+': '+f[4]]}),
+ schools:NOK_K.filter(function(k){return k[4]}).map(function(k){return[k[4],k[5]+': '+k[6]]}),
+ note:'School dates are for primary to secondary students. They attend five days of the six-day week. Universities keep a longer summer term of eight weeks and open later, in Zíngámọnai.'};
 function pad(n){return(n<10?'0':'')+n}
 
 /* ---------- Urhmaiia ---------- */
@@ -170,7 +178,7 @@ var kan={id:'kan',name:'Kanna',where:'Kanna',cols:6,lang:'sf',langs:KAN_L,
 /* ---------- search ---------- */
 function next(cul,id,ms,zone){var t=ms,b,i,guard=0;
  while(guard++<900){b=cul.block(t,zone);if(!b){t=cul.id==='ish'?ISH0:KAN0+1;ms=t-1;continue}
-  for(i=0;i<b.cells.length;i++){var c=b.cells[i];if(c.ms>ms&&c.ev.some(function(e){return e.id===id&&e.first}))return c.ms}
+  for(i=0;i<b.cells.length;i++){var c=b.cells[i];if(c.ms>ms&&(c.ev.some(function(e){return e.id===id&&e.first})||c.sch&&c.sch.first&&c.sch.id===id))return c.ms}
   t=step(cul,t,zone,1)}
  return null}
 function step(cul,ms,zone,dir){       // first day of the next or previous block
@@ -179,7 +187,14 @@ function step(cul,ms,zone,dir){       // first day of the next or previous block
  if(cul.id==='nok'){w=wall(dir>0?z:a,zone);w.d+=dir;return cul.block(fromWall(w,zone),zone).cells[0].ms}   // keep the same time of day across clock changes
  if(dir>0)return cul.block(z+gap,zone).cells[0].ms;
  var p=cul.block(a-gap/2,zone)||b;return p.cells[0].ms}
-var api={list:[nok,urh,ish,aem,kan],wall:wall,fromWall:fromWall,next:next,step:step,utc:utc,isLeap:isLeap,ISH_S:ISH_S,
+// Years that have passed in one culture between two moments, for ages.
+function age(cul,a,b,zone){var x,y;
+ if(cul.id==='nok'){x=wall(a,zone);y=wall(b,zone);x=nokOf(x.y,x.m,x.d);y=nokOf(y.y,y.m,y.d);return y.g-x.g-(y.m*100+y.d<x.m*100+x.d?1:0)}
+ if(cul.id==='urh'){x=urhOf(a);y=urhOf(b);var g=function(k){var n=new Date(moon(k)).getUTCFullYear()+1;while(urhOpen(n)>k)n--;return n};return g(y.k)-g(x.k)-(y.m*100+y.d<x.m*100+x.d?1:0)}
+ if(cul.id==='ish'){x=ishOf(a);y=ishOf(b);if(!x||!y)return null;return y.n-x.n-(y.yw*8+y.wd<x.yw*8+x.wd?1:0)}
+ if(cul.id==='aem')return Math.floor((b-a)*6/(365.25*D));
+ return Math.floor((b-a)/(192*KD))}
+var api={age:age,list:[nok,urh,ish,aem,kan],wall:wall,fromWall:fromWall,next:next,step:step,utc:utc,isLeap:isLeap,ISH_S:ISH_S,
  _:{urhOpen:urhOpen,urhOf:urhOf,ishOf:ishOf,ishYear:ishYear,ishStart:ishStart,turn:turn,aemOf:aemOf,kanOf:kanOf,nokOf:nokOf,moon:moon,KAN_M:KAN_M}};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CalCore=api;
 })(this);

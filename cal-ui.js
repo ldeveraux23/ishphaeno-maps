@@ -53,7 +53,8 @@ C.list.forEach(function(c){
  b.addEventListener('keydown',function(e){var k={ArrowRight:1,ArrowLeft:-1}[e.key];if(!k)return;e.preventDefault();var n=C.list[(C.list.indexOf(c)+k+C.list.length)%C.list.length];pick(n);$('card-'+n.id).focus()});
  $('cards').appendChild(b)});
 function pick(c){S.cul=c;try{history.replaceState(null,'','#'+c.id)}catch(e){}
- var f=$('find');f.textContent='';opt(f,'','Choose one');c.finds.concat((c.names||[]).map(function(n){return[n[2],n[2]+': '+n[3]]})).forEach(function(x){opt(f,x[0],x[1])});
+ var f=$('find');f.textContent='';opt(f,'','Choose one');[['Festivals and seasons',c.finds],['Name days',(c.names||[]).map(function(n){return[n[2],n[2]+': '+n[3]]})],['School calendar',c.schools||[]]].forEach(function(g){if(!g[1].length)return;var o=el('optgroup');o.label=g[0];g[1].forEach(function(x){opt(o,x[0],x[1])});f.appendChild(o)});
+ $('key').hidden=!c.schools;
  $('langbox').hidden=!c.langs;draw(true)}
 var ks=C.list.filter(function(c){return c.langs})[0];
 Object.keys(ks.langs).forEach(function(k){opt($('lang'),k,ks.langs[k])});
@@ -72,9 +73,10 @@ function grid(){
   var e=el('button','cell'+(x.on?' on':'')+(x.ev.length?' ev':''));e.type='button';
   e.appendChild(el('b','',x.n));
   e.appendChild(el('span','g',c.id==='aem'?hm(x.ms):greg(x.ms)));
+  if(x.sch){if(x.sch.brk)e.className+=' brk';if(x.sch.first)e.appendChild(el('span','sc',x.sch.name))}
   if(x.sub)e.appendChild(el('span','nm',x.sub));
   var f=x.ev.filter(function(v){return v.first||c.id==='nok'})[0];if(f)e.appendChild(el('span','en',f.name));
-  e.title=greg(x.ms,true)+', '+hm(x.ms)+x.ev.map(function(v){return'\n'+v.name+': '+v.mean}).join('');
+  e.title=greg(x.ms,true)+', '+hm(x.ms)+(x.sch?'\nSchool: '+x.sch.name+', '+x.sch.mean:'')+x.ev.map(function(v){return'\n'+v.name+': '+v.mean}).join('');
   if(x.on)e.setAttribute('aria-current','date');
   e.addEventListener('click',function(){go(x.ms)});g.appendChild(e)})}
 function draw(force){
@@ -83,6 +85,7 @@ function draw(force){
  C.list.forEach(function(c,j){var b=$('card-'+c.id),x=at[j];set(b.children[1],x.none?'Before the count':x.title);set(b.children[2],x.none?'':x.clock.big)});
  set($('earth'),greg(S.ms,true)+', '+hm(S.ms));
  if(a.none){if(force){head();$('big').textContent='Before the count';$('byear').textContent='';$('lines').textContent='';$('evs').textContent='';$('evs').appendChild(el('p','',a.none));$('clockbox').hidden=true;grid();fields()}return}
+ var yrs=(Date.now()-S.ms)/31556952e3;if(!S.live&&yrs>=1&&yrs<=130){var n=C.age(S.cul,S.ms,Date.now(),S.zone);if(n!=null)a.lines.push(['Born this day?','You would be '+n.toLocaleString('en-US')+' in '+(S.cul.id==='nok'||S.cul.id==='urh'?S.cul.name:S.cul.where)+' years'])}
  var key=S.cul.id+(S.cul.lang||'')+a.title+a.year+w.d+S.zone;
  if(force||key!==S.drawn){S.drawn=key;head();fields();$('clockbox').hidden=false;
   $('big').textContent=a.title;$('byear').textContent=a.year;dial(a.clock);

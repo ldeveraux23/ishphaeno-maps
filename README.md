@@ -14,4 +14,5 @@ Static HTML. No build step is needed to view it.
 - kanna.html and kanna-*.html: the map, the Hvan system, the Calamity, the Vorfae, biology, and the four peoples.
 - languages.html: the Stamfaen family.
 - earth.html and aempaera.html: coming-soon stubs.
+- directory.html: every page on one list. Built by build_directory.py; rerun it after adding or moving a page.
 - sky-map.html and soil-map.html: the interactive Ishphaeno maps.

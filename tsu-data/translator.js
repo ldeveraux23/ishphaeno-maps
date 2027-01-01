@@ -46,7 +46,7 @@ function prep(lex){
  D.borrow=new Map();D.selo.list.forEach(function(e){if(e.layer!=="Vatraxu")return;var s=low(e.seed).replace(/^vatraxu\s+/,"").split(/[\s(,:;]/)[0].replace(/-$/,"");if(s){if(!D.borrow.has(s))D.borrow.set(s,[]);D.borrow.get(s).push(e);}});
 }
 // English word → candidate lemmas
-function lemmas(t){var o=[t];function p(x){if(x&&o.indexOf(x)<0)o.push(x);}
+function lemmas(t){var o=[t];function p(x){if(x&&o.indexOf(x)<0&&!/^(for|of|in|on|at|to|by|an|as|or|if|so|no)$/.test(x))o.push(x);}
  if(IRR[t])p(IRR[t]);if(NUMW[t])p(NUMW[t]);
  if(/ies$/.test(t))p(t.slice(0,-3)+"y");if(/es$/.test(t))p(t.slice(0,-2));if(/s$/.test(t)&&!/ss$/.test(t))p(t.slice(0,-1));
  if(/ied$/.test(t))p(t.slice(0,-3)+"y");if(/ed$/.test(t)){p(t.slice(0,-2));p(t.slice(0,-1));if(/(.)\1ed$/.test(t))p(t.slice(0,-3));}
@@ -184,7 +184,7 @@ G.parse=function(txt){var s=expand(low(txt)).replace(/[‘’]/g,"'"),q=/\?\s*$/
   if(w[i]==="as"&&w[i+1]&&w[i+2]==="as"){var e2=G.OBJ[w[i+3]]&&!w[i+4]?{pro:G.OBJ[w[i+3]],src:w[i+3],end:i+4}:G.np(w,i+3);if(e2){c.eq={adj:w[i+1],np:e2};c.cop=null;i=e2.end;return c;}}
   if((w[i]==="the"&&w[i+1]==="same"&&w[i+2]==="as")||(w[i]==="same"&&w[i+1]==="as")){var j=w[i]==="the"?i+3:i+2,e3=G.OBJ[w[j]]&&!w[j+1]?{pro:G.OBJ[w[j]],src:w[j],end:j+1}:G.np(w,j);if(e3){c.same=e3;c.cop=null;i=e3.end;return c;}}
   if(w[i]==="like"){var e4=G.OBJ[w[i+1]]&&!w[i+2]?{pro:G.OBJ[w[i+1]],src:w[i+1],end:i+2}:G.np(w,i+1);if(e4){c.likeCop=e4;c.cop=null;i=e4.end;return c;}}
-  var cp=G.np(w,i);if(!cp&&!(c.wh&&i>=w.length))return null;c.cop=cp;i=cp?cp.end:i;}
+  var cp=G.np(w,i);if(!cp&&G.LOCCOP&&(G.PREP[w[i]]||/^(for|of)$/.test(w[i]))){c.cop=null;}else{if(!cp&&!(c.wh&&i>=w.length))return null;c.cop=cp;i=cp?cp.end:i;}}
  else{// main verb
   var v=w[i];if(!v)return null;var base=v;
   if(c.prog)base=v;else if(G.irrPast(v)&&c.tense==="pres"&&!c.inv){c.tense="past";}
@@ -201,7 +201,7 @@ G.parse=function(txt){var s=expand(low(txt)).replace(/[‘’]/g,"'"),q=/\?\s*$/
   if(G.ADV[x+" "+w[i+1]]){c.adv.push(x+" "+w[i+1]);i+=2;continue;}
   c.adv.push(x);i++;}
  return c;};
-G.verbAny=function(x,strict){var ls=lemmas(x);for(var i=0;i<ls.length;i++){if(strict&&i===0)continue;if(["nok","urh"].some(function(c){var e=enLook(c,ls[i]);return e&&e.some(function(y){return G.isVerb[c](y.e.w,y.e);});}))return true;}return false;};
+G.VL=["nok","urh"];G.verbAny=function(x,strict){var ls=lemmas(x);for(var i=0;i<ls.length;i++){if(strict&&i===0)continue;if(G.VL.some(function(c){var e=enLook(c,ls[i]);return e&&e.some(function(y){return G.isVerb[c](y.e.w,y.e);});}))return true;}return false;};
 G.nounish=function(x){return !G.PREP[x]&&!G.WH[x]&&!G.AUX[x]&&!G.BE[x]&&x!=="not";};
 // noun phrase: [det|poss] [adj]* noun   (adjectives are any words before the last noun-ish word)
 G.np=function(w,i,sv){var n={det:"",poss:null,words:[],start:i};
@@ -349,11 +349,255 @@ G.bi=function(s,ctx){var m=s.match(/^\s*(?:after\s+)?([a-z' ]+?)\s+(?:having\s+(
  var gl=/^[aeiouàèìòùáéíóúạẹịọụäëïöü]/i.test(stem)?"'":"";var w=pre+tns+gl+stem+"bì,";
  if(main[0]&&main[0].opts&&main[0].opts[0].w){var f=main[0].opts[0].w;if(!/^(Thà|Thá|[A-Z][a-z]*[A-Z])/.test(f))main[0].opts[0].w=f.charAt(0).toLowerCase()+f.slice(1);}w=w.charAt(0)==="'"?w:w.charAt(0).toUpperCase()+w.slice(1);
  return [G.tok(m[1]+" "+(m[2]?"having "+vb:vb),w,"“"+h.e.m+"” · -bì absolute clause: the subject, tense and verb fused, then -bì and a comma (kairạdíkimạngwébì, the sun having set)"+(tns==="dạ"?" · -ing → dạ (weifạhádạnaihírèbì)":""))].concat(main);};
-G.run=function(to,s,ctx){if(to!=="urh"&&to!=="nok")return null;try{if(to==="nok"){var bb=G.bi(s,ctx);if(bb)return bb;}var c=G.parse(s);if(!c||(!c.verb&&!c.be&&!c.cop))return null;
+G.run=function(to,s,ctx){if(to==="vx"||to==="vh"){try{G.VL=["nok","urh","sf"];G.LOCCOP=1;G.ORIG=s;var cv=G.parse(G.selPre(s));G.VL=["nok","urh"];G.LOCCOP=0;if(!cv||(!cv.verb&&!cv.be&&!cv.cop))return null;var rv=G.vatra(cv,to);for(var qv=0;qv<rv.length;qv++){if(rv[qv].kind!=="gap"&&rv[qv].opts[0].w){var ov=rv[qv].opts[0];ov.w=ov.w.charAt(0).toUpperCase()+ov.w.slice(1);break;}}rv.grammar=1;return rv;}catch(e){G.VL=["nok","urh"];G.LOCCOP=0;return null;}}
+ if(to==="selo"){try{G.VL=["nok","urh","sf"];G.LOCCOP=1;G.ORIG=s;var s2=G.selPre(s),wm=/^\s*where\s+(is|are|was|were)\s+(.+?)\s*\?*\s*$/i.exec(s2);if(wm){var wn=G.np(low(wm[2]).split(/\s+/),0);if(wn&&wn.end===low(wm[2]).split(/\s+/).length){var wo=[];G.selNP(wn,wo,ctx);wo.push(G.tok("where","tsai² u-bi¹","tsai² + u-bi¹, at where: the place word stays where the answer would go, with no ma²"));G.VL=["nok","urh"];G.LOCCOP=0;wo.grammar=1;return wo;}}var cz=G.parse(s2);G.VL=["nok","urh"];G.LOCCOP=0;if(!cz||(!cz.verb&&!cz.be&&!cz.cop))return null;var rz=G.selo(cz,ctx);rz.grammar=1;return rz;}catch(e){G.VL=["nok","urh"];G.LOCCOP=0;return null;}}
+ if(G.SFAM[to]){try{G.VL=["nok","urh","sf"];G.LOCCOP=1;G.ORIG=s;s=G.selPre(s);var cs=G.parse(s);if(!cs&&/^\s*(is|are|am|was|were)\s/i.test(s)&&/\?\s*$/.test(s)){var ww=low(s).replace(/[?!.]+\s*$/,"").trim().split(/\s+/),bv=ww.shift(),sn=G.SUBJ[ww[0]]?{end:1}:G.np(ww,0,true);if(sn&&sn.end>=ww.length&&ww.length>1)sn={end:ww.length-1};if(sn&&sn.end<ww.length){cs=G.parse(ww.slice(0,sn.end).join(" ")+" "+bv+" "+ww.slice(sn.end).join(" ")+"?");}}G.VL=["nok","urh"];G.LOCCOP=0;if(!cs||(!cs.verb&&!cs.be&&!cs.cop))return null;var rs=G.sfam(cs,ctx,to);for(var q=0;q<rs.length;q++){if(rs[q].kind!=="gap"&&rs[q].opts[0].w){var oq=rs[q].opts[0];oq.w=oq.w.charAt(0).toUpperCase()+oq.w.slice(1);break;}}rs.grammar=1;return rs;}catch(e){G.VL=["nok","urh"];G.LOCCOP=0;return null;}}
+ if(to!=="urh"&&to!=="nok")return null;try{if(to==="nok"){var bb=G.bi(s,ctx);if(bb)return bb;}var c=G.parse(s);if(!c||(!c.verb&&!c.be&&!c.cop))return null;
  if(to==="urh"&&(c.modal==="may"||c.modal==="would"))return null;// no Urhmauuri form yet
  if(to==="urh"&&(c.eq||c.same||c.likeCop||c.pp.some(function(p){return p.prep==="like"||p.prep==="without";})))return null;// no Urhmauuri simile yet
  if(c.modal==="should"&&to==="urh")return null;
  var r=G[to](c,ctx);for(var k=0;k<r.length;k++){if(r[k].kind!=="gap"&&r[k].opts[0].w){var o=r[k].opts[0];o.w=o.w.charAt(0).toUpperCase()+o.w.slice(1);break;}}r.grammar=1;return r;}catch(e){return null;}};
+// ---- Stamfaen family grammar (lang-stamfaen-grammar.html; Éné's rulings of 30 Dec 2026) ----
+// The sentence is built in Stamfaen, then each word goes to the daughter: inventory form first, else the sound rules (stamfaen core.js).
+// Order: SVO; Dorrwfø SOV; Mylzhfã VOS. Particles (ni) + (la lo lu li) sit right before the verb. No person endings.
+// Past: the stressed vowel steps round its wheel, then -t / -yd / -et; common verbs are irregular. Present "be" is left out; sal elsewhere.
+// Prefixes i- aka- emu- uta- myti- fy- fuse onto the noun; with a pronoun they take its object form. Commands: acute on the last syllable.
+G.SFAM={sf:1,rej:1,lyn:1,sha:1,kan:1,myl:1,dor:1};
+G.SFP={subj:{"1s":"jek","2":"tho","3s":"hen","3i":"jyn","1p":"bos","2p":"dhi","3p":"hi"},obj:{"1s":"meji","2":"thos","3s":"heni","3i":"jyni","1p":"bono","2p":"dhon","3p":"hing"}};
+G.SFIRR={sal:"sod",hab:"hod",gat:"got","kèm":"kid",lim:"laed",seb:"sèd",tok:"tut","lèm":"lid",tak:"tot",taz:"tod","dèng":"did","fèm":"fid",zong:"zud","mèt":"mit",grom:"grud",lum:"lyd",nam:"nod",pen:"pèd",dema:"demod"};
+G.SFPRE={in:"i",on:"i",at:"aka",to:"emu",into:"emu",toward:"emu",towards:"emu",from:"uta",with:"myti","for":"fy"};
+G.SFDEM={"this":"ha","these":"ha","that":"sa","those":"sa"};
+G.sfPast=function(w){if(G.SFIRR[w])return {w:G.SFIRR[w],why:"irregular past"};
+ var m=w.match(/ae|[aeèiouy]/);if(!m)return {w:w+"et",why:"past -et"};var v=m[0],F=["i","ae","e","è"],B=["a","o","u","y"],n;
+ if(F.indexOf(v)>=0)n=F[(F.indexOf(v)+1)%4];else n=B[(B.indexOf(v)+1)%4];var s=w.slice(0,m.index)+n+w.slice(m.index+v.length);
+ var end=/[aeèiouy]$/.test(s)?"t":/(n|r|l|m|k|nd|ng)$/.test(s)?"yd":"et";
+ return {w:s+end,why:"past: "+v+" → "+n+" on its wheel, then -"+end};};
+G.sfCmd=function(w){var m=w.match(/(ae|aa|ée|ii|oo|uu|yy|[aeèêiouyøɯʊwã])([^aeèêiouyøɯʊwã]*)$/);if(!m)return w;var v=m[1],a={a:"á",e:"é","è":"é","ê":"é",i:"í",o:"ó",u:"ú",y:"ý",ae:"áe","ø":"ǿ",aa:"áa","ée":"ée",ii:"íi",oo:"óo",uu:"úu",yy:"ýy","ã":"ã́",w:"ẃ","ɯ":"ɯ́","ʊ":"ʊ́"}[v]||v;return w.slice(0,m.index)+a+m[2];};
+// daughters: inventory form of each Stamfaen word, else the sound rules
+G.sfMap={};
+G.sfConv=function(to,w,m){if(to==="sf"||!w)return {w:w,rule:0};var M=G.sfMap[to];
+ if(!M&&D[to]){M=G.sfMap[to]={};D[to].list.forEach(function(e){var x=/Stamfaen (\S+)$/.exec(e.sec||"");if(!x)return;var k=x[1].replace(/^[~-]|-$/g,"");if(!M[k+"|"+e.m])M[k+"|"+e.m]=e.w;if(!M[k])M[k]=e.w;});}
+ if(M&&m&&M[w+"|"+m])return {w:M[w+"|"+m],rule:0};if(M&&M[w])return {w:M[w],rule:0};
+ var S=typeof SF!=="undefined"?SF:(typeof window!=="undefined"&&window.SF);if(S&&S.derive){try{var d=S.derive(w,to);if(d&&d.w)return {w:d.w,rule:1};}catch(e){}}
+ return {w:w,rule:1};};
+G.sfWord=function(x,kind,ctx){var h=G.look("sf",x,kind)||(kind==="v"?G.look("sf",x,"n"):null);if(h&&h.lemma!==x&&IRR[x]!==h.lemma&&(h.lemma.length<4||G.PREP[h.lemma]))h=null;if(!h){var bw=D.sf&&D.sf.byW.get(low(x));if(bw&&bw.length)return {w:bw[0].w,m:bw[0].m,why:"already a Stamfaen word: “"+bw[0].m+"”"};var om=G.ORIG&&G.ORIG.match(new RegExp("(^|[^\\p{L}])("+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?=$|[^\\p{L}])","iu"));if(om&&/^\p{Lu}/u.test(om[2])&&(om.index>0||om[1].length>0))return {w:om[2],name:1,why:"a name, kept as it is"};return null;}return {w:h.e.w.replace(/^-|-$/g,""),m:h.e.m,why:"“"+h.e.m+"”"};};
+G.sfFix=function(c){// "for X", "of X", "at X" that the shared reader left as loose words
+ var a=c.adv,keep=[];for(var i=0;i<a.length;i++){if((/^(for|of|at)$/.test(a[i])||G.PREP[a[i]])&&a[i+1]){var np=G.OBJ[a[i+1]]&&!a[i+2]?{pro:G.OBJ[a[i+1]],src:a[i+1],end:i+2}:G.np(a,i+1);if(np){c.pp.push({prep:a[i],np:np,src:a[i]});i=np.end-1;continue;}}keep.push(a[i]);}c.adv=keep;};
+G.sfNP=function(n,role,out,pre,ctx,flag){// tokens in Stamfaen; pre = prefix (i, emu…) fused on the first word
+ var id=G._np=(G._np||0)+1;
+ if(n.pro){var p=(pre?G.SFP.obj:role==="O"?G.SFP.obj:G.SFP.subj)[n.pro];out.push({r:role,np:id,head:1,flag:flag,npre:pre,src:n.src,sf:(pre||"")+p,base:p,pre:pre,pro:n.pro,why:(pre?"prefix "+pre+"- + the object form":role==="O"?"object form":"subject form")});return;}
+ var oi=(n.words||[]).indexOf("of");if(oi>0&&oi<n.words.length-1&&flag!=="gen"){var n1=G.np(n.words.slice(0,oi),0),n2=G.np(n.words.slice(oi+1),0);if(n1&&n2){n1.det=n.det;n1.poss=n.poss;n1.spec=n.spec;G.sfNP(n1,role,out,pre,ctx,flag);out.push({r:role,src:"of",sf:"byn",byn:1,why:"byn, of: between the two nouns"});G.sfNP(n2,role,out,null,ctx,"gen");return;}}
+ var T=[];if(!pre){if(n.det==="def")T.push({sf:"ti",def:1,src:"the",why:"ti, the (for precision)"});else if(n.det===""&&n.spec&&!n.poss)T.push({sf:"ta",src:"a",why:"ta, a"});}
+ if(G.SFDEM[n.det])T.push({sf:G.SFDEM[n.det],src:n.det,why:G.SFDEM[n.det]==="ha"?"ha, this (near)":"sa, that (far)"});
+ if(n.poss)T.push({sf:"na"+G.SFP.subj[n.poss],poss:n.poss,src:"of "+n.poss,why:"na- + the subject pronoun, before the noun"});
+ (n.adjs||[]).forEach(function(a){var r=G.sfWord(a,"n",ctx);T.push(r?{sf:r.w,m:r.m,src:a,why:r.why+" · describing words go before the noun"}:{gap:a});});
+ var PP={mine:"1s",yours:"2",hers:"3s",ours:"1p",theirs:"3p"}[n.noun];if(PP&&!n.adjs.length){T.push({sf:"na"+G.SFP.subj[PP],poss:PP,head:1,src:n.noun,why:"na- + the subject pronoun: the possessive standing alone"});}
+ else if(n.noun){var r=G.sfWord(n.noun,"n",ctx);var pl=lemmas(n.noun).length>1&&/s$/.test(n.noun)&&G.look("sf",lemmas(n.noun)[1],"n");T.push(r?{sf:r.w,m:r.m,name:r.name,head:1,src:n.noun,why:r.why+(pl?" · a plain noun covers one or many":"")}:{gap:n.noun,head:1});}
+ if(pre){var k=T.findIndex(function(t){return !t.gap&&!/^(ti|ta)$/.test(t.sf);});if(k>=0){T[k].pre=pre;T[k].base=T[k].sf;T[k].sf=pre+T[k].sf;T[k].why="prefix "+pre+"- fused on · "+T[k].why;}}
+ T.forEach(function(t){t.r=role;t.np=id;t.npre=pre;t.flag=flag;out.push(t);});};
+G.sfam=function(c,ctx,to){var X=[];G.sfFix(c);
+ var whSubj=c.whSubj||(c.wh==="what"&&!c.subj&&!c.imp);
+ // subject
+ if(whSubj)X.push({r:"S",src:c.wh,sf:c.wh==="who"?"vanggi":"vinggi",why:"question word in the subject's place"});
+ else if(c.subj&&!c.imp)G.sfNP(c.subj,"S",X,null,ctx);
+ // question words that lead
+ var Q={when:["venggi","when"],why:["vaenggi","why"],how:["vynggi","how"]}[c.wh];if(Q)X.push({r:"Q",src:c.wh,sf:Q[0],why:"question word, first"});
+ // particles
+ if(c.neg)X.push({r:"P",tp:"ni",src:c.neg,sf:"ni",why:"ni, not: before the tense particle"});
+ var cop=c.be||(c.cop!==undefined&&!c.verb);
+ var tp=c.prog?"lo":c.tense==="fut"?"lu":c.modal==="would"?"li":(cop&&c.neg&&c.tense==="pres")?"la":"";
+ if(tp)X.push({r:"P",tp:tp,src:{lo:"(-ing)",lu:"will",li:"would",la:"(emphasis)"}[tp],sf:tp,why:{lo:"lo, continuous",lu:"lu, future",li:"li, conditional",la:"la, emphatic present (sal needs it with not)"}[tp]});
+ // verb
+ if(cop){if(c.tense==="past")X.push({r:"V",src:"was",sf:"sod",why:"sal, past sod"});else if(tp||c.neg)X.push({r:"V",src:"be",sf:"sal",why:"sal, to be: back with not and other tenses"});}
+ else if(c.verb){var vs=[];if(c.modal==="can")vs.push("can");vs.push(c.verb);if(c.verb2)vs.push(c.verb2);
+  vs.forEach(function(v,i){var h=v==="can"?{w:"pen",m:"to be able",why:"“to be able”"}:G.sfWord(v,"v",ctx);if(!h){X.push({r:"V",gap:v});return;}
+   var w=h.w,why=h.why+(i>0?" · after it the next verb stays bare":"");
+   if(i===0&&c.tense==="past"&&!c.prog){var p=G.sfPast(w);w=p.w;why+=" · "+p.why;}
+   if(c.imp&&i===vs.length-1){var cmdBase=w;w=G.sfCmd(w);why+=" · a command: stress and an acute on the last syllable";}
+   X.push({r:"V",src:v,sf:w,base:(c.imp&&i===vs.length-1)?cmdBase:undefined,cmd:(c.imp&&i===vs.length-1)?1:0,m:h.m,why:why});});}
+ // objects, complement
+ if(c.wh==="who"&&!whSubj)X.push({r:"O",src:"whom",sf:"vanggin",why:"question word in the object's place, with -n"});
+ if(c.wh==="what"&&!whSubj&&!cop)X.push({r:"O",src:"what",sf:"vinggin",why:"question word in the object's place, with -n"});
+ c.obj.forEach(function(o){G.sfNP(o,"O",X,null,ctx);});
+ if(c.cop)G.sfNP(c.cop,"O",X,null,ctx,"cop");
+ // adverbs: very follows; others after the object
+ c.adv.forEach(function(a){if(/^(very|so|so much|very much)$/.test(a)){X.push({r:"O",src:a,sf:"venza",why:"venza, very: after the word"});return;}var r=G.sfWord(a.replace(/ly$/,""),"n",ctx)||G.sfWord(a,"n",ctx);X.push(r?{r:"X",src:a,sf:r.w,m:r.m,why:r.why}:{r:"X",gap:a});});
+ // place and direction after the object
+ if(c.wh==="where"){var mo=c.verb&&G.MOTION.test(c.verb);X.push({r:"X",src:"where",sf:(mo?"emu":"i")+"vanpi",why:"vanpi, where, takes the prefixes: "+(mo?"emu- (to where)":"i- (in where)")});}
+ c.pp.forEach(function(p){var pre=G.SFPRE[p.src]||G.SFPRE[p.prep];
+  if(p.prep==="like"||p.src==="like"){X.push({r:"X",src:"like",sf:"nze",why:"nze, like, as"});G.sfNP(p.np,"X",X,null,ctx);return;}
+  if(p.src==="of"||p.prep==="of"){X.push({r:"X",src:"of",sf:"byn",byn:1,why:"byn, of: between the two nouns"});G.sfNP(p.np,"X",X,null,ctx,"gen");return;}
+  if(!pre){X.push({r:"X",gap:p.src});G.sfNP(p.np,"X",X,null,ctx);return;}
+  G.sfNP(p.np,"X",X,pre,ctx);});
+ c.time.forEach(function(t){var r=G.sfWord(t,"n",ctx);X.push(r?{r:"X",src:t,sf:r.w,m:r.m,why:r.why}:{r:"X",gap:t});});
+ if(c.q&&!c.wh)X.push({r:"E",src:"?",sf:"ga",why:"ga, yes or no, at the end"});
+ // order for the language
+ var g=function(r){return X.filter(function(t){return t.r===r;});},ord;
+ if(to==="dor")ord=g("Q").concat(g("S"),g("O"),g("X"),g("P"),g("V"),g("E"));
+ else if(to==="myl")ord=g("Q").concat(g("P"),g("V"),g("O"),g("X"),g("S"),g("E"));
+ else ord=g("Q").concat(g("S"),g("P"),g("V"),g("O"),g("X"),g("E"));
+ var orderWhy={dor:" · Dorrwfø order: subject, object, verb",myl:" · Mylzhfã order: verb, object, subject"}[to]||"";
+ // into the language
+ var res=[];if(to==="sf"){ord.forEach(function(t,i){res.push(t.gap?G.gap(t.gap,to):G.tok(t.src,t.sf,t.why+(i===0?orderWhy:"")));});}
+ else res=G.sfDaughter(to,ord,c,orderWhy);
+ if(c.q&&res.length){var L=res[res.length-1];if(L.opts&&L.opts[0])L.opts[0].w+="?";}
+ return res;};
+
+
+// ---- Selo grammar (Selo inventory: SVO like Mandarin; particles; owned de¹ owner; in¹ plural; falling-tone commands) ----
+G.SELP={"1s":"e¹","2":"tu¹","3s":"la¹","3i":"la¹","1p":"e¹ in¹","2p":"tu¹ in¹","3p":"la¹ in¹"};
+G.SELNUM={zero:"ne²",one:"i²",two:"sho²",three:"sam²",four:"fen²",five:"chan²",six:"ho²",seven:"tsi²",eight:"beng²",nine:"nau²",ten:"da²",hundred:"ten²",thousand:"fem²"};
+G.SELSTATE=/^(wet|dry|hot|cold|warm|cool|full|empty|still|calm|sick|tired|hungry|awake|asleep)$/;
+G.SELLONG=/^(book|books|spear|spears|sword|swords|stick|road|river|rope|cloth|paper|page|map|letter|scroll|staff|wand|blade|knife|arrow|bridge|path|street)$/;
+G.selFall=function(w){return w.split(" ").map(function(x){return x.split("-").map(function(y){return y.replace(/[¹²³]+$/,"")+"³";}).join("-");}).join(" ");};
+G.selWord=function(x){var ls=lemmas(x);if(IRR[x]&&ls.indexOf(IRR[x])<0)ls.splice(1,0,IRR[x]);for(var i=0;i<ls.length;i++){var c=enLook("selo",ls[i]);if(!c)continue;for(var j=0;j<c.length;j++){var e=c[j].e;if(/^Phrasebook/.test(e.sec))continue;if(ls[i]!==x&&IRR[x]!==ls[i]&&(ls[i].length<3||G.PREP[ls[i]]))continue;return {w:e.w,m:e.m,why:"“"+e.m+"”"};}}
+ var bw=D.selo&&D.selo.byW.get(low(x));if(bw&&bw.length)return {w:bw[0].w,m:bw[0].m,why:"already a Selo word: “"+bw[0].m+"”"};
+ var om=G.ORIG&&G.ORIG.match(new RegExp("(^|[^\\p{L}])("+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?=$|[^\\p{L}])","iu"));if(om&&/^\p{Lu}/u.test(om[2])&&(om.index>0||om[1].length>0))return {w:om[2],why:"a name, kept as it is"};return null;};
+G.selNP=function(n,out,ctx){// one noun phrase, as Selo tokens
+ if(n.pro){out.push(G.tok(n.src,G.SELP[n.pro],"the same form for subject and object"+(n.pro==="1p"?" · e¹ in¹ is “we” without you; no¹ is “we” with you":/p$/.test(n.pro)?" · in¹, the plural marker, after the word":"")));return;}
+ var oi=(n.words||[]).indexOf("of");if(oi>0&&oi<n.words.length-1){var n1=G.np(n.words.slice(0,oi),0),n2=G.np(n.words.slice(oi+1),0);if(n1&&n2){n1.det=n.det;G.selNP(n1,out,ctx);out.push(G.tok("of","de¹","de¹, of: the thing owned comes first, then de¹, then the owner"));G.selNP(n2,out,ctx);return;}}
+ if(G.SELDEM&&G.SELDEM[n.det])out.push(G.tok(n.det,G.SELDEM[n.det],G.SELDEM[n.det]==="hi¹"?"hi¹, this, before the noun":"hu¹, that, before the noun"));
+ var pre=[],post=[],num=null,very=false;(n.adjs||[]).forEach(function(a){if(a==="very"){very=true;return;}if(G.SELNUM[a]){num=a;return;}
+  var r=G.selWord(a);if(!r){pre.push(G.gap(a,"selo"));return;}var w=very?r.w+" "+r.w:r.w,why=r.why+(very?" · said twice: doubling a describing word makes it “very”":"");very=false;
+  if(G.SELSTATE.test(a))post.push(G.tok(a,w,why+" · a state word (wet, hot, cold…) goes after the noun"));else pre.push(G.tok(a,w,why+" · describing words go before the noun"));});
+ var head=null,plural=false;if(n.noun){if(G.SELNUM[n.noun]&&!n.adjs.length){out.push(G.tok(n.noun,G.SELNUM[n.noun],"number"));return;}
+  var r=G.selWord(n.noun);plural=(lemmas(n.noun).length>1&&/s$/.test(n.noun)&&!/ss$/.test(n.noun))||/^(children|people|men|women|feet|teeth|mice|geese)$/.test(n.noun);head=r?G.tok(n.noun,r.w,r.why):G.gap(n.noun,"selo");}
+ if(num){var cl=head&&head.opts[0]&&/People|family/i.test(((D.selo.byW.get(low(head.opts[0].w))||[{}])[0].sec||""))?"ren¹":G.SELLONG.test(n.noun||"")?"tsi¹":"ko¹";
+  out.push(G.tok(num,G.SELNUM[num],"number, before the classifier"));out.push(G.tok("(counter)",cl,{"ren¹":"ren¹, the counter for living beings","tsi¹":"tsi¹, the counter for flat or long things","ko¹":"ko¹, the general counter"}[cl]));plural=false;}
+ pre.forEach(function(t){out.push(t);});if(head)out.push(head);post.forEach(function(t){out.push(t);});
+ if(plural)out.push(G.tok("(many)","in¹","in¹, the plural marker, after the noun"));
+ if(n.poss)out.push(G.tok("of "+n.poss,"de¹ "+G.SELP[n.poss],"de¹ + the owner, after the thing owned"));};
+G.SELDEM={"this":"hi¹","these":"hi¹","that":"hu¹","those":"hu¹"};
+G.selo=function(c,ctx){var out=[],WH={who:"kwi¹",whom:"kwi¹",what:"kwo¹",where:"u-bi¹",when:"kwan¹",why:"ku-ro¹",how:"kwo-mo¹"},gx=function(w){if(WH[w]){out.push(G.tok(w,WH[w],"question word: it stays where the answer would go, as in Mandarin, with no ma²"));return;}out.push(G.gap(w,"selo"));};G.sfFix(c);
+ var isAdj=function(n){return n&&!n.pro&&!n.spec&&!n.det&&!n.poss&&!(lemmas(n.noun||"").length>1&&/s$/.test(n.noun||""));};
+ // subject
+ if(c.wh==="who"&&c.whSubj)gx("who");else if(c.subj&&!c.imp)G.selNP(c.subj,out,ctx);
+ c.time.forEach(function(t){var r=G.selWord(t);out.push(r?G.tok(t,r.w,r.why+" · time words go before the verb"):G.gap(t,"selo"));});
+ if(/^(when|why|how)$/.test(c.wh||""))gx(c.wh);
+ if(c.neg)out.push(G.tok(c.neg,"ma³","ma³, not, before the verb"));
+ // place: tsai² + place, before the verb (Mandarin 在)
+ var goal=[],withs=[],rest=[];c.pp.forEach(function(p){var pr=p.src&&p.src!=="(to)"?p.src:p.prep;
+  if(/^(in|at|on|inside)$/.test(pr)){out.push(G.tok(pr,"tsai²","tsai², at or in: the place goes before the verb"));G.selNP(p.np,out,ctx);}
+  else if(/^(to|into|toward|towards|\(to\))$/.test(pr)||p.src==="(to)")goal.push(p);else if(pr==="with")withs.push(p);else if(pr==="from"){out.push(G.tok("from","a¹","a¹, from: the place goes before the verb, like tsai²"));G.selNP(p.np,out,ctx);}else rest.push(p);});
+ if(c.wh==="where"&&!c.verb)gx("where");
+ var cop=c.be||(c.cop!==undefined&&!c.verb);
+ if(cop){if(c.cop&&isAdj(c.cop)){var r=G.selWord(c.cop.noun),very=c.adv.indexOf("very")>=0;out.push(r?G.tok(c.cop.noun,very?r.w+" "+r.w:r.w,r.why+" · a describing word acts as the verb, with no sum¹"+(very?" · said twice for “very”":"")):G.gap(c.cop.noun,"selo"));c.adv=c.adv.filter(function(a){return a!=="very";});}
+  else if(c.cop){out.push(G.tok("is","sum¹","sum¹, to be"));G.selNP(c.cop,out,ctx);}
+  else if(c.wh==="what"||c.wh==="who"){out.push(G.tok("is","sum¹","sum¹, to be"));gx(c.wh);} }
+ else if(c.verb){if(c.prog&&!out.some(function(t){return t.opts[0]&&t.opts[0].w==="tsai²";}))out.push(G.tok("(-ing)","tsai²","tsai², ongoing: before the verb"));else if(c.prog)out.filter(function(t){return t.opts[0]&&t.opts[0].w==="tsai²";})[0].opts[0].why+=" · one tsai² also covers “ongoing”";
+  var vs=[];if(c.modal==="can")vs.push("can");vs.push(c.verb);if(c.verb2)vs.push(c.verb2);
+  vs.forEach(function(v,i){var r=G.selWord(v);if(!r){gx(v);return;}var w=r.w,why=r.why;if(c.imp&&i===vs.length-1){w=G.selFall(w);why+=" · a command: every syllable takes the falling tone ³";}out.push(G.tok(v,w,why));
+   if(i===0&&G.SELEVER)out.push(G.tok("ever","he³","he³, ever (have done it before): after the verb"));
+   else if(i===0&&c.tense==="past"&&!c.prog)out.push(G.tok("(done)","tso²","tso², done: after the verb"));});
+  if(c.tense==="fut")out[out.length-1].opts[0].why+=" · Selo has no future particle on record, so the time is left to context";
+  goal.forEach(function(p){G.selNP(p.np,out,ctx);out[out.length-1].opts[0]&&(out[out.length-1].opts[0].why+=" · where to: right after the verb, no word for “to”");});
+  if(c.wh==="what"&&!c.whSubj)gx("what");if(c.wh==="who"&&!c.whSubj)gx("whom");
+  c.obj.forEach(function(o){G.selNP(o,out,ctx);});}
+ withs.forEach(function(p){out.push(G.tok("with","kum¹","kum¹, with"));G.selNP(p.np,out,ctx);});
+ rest.forEach(function(p){gx(p.src||p.prep);G.selNP(p.np,out,ctx);});
+ c.adv.forEach(function(a){if(a==="ever")return;var r=G.selWord(a.replace(/ly$/,""))||G.selWord(a);out.push(r?G.tok(a,r.w,r.why):G.gap(a,"selo"));});
+ if(c.wh==="where"&&c.verb){if(G.MOTION&&G.MOTION.test(c.verb))gx("where");else{var vi=-1;for(var k=0;k<out.length;k++){if(out[k].src===c.verb){vi=k;break;}}var tw=G.tok("where","tsai² u-bi¹","tsai² + u-bi¹, at where: before the verb, like any place");if(vi<0)out.push(tw);else out.splice(vi,0,tw);}}
+ if(c.q&&!c.wh)out.push(G.tok("?","ma²","ma², the question particle, last"));
+ if(c.imp&&c.neg){} return out;};
+G.isVerb.selo=function(){return true;};
+// English the Selo reader takes more easily: "the child's mother" → "the mother of the child"; "have you seen" → "did you see"
+G.selPre=function(s){G.SELEVER=/\b(ever|never)\b/i.test(s);var base=function(x){x=low(x);var X={paid:"pay",said:"say",laid:"lay",sought:"seek",bought:"buy",brought:"bring",thought:"think",caught:"catch",taught:"teach",fought:"fight",sold:"sell",told:"tell",heard:"hear",kept:"keep",slept:"sleep",felt:"feel",left:"leave",met:"meet",read:"read",won:"win",lost:"lose",built:"build",sent:"send",spent:"spend",found:"find",held:"hold",stood:"stand",understood:"understand",broken:"break",spoken:"speak",written:"write",eaten:"eat",fallen:"fall",forgotten:"forget",chosen:"choose",driven:"drive",ridden:"ride",risen:"rise",hidden:"hide",flown:"fly",drawn:"draw",known:"know",grown:"grow",thrown:"throw",shown:"show",sworn:"swear",worn:"wear",torn:"tear",born:"bear",done:"do",gone:"go",been:"be",seen:"see",begun:"begin",sung:"sing",swum:"swim",drunk:"drink",run:"run",come:"come",become:"become"}[x];if(X)return X;if(IRR[x])return IRR[x];var l=lemmas(x);for(var i=1;i<l.length;i++)if(G.selWord(l[i]))return l[i];return l[1]||x;};
+ s=s.replace(/\b(the\s+|a\s+)?([\p{L}-]+)['’]s\s+([\p{L}-]+)/giu,function(m,d,o,t){return "the "+t+" of "+(d||"")+o;});
+ s=s.replace(/^(\s*)(have|has)\s+(i|you|he|she|it|we|they|the\s+[\p{L}-]+|[\p{L}-]+)\s+(ever\s+)?([\p{L}-]+)/iu,function(m,sp,h,sub,ev,v){return sp+"did "+sub+" "+base(v)+(ev?" __EVER__":"");});
+ s=s.replace(/\b(i|you|he|she|it|we|they)\s+(have|has)\s+(ever\s+|never\s+)?([\p{L}-]+(ed|en|wn|ne|lt|pt|ght|id|ung|um|ook|ade|ard|ot|eft|ent|ew|ole|oke))\b/giu,function(m,sub,h,ev,v){return sub+(ev&&/never/i.test(ev)?" did not ":" did ")+(ev&&/ever/i.test(ev)&&!/never/i.test(ev)?"ever ":"")+base(v);});
+ s=s.replace(/\s*__EVER__/g,"").replace(/\s+ever\b/gi,"").replace(/\bnever\b/gi,"not");
+ return s;};
+
+// ---- Vatraxu and Vatrahu grammar (Vatraxu inventory A1.6, A2.7, C2–C4: SVO; -n/-un and -lu on pronouns; Te-/Osh-; -hi; -ti) ----
+G.VXP={vx:{"1s":"ta","2":"ra","3s":"la","3i":"ka","1p":"taal","2p":"raal","3p":"laara"},vh:{"1s":"ta","2":"ra","3s":"la","3i":"ka","1p":"taal","2p":"raal","3p":"laar"}};
+G.VXNUM={vx:{zero:"naeq",one:"kem",two:"sho",three:"thae",four:"phel",five:"qan",six:"xoz",seven:"vul",eight:"baeng",nine:"nava",ten:"dax",hundred:"tel",thousand:"phaem"},vh:{zero:"naek^",one:"kem",two:"sho",three:"thae",four:"vel",five:"kan",six:"hoth",seven:"vul",eight:"paeng",nine:"nava",ten:"taħ",hundred:"tel",thousand:"vaem"}};
+G.VXDEM={vx:{"this":"xi","these":"xi","that":"xu","those":"xu"},vh:{"this":"hi","these":"hi","that":"hu","those":"hu"}};
+G.vxObj=function(w){return w+(/[aeiouəæ]$/.test(w)?"n":"un");};
+G.vxWord=function(to,x){var ls=lemmas(x);if(IRR[x]&&ls.indexOf(IRR[x])<0)ls.splice(1,0,IRR[x]);for(var i=0;i<ls.length;i++){var c=enLook(to,ls[i]);if(!c)continue;for(var j=0;j<c.length;j++){var e=c[j].e;if(/^Phrasebook/.test(e.sec))continue;if(ls[i]!==x&&IRR[x]!==ls[i]&&(ls[i].length<3||G.PREP[ls[i]]))continue;return {w:e.w,m:e.m,why:"“"+e.m+"”"};}}
+ var bw=D[to]&&D[to].byW.get(low(x));if(bw&&bw.length)return {w:bw[0].w,m:bw[0].m,why:"already a "+LANGS[to]+" word: “"+bw[0].m+"”"};return null;};
+G.vxNP=function(to,n,role,out){var P=G.VXP[to];
+ if(n.pro){var b=P[n.pro],w=role==="O"?G.vxObj(b):b;out.push(G.tok(n.src,w,role==="O"?"the object form: -n after a vowel, -un after a consonant":"pronoun"+(n.pro==="1p"?" · taal is “we” without you; "+(to==="vx"?"tuxaem":"tuʕaesh")+" is “we” with you":"")));return;}
+ var oi=(n.words||[]).indexOf("of");if(oi>0&&oi<n.words.length-1){var n1=G.np(n.words.slice(0,oi),0),n2=G.np(n.words.slice(oi+1),0);if(n1&&n2){n1.det="";n2.det="";var A=[],B=[];G.vxNP(to,n1,role,A);G.vxNP(to,n2,"S",B);
+   var a=A[A.length-1],b=B[B.length-1];if(a&&b&&a.opts[0]&&b.opts[0]){A.slice(0,-1).forEach(function(t){out.push(t);});var fw=a.opts[0].w+"ma"+b.opts[0].w,fwhy="-ma-, of: the two nouns fused, the thing first (as in OlAshraamalumeJangshe)";if(n.det==="def"){fw=to==="vx"?"Te"+fw.charAt(0).toUpperCase()+fw.slice(1):"Osh"+low(fw);fwhy+=" · "+(to==="vx"?"Te-":"Osh-")+", the, once, on the front";}out.push(G.tok(a.src+" of "+b.src,fw,fwhy));return;}}}
+ if(n.poss)out.push(G.tok("of "+n.poss,P[n.poss]+"lu","-lu, the possessive on the pronoun"));
+ if(G.VXDEM[to][n.det])out.push(G.tok(n.det,G.VXDEM[to][n.det],"this or that, before the noun"));
+ var num=null;(n.adjs||[]).forEach(function(a){if(G.VXNUM[to][a]){num=a;return;}var r=G.vxWord(to,a);out.push(r?G.tok(a,r.w,r.why+" · describing words go before the noun, as the first root of a compound does"):G.gap(a,to));});
+ if(num)out.push(G.tok(num,G.VXNUM[to][num],"number, before the noun"));
+ if(!n.noun)return;if(G.VXNUM[to][n.noun]&&!(n.adjs||[]).length){out.push(G.tok(n.noun,G.VXNUM[to][n.noun],"number"));return;}
+ var r=G.vxWord(to,n.noun);if(!r){out.push(G.gap(n.noun,to));return;}var w=r.w,why=r.why;
+ var pl=(lemmas(n.noun).length>1&&/s$/.test(n.noun)&&!/ss$/.test(n.noun))||/^(children|people|men|women|feet|teeth|mice)$/.test(n.noun);
+ if(pl&&!num){w+="hi";why+=" · -hi, the plural";}
+ if(n.det==="def"&&!n.poss){if(to==="vx"){w="Te"+w.charAt(0).toUpperCase()+w.slice(1);why+=" · Te-, the, fused to the front (TeDrona, the Desert)";}else{w="Osh"+low(w);why+=" · Osh-, the, fused to the front (Oshnalani, the Fall)";}}
+ out.push(G.tok(n.noun,w,why));};
+G.vatra=function(c,to){var out=[],gx=function(w){out.push(G.gap(w,to));};G.sfFix(c);
+ if(c.obj.length===1&&/^(before|after|behind|above|below|under|over|beside)$/.test(c.obj[0].noun)&&c.adv[0]&&G.OBJ[c.adv[0]]){c.pp.push({prep:c.obj[0].noun,src:c.obj[0].noun,np:{pro:G.OBJ[c.adv[0]],src:c.adv[0]}});c.obj=[];c.adv=c.adv.slice(1);}
+ if(c.verb&&/^trust/.test(c.verb)){c.pp=c.pp.filter(function(p){if((p.src||p.prep)==="in"){c.obj.push(p.np);return false;}return true;});}
+ var subj=[];if(c.subj&&!c.imp)G.vxNP(to,c.subj,"S",subj);
+ if(c.q&&!c.wh){var sp=subj.length===1&&c.subj.pro;if(sp){subj[0].opts[0].w+="ti";subj[0].opts[0].why+=" · -ti, the question clitic on the pronoun";}}
+ out=out.concat(subj);if(c.wh==="who"&&c.whSubj)gx("who");
+ if(c.neg)gx(c.neg);
+ var cop=c.be||(c.cop!==undefined&&!c.verb);
+ if(cop){if(c.cop){var cp=[];G.vxNP(to,c.cop,"C",cp);if(cp[0])cp[0].opts[0]&&(cp[0].opts[0].why+=" · no word for “to be” is on record, so it is left out");out=out.concat(cp);}}
+ else if(c.verb){var vs=[];if(c.modal==="can")vs.push("can");vs.push(c.verb);if(c.verb2)vs.push(c.verb2);
+  vs.forEach(function(v,i){var r=G.vxWord(to,v);if(!r){gx(v);return;}out.push(G.tok(v,r.w,r.why+(c.imp&&i===0?" · a command: the bare verb first (Veth kol taalun, bow before us!)":"")+(i===0&&c.tense!=="pres"?" · no tense ending is on record, so the verb stays bare":"")));});
+  if(c.wh==="what"&&!c.whSubj)gx("what");if(c.wh==="who"&&!c.whSubj)gx("whom");
+  c.obj.forEach(function(o){G.vxNP(to,o,"O",out);});}
+ c.pp.forEach(function(p){var pr=p.src&&p.src!=="(to)"?p.src:p.prep;if(/^(in|inside|into)$/.test(pr)){out.push(G.tok(pr,"ith","ith, in, before its noun"));var t=[];G.vxNP(to,p.np,"X",t);out=out.concat(t);return;}
+  var rp=G.vxWord(to,pr);if(rp)out.push(G.tok(pr,rp.w,rp.why+" · before its noun"));else gx(pr);G.vxNP(to,p.np,p.np&&p.np.pro?"O":"X",out);});
+ c.adv.forEach(function(a){var r=G.vxWord(to,a.replace(/ly$/,""))||G.vxWord(to,a);out.push(r?G.tok(a,r.w,r.why):G.gap(a,to));});
+ c.time.forEach(function(t){var r=G.vxWord(to,t);out.push(r?G.tok(t,r.w,r.why):G.gap(t,to));});
+ if(c.wh&&!(c.wh==="who"&&c.whSubj)&&!/^(what|who)$/.test(c.wh))gx(c.wh);
+ return out;};
+// ---- the daughters' own grammar, on top of the Stamfaen sentence (from each daughter's page) ----
+G.SFEND={i:["i","ni"],aka:["ak","nak"],emu:["em","nem"],uta:["ut","nut"],myti:["mi","mi"],fy:["fi","fi"]};
+G.DOREND={i:["i","ni"],aka:["ak","nak"],emu:["em","nem"],uta:["wt","nwt"],myti:["mi","mi"],fy:["fi","fi"]};
+G.DORPRO={"1s":["jek","jeksi","jekʊm","jekørh"],"2":["þo","þosi","þoʊm","þɵrh"],"3s":["hen","hensi","henʊm","henørh"],"3i":["jʊn","jʊnsi","jʊnum","jʊnørh"],"1p":["βos","βossi","βosʊm","βosørh"],"2p":["ði","ðisi","ðiʊm","ðiørh"],"3p":["hi","hisi","hiʊm","hiørh"]};
+G.LYNPRO={"1s":["djek","meji"],"2":["so","sos"],"3s":["hen","heni"],"3i":["djyn","djyni"],"1p":["mbos","mbono"],"2p":["di","don"],"3p":["hi","hing"]};
+G.lenV=function(w){var m=w.match(/(aa|ée|ii|oo|uu|yy|[aeiouyêèé])([^aeiouyêèé]*)$/);if(!m||m[1].length>1)return w;var L={a:"aa",e:"ée","ê":"ée","è":"ée","é":"ée",i:"ii",o:"oo",u:"uu",y:"yy"}[m[1]];return w.slice(0,m.index)+L+m[2];};
+G.dorFuse=function(a,b){var k=a+b,F={aa:"ɤ",ii:"ɪ",oo:"œ","oø":"ɵ","oɔ":"ɵ"};if(F[k])return F[k];if(/^[ɯʊw][ɯʊw]$/.test(k))return "u";return null;};
+G.sfDaughter=function(to,ord,c,orderWhy){var LY=/^(lyn|sha|kan)$/.test(to),VOW=/[aeiouyêèéøɯʊwɵɤœɪ]$/;
+ var conv=function(w,m){return G.sfConv(to,w,m);};
+ var it=ord.map(function(t){if(t.gap)return {gap:t.gap,t:t,src:t.gap};var b=(t.pre||t.cmd)?t.base:t.sf,cv=t.name?{w:b,rule:0}:conv(b,t.m),why=t.why;if(cv.rule&&cv.w!==b)why+=" · daughter form worked out by rule from Stamfaen "+b;return {t:t,w:cv.w,why:why,src:t.src};});
+ var nps={};it.forEach(function(x){if(x.t.np){(nps[x.t.np]=nps[x.t.np]||[]).push(x);}});
+ var genNext=false;
+ it.forEach(function(x,i){var t=x.t;if(x.gap)return;
+  // pronouns that each daughter declines itself
+  if(t.pro&&to==="dor"){var P=G.DORPRO[t.pro];if(t.pre){if(t.pre==="emu"){x.w=P[2];x.why="Dorrwfø: -ʊm, to a person";x.done=1;}else{x.w=P[0]+G.DOREND[t.pre][VOW.test(P[0])?1:0];x.why="Dorrwfø: the place ending on the pronoun";x.done=1;}}else if(t.flag==="gen"){x.w=P[3];x.why="Dorrwfø: -ørh, of";x.done=1;}else{x.w=P[t.r==="O"&&t.flag!=="cop"?1:0];x.why=t.r==="O"&&t.flag!=="cop"?"Dorrwfø: -si, the object":"Dorrwfø: subject form";x.done=1;}}
+  if(t.pro&&LY&&!t.pre){var Q=G.LYNPRO[t.pro];x.w=Q[t.r==="O"&&t.flag!=="cop"?1:0];}
+  if(t.poss&&to==="dor"){x.w=G.DORPRO[t.poss][3];x.why="Dorrwfø: -ørh, the owner before the noun";}
+  if(t.byn&&to==="dor"){x.drop=1;}
+ });
+ Object.keys(nps).forEach(function(id){var g=nps[id],head=g.filter(function(x){return x.t.head;})[0]||g[g.length-1],def=g.filter(function(x){return x.t.def;})[0],pre=g[0].t.npre,first=g.filter(function(x){return !x.t.def&&!x.t.indef&&!x.gap;})[0];
+  if(head.gap||head.t.pro)return;
+  if(to==="rej"){if(def){def.drop=1;head.w+="ti";head.why+=" · Rejfên: -ti, the, after the noun";}
+   if(pre){g.forEach(function(x){if(x.t.pre&&x!==head)x.why+="";});var E=G.SFEND[pre];if(E){head.w+=E[VOW.test(head.w)?1:0];head.why+=" · Rejfên: the prefix becomes an ending ("+(pre)+"- → -"+E[VOW.test(head.w)?1:0]+")";}}}
+  else if(to==="dor"){if(pre){var E2=G.DOREND[pre];head.w+=E2[VOW.test(head.w)?1:0];head.why+=" · Dorrwfø: the place ending";}
+   else if(head.t.flag==="gen"){head.w+="ørh";head.why+=" · Dorrwfø: -ørh, of";}
+   else if(head.t.r==="O"&&head.t.flag!=="cop"){head.w+="si";head.why+=" · Dorrwfø: -si, the object";}
+   if(def&&first){def.drop=1;first.w="ti"+first.w;first.why+=" · Dorrwfø: ti-, the, fused to the front";}}
+  else{ // Lyndfên, Mylzhfã: Stamfaen prefixes, fused on the first word
+   if(pre&&first){first.w=conv(pre).w+first.w;first.why+=" · the prefix "+pre+"- fused on";}
+   if(LY&&def){def.drop=1;head.w=G.lenV(head.w);head.why+=" · Lyndfên: the, shown by a long last vowel";}}
+ });
+ // pronouns with a prefix (Lyndfên, Mylzhfã keep the prefix; Rejfên turns it into an ending)
+ it.forEach(function(x){var t=x.t;if(x.gap||!t.pro||!t.pre||x.done)return;if(to==="rej"){x.w+=G.SFEND[t.pre][VOW.test(x.w)?1:0];x.why+=" · Rejfên: the prefix becomes an ending";}else x.w=conv(t.pre).w+x.w;});
+ // verbs: the particles
+ var verb=it.filter(function(x){return x.t.r==="V"&&!x.gap;})[0],parts=it.filter(function(x){return x.t.r==="P";}),neg=parts.filter(function(x){return x.t.tp==="ni";})[0],tp=parts.filter(function(x){return x.t.tp&&x.t.tp!=="ni";})[0];
+ if(verb&&tp){
+  if(to==="rej"&&tp.t.tp==="lo"){tp.drop=1;var rv=c.tense==="past"?G.sfConv(to,G.sfPast(verb.t.sf).w).w:verb.w;verb.w="lo"+rv;verb.why+=" · Rejfên: lo- fused on, continuous"+(c.tense==="past"?", on the past form":"");}
+  else if(LY&&tp.t.tp==="lo"){tp.drop=1;var vw=verb.w;if(c.tense==="past"){var pv=G.sfConv(to,G.sfPast(verb.t.sf).w).w;vw=pv.replace(/d$/,"nd");}verb.w=VOW.test(vw)?G.lenV(vw):vw+"aa";verb.why+=" · Lyndfên: continuous shown by -aa"+(c.tense==="past"?" on the past form (d → nd)":"");}
+  else if(to==="dor"){tp.drop=1;var inf={lo:"lo",lu:"lɯ",li:"li",la:"la"}[tp.t.tp],m=verb.w.match(/^(lh|ph|vh|mh|rh|rr|hh|hq|dh|th|sh|[^aeiouyêèéøɯʊwɵɤœɪ])/);
+   if(m){var rest=verb.w.slice(m[0].length),fz=neg?G.dorFuse(inf.slice(-1),rest.charAt(0)):null;verb.w=m[0]+"'"+(fz?inf.slice(0,-1)+fz+rest.slice(1):inf+rest);}else verb.w=inf+"'"+verb.w;
+   verb.why+=" · Dorrwfø: the tense particle "+inf+" goes inside the verb, after its first consonant, with a glottal stop"+(fz?" (the vowels fuse after ni)":"");}}
+ it.forEach(function(x){if(x.t&&x.t.cmd&&!x.gap)x.w=G.sfCmd(x.w);});
+ if(verb&&neg&&to==="dor"){neg.drop=1;verb.w="ni"+verb.w;verb.why+=" · Dorrwfø: ni- stays in front";}
+ var res=[],first1=true;it.forEach(function(x){if(x.drop)return;if(x.gap){res.push(G.gap(x.gap,to));first1=false;return;}res.push(G.tok(x.src,x.w,x.why+(first1?orderWhy:"")));first1=false;});
+ return res;};
+["sf","rej","lyn","sha","kan","myl","dor"].forEach(function(k){G.isVerb[k]=function(w,e){return !e||/^to /i.test(e.m)||!!G.SFIRR[w];};});
+// the daughters' sound rules (stamfaen core.js), loaded beside this file when a page has none
+(function(){if(typeof document==="undefined"||typeof SF!=="undefined"||window.SF)return;var cs=document.currentScript,src=(cs&&cs.src||"").replace(/[^/]*$/,"");if(!src)return;
+ var tryLoad=function(list){if(!list.length)return;var sc=document.createElement("script");sc.src=list[0];sc.onerror=function(){sc.remove();tryLoad(list.slice(1));};document.head.appendChild(sc);};
+ tryLoad([src+"../stamfaen/forge/core.js",src+"stamfaen-core.js"]);})();
 // ---- GRAMMAR END ----
 // ---- names: a word already in a language passes through; anything else is spelled by sound (assets/respell.js) ----
 (function(){if(window.TSURESPELL||typeof document==="undefined")return;var cs=document.currentScript,src=(cs&&cs.src||"").replace(/[^/]*$/,"");if(!src)return;var sc=document.createElement("script");sc.src=src+"respell.js";document.head.appendChild(sc);})();
@@ -436,7 +680,7 @@ function mount(cfg){var home=cfg.home,lex=window.TRLEX||{};prep(lex);
  var ta=el("textarea");ta.id="trIn";ta.placeholder=cfg.placeholder||"for example: the child sees the sea";det.appendChild(ta);
  var out=el("div","trout");out.setAttribute("aria-live","polite");det.appendChild(out);
  var chips=el("div","trchips");det.appendChild(chips);
- var bar=el("div","trrow"),cp=el("button","pick","Copy"),clr=el("button","pick","Forget the new words");cp.type=clr.type="button";var cl=el("label","trcas"),cb=el("input");cb.type="checkbox";cb.id="trCas";cl.appendChild(cb);cl.appendChild(document.createTextNode(" Casual"));bar.appendChild(cl);cb.onchange=function(){run();};var gl2=el("label","trcas"),gb=el("input");gb.type="checkbox";gb.id="trGram";gb.checked=true;gl2.appendChild(gb);gl2.appendChild(document.createTextNode(" Grammar (Urhmauuri, Nọk)"));bar.appendChild(gl2);gb.onchange=function(){run();};bar.appendChild(cp);if(!cfg.noForge)bar.appendChild(clr);det.appendChild(bar);
+ var bar=el("div","trrow"),cp=el("button","pick","Copy"),clr=el("button","pick","Forget the new words");cp.type=clr.type="button";var cl=el("label","trcas"),cb=el("input");cb.type="checkbox";cb.id="trCas";cl.appendChild(cb);cl.appendChild(document.createTextNode(" Casual"));bar.appendChild(cl);cb.onchange=function(){run();};var gl2=el("label","trcas"),gb=el("input");gb.type="checkbox";gb.id="trGram";gb.checked=true;gl2.appendChild(gb);gl2.appendChild(document.createTextNode(" Grammar"));bar.appendChild(gl2);gb.onchange=function(){run();};bar.appendChild(cp);if(!cfg.noForge)bar.appendChild(clr);det.appendChild(bar);
  var note=el("p","trnote",cfg.note||"Approved phrases come from the phrasebook first (tick Casual, or type casually: gonna, ya, dnd, for the casual forms); anything else is word for word, matching meanings in the word lists, with no grammar or word order yet. A dashed word is new: it's a candidate from this forge's list, saved here so the same meaning gets the same word next time. Tap a word to switch to another match. Nothing goes into an inventory until you approve it.");det.appendChild(note);
  box.appendChild(det);
  var at=cfg.at?document.querySelector(cfg.at):document.querySelector("main");if(at)at.insertBefore(box,at.firstChild);
@@ -457,4 +701,4 @@ function mount(cfg){var home=cfg.home,lex=window.TRLEX||{};prep(lex);
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){cp.textContent="Copied";},function(){cp.textContent="Copy blocked here";});setTimeout(function(){cp.textContent="Copy";},1600);};
  clr.onclick=function(){mem={};save();run();};
  return {run:run,translate:translate};}
-return {mount:mount,translate:translate,prep:prep,terms:terms,D:D,LANGS:LANGS};})();
+return {mount:mount,translate:translate,prep:prep,terms:terms,D:D,LANGS:LANGS,G:G};})();

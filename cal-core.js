@@ -27,7 +27,26 @@ var NOK_S=[['Wákíkèpèn','Pathkeeper'],['‘Ikhukikòbí','Fireshed'],['Nògb
 var NOK_F=[[1,10,10,'Báweijạnémís','Day of promise, discipline and resolutions'],[2,1,1,'Khùmäyítánéka','Balance of the Moon, the spring equinox festival'],[2,5,5,'Mùtùmímís','Children’s Day'],[3,1,1,'Wòmíbùsù','Rising Waters, the start of the flooding season'],[3,27,27,'Shëdítátíkamís','Kindness and Service Day'],[4,10,10,'Thímùjạnùmís','Founders’ Day'],[5,1,1,'Wòmíseiró','Waters’ Rest, when the flooding ends'],[5,20,20,'Zhawézónímís','The Death and Life Festival'],[5,30,30,'Rạdíkhèti','The Longest Light, the summer solstice festival'],[6,14,14,'Rạdí‘ówáné','The Sun Festival'],[7,30,30,'‘Égékhèm’ärạmís','Sacred Eternal Mother Day'],[8,1,1,'Kwómüyí','First cold'],[9,1,1,'Naudùyítánéka','Balance of the Dark, the autumn equinox festival'],[9,16,18,'Fómíka’ówáné','The Harvest Festival'],[9,30,30,'Khùmówáné','The Moon Festival'],[10,10,16,'Tikhètùbẹsé','The Great Shifting, a week of closeness to animal spirits'],[11,15,15,'Bízháwạmís','Love and Family Day'],[11,30,30,'Khùmikhèti','The Longest Night, the winter solstice festival'],[12,1,1,'Rïkhákhètímís','The Grand Rebirth, when many acolytes are initiated'],[13,1,1,'Khèmärạmís','Sacred Eternal Day'],[13,2,2,'Zhèmídíyèkhèm','Sacred Day of Wisdom and Sharing'],[13,3,3,'Wạkùnézóníkhèm','Sacred Day of Life’s Eternal Cycle'],[13,4,4,'Shëraikhèm','Strength of the Sacred, for warriors and war games'],[13,5,5,'Kwínòfùmakhèm','Sacred Memory of Ancestors'],[13,6,6,'Kòbíkhèm','Sacred Release Day, in leap years only']];
 // School calendar, primary to secondary: [from month, day, to month, day, id, name, meaning, kind]. kind: 1 term, 0 break.
 // Breaks come first so they win over the term they sit in. The closing break runs 17 days, over Khèmọnai and into the new year.
-var NOK_K=[[1,1,1,6,'','Kaiméshònítisei','the closing break, until the new school year opens',0],[2,1,2,6,'k2','Kwóbémémánèkh’tisei','the first mid-term break',0],[4,9,4,11,'k3','Founders’ Day break','three days for Thímùjạnùmís',0],[5,14,5,21,'k4','Zhawézónímís break','eight days to prepare and celebrate',0],[6,13,6,16,'k5','Sun Festival break','four days for Rạdí‘ówáné',0],[6,17,6,24,'','Between terms','the source notes do not say what happens on these eight days',0],[6,25,7,30,'k6','Büyémánèkh','the summer term, for camps, capstones and apprenticeships',1],[9,1,9,6,'k8','Kwíbémémánèkh’tisei','the second mid-term break',0],[9,16,9,18,'k9','Harvest Festival break','three days for Fómíka’ówáné',0],[9,29,10,1,'k10','Moon Festival break','three days for Khùmówáné',0],[10,10,10,16,'k11','Tikhètùbẹsé break','a week for the Great Shifting',0],[12,1,12,6,'k12','Grand Rebirth break','a week for Rïkhákhètímís',0],[12,25,13,6,'k13','Kaiméshònítisei','the closing break between school years',0],[1,7,6,12,'k1','Kwómánèkh','the first main term',1],[8,1,12,24,'k7','Kwímánèkh','the last main term',1]];
+var NOK_K=[[1,1,1,6,'','Kaiméshònítisei','the closing break, until the new school year opens',0],[2,1,2,6,'k2','Kwóbémémánèkh’tisei','the first mid-term break',0],[4,9,4,11,'k3','Founders’ Day break','three days for Thímùjạnùmís',0],[5,14,5,21,'k4','Zhawézónímís break','eight days to prepare and celebrate',0],[6,13,6,16,'k5','Sun Festival break','four days for Rạdí‘ówáné',0],[6,17,6,24,'k5b','Summer break','eight free days between the Sun Festival and the summer term',0],[6,25,7,30,'k6','Büyémánèkh','the summer term, for camps, capstones and apprenticeships',1],[9,1,9,6,'k8','Kwíbémémánèkh’tisei','the second mid-term break',0],[9,16,9,18,'k9','Harvest Festival break','three days for Fómíka’ówáné',0],[9,29,10,1,'k10','Moon Festival break','three days for Khùmówáné',0],[10,10,10,16,'k11','Tikhètùbẹsé break','a week for the Great Shifting',0],[12,1,12,6,'k12','Grand Rebirth break','a week for Rïkhákhètímís',0],[12,25,13,6,'k13','Kaiméshònítisei','the closing break between school years',0],[1,7,6,12,'k1','Kwómánèkh','the first main term',1],[8,1,12,24,'k7','Kwímánèkh','the last main term',1]];
+// Name days: [month, day, name, meaning]. Who each day honours is private and stays out of this file.
+var NOK_N=[[1, 9, "Gùkítaidíyí", "Meaning “Guiding Light”"],
+ [1, 20, "Fábúrí", "The Nọk form of Fabrice"],
+ [2, 12, "‘Éfạbíyá", "Meaning “Rare Beauty”"],
+ [2, 20, "Zhépéma", "Meaning “Wise Advisor”"],
+ [2, 25, "Yü'èn", "The Nọk form of Euan"],
+ [3, 5, "Mwétím", "Meaning “Glory”"],
+ [3, 15, "Yírímá", "Meaning “Shining Flower”"],
+ [3, 25, "Dámoyí", "Meaning “Precious Warrior”"],
+ [5, 10, "Rayómètù", "Meaning “Noble Child”"],
+ [5, 14, "Rayómá", "Meaning “Noble Spirit”"],
+ [6, 3, "Kùnóyíro", "Meaning “Brave as a Lion”"],
+ [8, 12, "Nákhai", "Name day"],
+ [9, 8, "Shirákhai", "Meaning “Enduring Shadow”"],
+ [9, 15, "Kimányí", "The Nọk form of Kymani"],
+ [11, 7, "Wófeimùn", "Meaning “Free Person”"],
+ [11, 8, "Yírímu", "Meaning “Bright Night”"],
+ [11, 23, "‘Ádọné", "The Nọk form of Adonis"],
+ [12, 5, "Münòyí", "Meaning “Holy Warrior”"]];
 function nokSchool(m,d){var n=m*100+d,k=NOK_K.filter(function(x){return n>=x[0]*100+x[1]&&n<=x[2]*100+x[3]})[0];
  return{id:k[4],name:k[5],mean:k[6],brk:!k[7],first:n===k[0]*100+k[1]&&!!k[4],main:k[4]==='k1'||k[4]==='k7'}}
 function nokStart(y){return utc(y,2,isLeap(y)?5:4)}      // the year that opens in Gregorian February of y
@@ -36,8 +55,8 @@ function nokGreg(g,m,d){return nokStart(g)+((m-1)*30+d-1)*D}
 function nokYear(g){return g>=-378?(g+379)+' Shòní':(-378-g-1)+' Kishòní'}
 function nokEv(m,d,names){
  var e=NOK_F.filter(function(f){return f[0]===m&&d>=f[1]&&d<=f[2]}).map(function(f){return{id:f[3],name:f[3],mean:f[4],first:d===f[1]}});
- (names||[]).forEach(function(n){if(n[0]===m&&n[1]===d)e.push({id:n[2],name:n[2],mean:n[3],first:true,priv:true})});return e}
-var nok={id:'nok',name:'Nọk',where:'Earth',cols:6,names:null,
+ (names||[]).forEach(function(n){if(n[0]===m&&n[1]===d)e.push({id:n[2],name:n[2],mean:n[3],first:true,nameday:true})});return e}
+var nok={id:'nok',name:'Nọk',where:'Earth',cols:6,names:NOK_N,
  at:function(ms,zone){
   var w=wall(ms,zone),n=nokOf(w.y,w.m,w.d),sac=n.m===13,part=w.h<5?['nímu','night']:w.h<12?['yènu','morning']:w.h<17?['kwíbiyènu','afternoon']:w.h<21?['kwóbinímu','evening']:['nímu','night'];
   var sc=nokSchool(n.m,n.d),sl=sc.name+', '+sc.mean+(sc.main&&(n.d-1)%6===5?'. No classes on the last day of the week':'');
@@ -55,7 +74,7 @@ var nok={id:'nok',name:'Nọk',where:'Earth',cols:6,names:null,
   return{title:NOK_M[n.m-1]+', '+nokYear(n.g),heads:n.m===13?null:NOK_W,cells:c}},
  finds:NOK_F.map(function(f){return[f[3],f[3]+': '+f[4]]}),
  schools:NOK_K.filter(function(k){return k[4]}).map(function(k){return[k[4],k[5]+': '+k[6]]}),
- note:'School dates are for primary to secondary students. They attend five days of the six-day week. Universities keep a longer summer term of eight weeks and open later, in Zíngámọnai.'};
+ note:'School dates are for primary to secondary students. They attend five days of the six-day week, which gives about 215 class days a year, or 245 with the summer term. Universities keep a longer summer term of eight weeks and open later, in Zíngámọnai.'};
 function pad(n){return(n<10?'0':'')+n}
 
 /* ---------- Urhmaiia ---------- */

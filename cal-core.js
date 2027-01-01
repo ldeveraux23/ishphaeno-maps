@@ -74,7 +74,7 @@ var nok={id:'nok',name:'Nọk',where:'Earth',cols:6,names:NOK_N,
   return{title:NOK_M[n.m-1]+', '+nokYear(n.g),heads:n.m===13?null:NOK_W,cells:c}},
  finds:NOK_F.map(function(f){return[f[3],f[3]+': '+f[4]]}),
  schools:NOK_K.filter(function(k){return k[4]}).map(function(k){return[k[4],k[5]+': '+k[6]]}),
- note:'School dates are for primary to secondary students. They attend five days of the six-day week, which gives about 215 class days a year, or 245 with the summer term. Universities keep a longer summer term of eight weeks and open later, in Zíngámọnai.'};
+ note:'School dates are for primary to secondary students. They attend five days of the six-day week, which gives about 215 class days a year, and 245 for those doing summer training. Universities keep a longer summer term of eight weeks and open later, in Zíngámọnai.'};
 function pad(n){return(n<10?'0':'')+n}
 
 /* ---------- Urhmaiia ---------- */
@@ -112,6 +112,8 @@ var urh={id:'urh',name:'Urhmauuri',where:'Urhmaiia',cols:5,
 var ISH0=utc(-999,1,1)+NY,IW=16*D;
 var ISH_S=[['Xathruq','Ruxathos','deep crimson','#9c1c2e',13,15,'War, heat and activity'],['Veluphe','Pheluvorath','sulfur yellow-gold','#d8a928',11,13,'Trade, harvest and abundance'],['Seluphera','Phereluthosel','pale silver-white','#c9ced8',6,8,'Rest, negotiation and contracts'],['Zeluth','Voragelu','toxic green','#5da832',4,6,'Growth, transformation and dangerous magic'],['Xaelshe','Xaelmavorath','violet-black','#3b2159',13,15,'Death rites, mourning and remembrance'],['Qoruvrak','Qoruvrath','cobalt blue','#1f4fc4',2,5,'Earthquakes, eruptions, surges and higher chaos']];
 var ISH_Q=[['Warm amber','#e09a3c'],['Soft white','#eee8dc'],['Cool blue','#5b93d6'],['Deep violet','#5a3391']];
+// Eight months of four weeks. They repeat forever from the Arrival and take no notice of the seasons or the year.
+var ISH_M=[['Noxarath', 'the month of the name'], ['Baelorath', 'the month of the bargain'], ['Tobaqarath', 'the month of the pact'], ['Qoshemrath', 'the month of the seal'], ['Kuvanrath', 'the month of keeping the vow'], ['Gaedimrath', 'the month of debt'], ['Phiqarath', 'the month of payment'], ['Thumarath', 'the month of peace']];
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // The season wheel: each year spins a length for each season inside its canon range, and about 15 years in 100 swap two neighbours.
 // The spin is seeded by the year number, so every visitor always sees the same history.
@@ -126,22 +128,24 @@ function ishOf(ms){
  if(ms<ISH0)return null;
  var day=Math.floor((ms-ISH0)/(2*D)),wk=Math.floor(day/8),n=Math.max(1,Math.floor(wk/64));while(ishStart(n+1)<=wk)n++;
  var y=ishYear(n),a=ishStart(n),i=0;while(a+y[i].w<=wk){a+=y[i].w;i++}
- return{n:n,i:i,se:y[i],s:ISH_S[y[i].s],w:wk-a+1,wd:day%8+1,yw:wk-ishStart(n)+1,into:(ms-ISH0)%(2*D),start:ISH0+a*IW,year:y}}
+ return{day:day,mo:Math.floor(day/32)%8,md:day%32+1,n:n,i:i,se:y[i],s:ISH_S[y[i].s],w:wk-a+1,wd:day%8+1,yw:wk-ishStart(n)+1,into:(ms-ISH0)%(2*D),start:ISH0+a*IW,year:y}}
 function ishEv(u,w,d){return w===1&&d===1?[{id:'s'+u.se.s,name:u.se.arrival?'The Arrival':u.s[0]+' begins',mean:u.se.arrival?'A brief Qoruvrak, stirred up in part by the fallen’s own coming':'The sky turns '+u.s[2],first:true}]:[]}
 var ish={id:'ish',name:'Ishphaeno',where:'Ishphaeno',cols:8,
  at:function(ms){
   var u=ishOf(ms);if(!u)return{none:'Ishphaeno has not been made yet. Its count begins in 1000 BCE, when the Krang Uthjook ends and the fallen arrive.'};
   var p=u.into/(6*H),P=Math.floor(p),q=Math.floor(P/2),mi=(p-P)*100,inq=(p-q*2)*100,
    st=inq<100?'steady, completely still':inq<175?'pulsing slowly':inq<195?'pulsing faster':'at peak tempo, about to change';
-  return{title:u.s[0]+', week '+u.w+', day '+u.wd,year:'Year '+u.n.toLocaleString('en-US'),
-   lines:[['Season',u.s[0]+' (formally '+u.s[1]+'), '+u.s[2]+' sky, '+u.se.w+' weeks this year'],['Character',u.s[6]],['Week of the year',u.yw+' of '+u.year.reduce(function(a,b){return a+b.w},0)]],
+  return{title:ISH_M[u.mo][0]+' '+u.md+', in '+u.s[0],year:'Year '+u.n.toLocaleString('en-US'),
+   lines:[['Month',ISH_M[u.mo][0]+', '+ISH_M[u.mo][1]+', '+(u.mo+1)+' of 8'],['Day of the week',u.wd+' of 8'],['Season',u.s[0]+' (formally '+u.s[1]+'), '+u.s[2]+' sky, '+u.se.w+' weeks this year. This is week '+u.w],['Character',u.s[6]],['Week of the year',u.yw+' of '+u.year.reduce(function(a,b){return a+b.w},0)]],
    ev:ishEv(u,u.w,u.wd),year_:u.year,cur:u.i,
    clock:{pos:p/8,n:8,major:2,big:'Period '+(P+1),sub:'Xathaeli: '+ISH_Q[q][0].toLowerCase()+', '+st,words:'Minute '+Math.floor(mi)+' of 100',orb:ISH_Q[q][1],pulse:inq<100?0:inq<175?10:inq<195?6.5:4,
     band:function(i){return ISH_Q[Math.floor(i/2)][1]}}}},
- block:function(ms){var u=ishOf(ms);if(!u)return null;var c=[];for(var w=1;w<=u.se.w;w++)for(var d=1;d<=8;d++)c.push({n:d,ms:u.start+((w-1)*8+d-1)*2*D,on:w===u.w&&d===u.wd,ev:ishEv(u,w,d)});
-  return{title:u.s[0]+', year '+u.n.toLocaleString('en-US'),sub:'One row is one week of eight days',cells:c,rows:'Week ',color:u.s[3]}},
+ block:function(ms){var u=ishOf(ms);if(!u)return null;var c=[],a=u.day-u.md+1,seen=[],x,d;
+  for(d=0;d<32;d++){x=ishOf(ISH0+(a+d)*2*D);var nw=!d||x.w===1&&x.wd===1;if(nw)seen.push(x.s[0]+', year '+x.n.toLocaleString('en-US'));
+   c.push({n:d+1,ms:ISH0+(a+d)*2*D,on:d+1===u.md,ev:ishEv(x,x.w,x.wd),sub:!d?x.s[0]:''})}
+  return{title:ISH_M[u.mo][0],sub:'In '+seen.join(', then ')+'. One row is one week of eight days.',cells:c,rows:'Week '}},
  finds:ISH_S.map(function(s,i){return['s'+i,s[0]+' begins: '+s[2]]}),
- note:'The sky sets the seasons and never repeats itself, so each year’s season lengths are spun at random inside the canon ranges, and about 15 years in 100 change the order. The spin is fixed by the year number, so a date always gives the same answer. Dates ahead are only the scholars’ forecast.'};
+ note:'The months belong to the contract-keepers: eight months of 32 days that repeat forever, so the same month drifts through every season. People give both, such as “Tobaqarath 12, in Xathruq”. The sky sets the seasons and never repeats itself, so each year’s season lengths are spun at random inside the canon ranges, and about 15 years in 100 change the order. The spin is fixed by the year number, so a date always gives the same answer. Dates ahead are only the scholars’ forecast.'};
 
 /* ---------- Aempaera ---------- */
 var EQ=[[[1721139.29189,365242.13740,.06134,.00111,-.00071],[1721233.25401,365241.72562,-.05323,.00907,.00025],[1721325.70455,365242.49558,-.11677,-.00297,.00074],[1721414.39987,365242.88257,-.00769,-.00933,-.00006]],

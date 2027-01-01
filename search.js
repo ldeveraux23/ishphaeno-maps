@@ -1,4 +1,8 @@
 (function(){
+// Every page's menu gets a link to the site directory, right after Home
+var hm=document.querySelector('nav.side #menu a[href="index.html"]');
+if(hm){var dl=document.createElement('li'),da=document.createElement('a');da.href='directory.html';da.textContent='Site directory';
+ if(/\/directory(\.html)?$/.test(location.pathname))da.setAttribute('aria-current','page');dl.appendChild(da);hm.parentNode.after(dl)}
 var q=document.getElementById('q'),res=document.getElementById('res');
 if(!q||!res)return;
 var data=null,loading=false,sel=-1,SP={'ə':'e','æ':'a','ø':'o','þ':'t','ð':'d','ħ':'h','ʁ':'r','ɾ':'r','ɯ':'u','ʊ':'u','œ':'o','ɛ':'e','ɔ':'o','ʉ':'u','ɪ':'i','ß':'s','ʒ':'z','ʕ':'h','ɬ':'l','ɫ':'l','ɽ':'r','ʂ':'s','ɖ':'d','ɓ':'b','ɠ':'g'};
